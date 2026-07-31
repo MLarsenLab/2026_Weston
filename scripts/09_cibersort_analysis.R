@@ -1,0 +1,120 @@
+# -------------------------------------------------------------------------
+#Title: 
+#Author: Oliver Kim, REU Student in the Larsen Lab
+#Date: 7/16/26
+#R version: 4.5.1
+#Description: 
+
+#Input files: 
+#Output files: 
+#Resources consulted:
+
+#All code has been assessed for quality, modified and cleaned up to minimize redundancies, 
+#and verified for performance by myself, with infrmative comments included on what each component
+#of the script does and why it was included
+
+# script ------------------------------------------------------------------
+
+
+source("scripts/00_libraries.R")
+
+ciberdata <- read.csv("data/processed/CIBERSORTX_Job49_Results.csv")
+
+#set the conditions for comparisons
+condition <- c(rep("nonSjD", 6),
+               rep("EarlyInter", 6),
+               rep("nonSjD", 5),
+               rep("EarlyInter", 7),
+               rep("Late", 3),
+               rep("EarlyInter", 7),
+               rep("Late", 1),
+               rep("nonSjD", 6))
+
+condition <- c(rep("nonSjD", 6), 
+               rep("EarlyInter", 6), 
+               rep("nonSjD", 5), 
+               rep("EarlyInter", 7),
+               rep("Late", 3),
+               rep("EarlyInter", 7), 
+               rep("Late", 1),
+               rep("nonSjD", 6),
+               rep("EarlyInter", 1),
+               rep("Late", 1),
+               rep("EarlyInter", 3),
+               rep("nonSjD", 3),
+               rep("EarlyInter", 1),
+               rep("Late", 1),
+               rep("nonSjD", 2))
+
+#factorize the condition vector so that the columns are ordered within themselves
+condition_vec = factor(condition, levels = c("nonSjD", "EarlyInter", "Late"))
+
+#set the Condition column to the ordered vector factor
+ciberdata$Condition <- condition_vec
+
+#clean the data for the statistical analysis
+clean_data <- ciberdata %>% dplyr::select(-P.value, -Correlation, -RMSE) %>%
+  pivot_longer(cols = -c(Mixture, Condition), names_to = "Cell_Type", values_to = "Fraction") %>%
+  group_by(Cell_Type) %>%
+  ungroup() %>%
+  mutate(Cell_Type = factor(Cell_Type))
+
+#run wilcoxon rank test for each cell type running each comparison
+stat_results <- clean_data %>%
+  group_by(Cell_Type) %>%
+  wilcox_test(Fraction ~ Condition) %>%
+  adjust_pvalue(method = "fdr") %>%
+  add_significance("p.adj") %>%
+  add_xy_position(x = "Cell_Type", step.increase = 0.05)
+
+clean_names <- c("acinar cell", "adult skeletal muscle myoblast", "B cell", "blood vessel endothelial cell",
+                 "CD4+ helper T cell", "CD8+ alpha beta T cell", "dendritic cell", "endothelial cell of lymphatic vessel",
+                 "fibroblast", "ionocyte", "keratinocyte", "macrophage", "mural cell", "myoepithelial cell",
+                 "natural killer cell", "neutrophil", "plasma cell", "salivary gland glandular cell")
+
+stacked_bar <- ggplot(clean_data, aes(x = Mixture, y = Fraction, fill = Cell_Type)) +
+  geom_col() + labs(y = "Relative Fraction", x = "Sample", title = "CIBERSORTx Deconvoluted Cell Fractions per Sample")+
+  theme(axis.text.x = element_text(angle = 90, hjust = 1))
+  
+ggsave("output/09_cibersort_analysis_output/stacked_barplot_cibersort.pdf", plot = stacked_bar, width = 8, height = 6, useDingbats = FALSE)
+
+#this code makes three separate, mostly identical plots that bold certain names for presentation slides
+
+boxplot1 <- ggboxplot(clean_data, x = "Cell_Type", y = "Fraction", color = "Condition", add = "jitter") + 
+  labs(y = "Relative Fraction", x = "MSG Cell Cluster", title = "CIBERSORTx Deconvoluted Cell Fractions") + 
+  stat_pvalue_manual(stat_results, label = "p.adj.signif", tip.length = 0.01, hide.ns = TRUE, bracket.nudge.y = -0.01) +
+  theme(
+    axis.text.x = element_text(angle = 45, hjust = 1),
+    plot.margin = margin(t = 5, r = 5, b = 15, l = 40, unit = "pt")
+  ) + scale_x_discrete(labels = clean_names)
+
+ggsave("output/09_cibersort_analysis_output/nobold_ciber_boxplot.pdf", plot = boxplot1, width = 8, height = 6, useDingbats = FALSE)
+
+stat_result_sig <- stat_results %>% filter(p.adj.signif != "ns") %>% filter(group2 == "EarlyInter") %>% pull(Cell_Type)
+clus_order <- levels(factor(clean_data$Cell_Type))
+label_faces <- ifelse(clus_order %in% stat_result_sig, "bold", "plain")
+
+boxplot2 <- ggboxplot(clean_data, x = "Cell_Type", y = "Fraction", color = "Condition", add = "jitter") + 
+  labs(y = "Relative Fraction", x = "MSG Cell Cluster", title = "CIBERSORTx Deconvoluted Cell Fractions") + 
+  stat_pvalue_manual(stat_results, label = "p.adj.signif", tip.length = 0.01, hide.ns = TRUE, bracket.nudge.y = -0.01) +
+  theme(
+    axis.text.x = element_text(angle = 45, hjust = 1, face = label_faces),
+    plot.margin = margin(t = 5, r = 5, b = 15, l = 40, unit = "pt")
+  ) + scale_x_discrete(labels = clean_names)
+
+ggsave("output/09_cibersort_analysis_output/bold_onset_ciber_boxplot.pdf", plot = boxplot2, width = 8, height = 6, useDingbats = FALSE)
+
+stat_result_sig <- stat_results %>% filter(p.adj.signif != "ns") %>% filter(group2 == "Late") %>% pull(Cell_Type)
+clus_order <- levels(factor(clean_data$Cell_Type))
+label_faces <- ifelse(clus_order %in% stat_result_sig, "bold", "plain")
+
+boxplot3 <- ggboxplot(clean_data, x = "Cell_Type", y = "Fraction", color = "Condition", add = "jitter") + 
+  labs(y = "Relative Fraction", x = "MSG Cell Cluster", title = "CIBERSORTx Deconvoluted Cell Fractions") + 
+  stat_pvalue_manual(stat_results, label = "p.adj.signif", tip.length = 0.01, hide.ns = TRUE, bracket.nudge.y = -0.01) +
+  theme(
+    axis.text.x = element_text(angle = 45, hjust = 1, face = label_faces),
+    plot.margin = margin(t = 5, r = 5, b = 15, l = 40, unit = "pt")
+  )+
+  scale_x_discrete(labels = clean_names)
+
+ggsave("output/09_cibersort_analysis_output/bold_prog_ciber_boxplot.pdf", plot = boxplot3, width = 8, height = 6, useDingbats = FALSE)

@@ -8,7 +8,7 @@
 #             and ORA with various graphical representations
 #Input files: 
 
-#data/raw/hgu_data (folder of sequential .cel files)
+#data/raw/GSE40568_RAW (folder of sequential .cel files)
 
 #Output files: 
 

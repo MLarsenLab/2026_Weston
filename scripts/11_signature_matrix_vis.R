@@ -1,19 +1,12 @@
 # -------------------------------------------------------------------------
-#Title: Analysis of GEO SjD and nonSjD HGU133 Microarray data
+#Title: Visualizing the signature matrix
 #Author: Oliver Kim, REU Student in the Larsen Lab
 #Date: 7/16/26
 #R version: 4.5.1
-#Description: Program that loads in human clariomd microarray cel files, normalizes,
-#             performs prefiltering, differential expression analysis, GSEA, leading edge analysis
-#             and ORA with various graphical representations
-#Input files: data/raw/hgu_data (folder of sequential .cel files)
+#Description: Program that visualizes a signature matrix table using pheatmap
+#Input files: 
 #Output files: 
 #Resources consulted:
-#Refine.bio (https://alexslemonade.github.io/refinebio-examples/02-microarray/differential-expression_microarray_01_2-groups.html)
-#https://alexslemonade.github.io/refinebio-examples/02-microarray/pathway-analysis_microarray_02_gsea.html,
-#https://www.youtube.com/watch?v=sMY3uPrppSc, https://rpubs.com/freddymm/678706
-#Gemini 3.1, and https://yulab-smu.top/biomedical-knowledge-mining-book/enrichplot.html were employed in 
-#helping draft, test, and debug this program. 
 
 #All code has been assessed for quality, modified and cleaned up to minimize redundancies, 
 #and verified for performance by myself, with informative comments included on what each component

@@ -1,5 +1,5 @@
 # -------------------------------------------------------------------------
-#Title: Analysis of GEO SjD and nonSjD HGU133 Microarray data
+#Title: Analysis of GEO SjD and nonSjD HGU219 Microarray data
 #Author: Oliver Kim, REU Student in the Larsen Lab
 #Date: 7/16/26
 #R version: 4.5.1
@@ -8,7 +8,7 @@
 #             and ORA with various graphical representations
 #Input files: 
 
-#data/raw/hgu_data (folder of sequential .cel files)
+#data/raw/GSE80805_RAW (folder of sequential .cel files)
 
 #Output files: 
 

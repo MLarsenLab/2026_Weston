@@ -1,13 +1,12 @@
 # -------------------------------------------------------------------------
-#Title: Analysis of GEO SjD and nonSjD HGU133 Microarray data
+#Title: Analysis of agilent Microarray data
 #Author: Oliver Kim, REU Student in the Larsen Lab
 #Date: 7/16/26
 #R version: 4.5.1
-#Description: Program that loads in human clariomd microarray cel files, normalizes,
+#Description: Program that loads in human agilent microarray cel files from GEO, normalizes,
 #             performs prefiltering, differential expression analysis, GSEA, leading edge analysis
 #             and ORA with various graphical representations
 #Input files: 
-#data/raw/hgu_data (folder of sequential .cel files)
 #Output files: 
 
 #output/03_agilent_output/agilent_gsea_ridgeplot.pdf

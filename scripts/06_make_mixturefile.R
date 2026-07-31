@@ -1,12 +1,10 @@
 # -------------------------------------------------------------------------
-#Title: Analysis of GEO SjD and nonSjD HGU133 Microarray data
+#Title: Mixture file preparation
 #Author: Oliver Kim, REU Student in the Larsen Lab
 #Date: 7/16/26
 #R version: 4.5.1
-#Description: Program that loads in human clariomd microarray cel files, normalizes,
-#             performs prefiltering, differential expression analysis, GSEA, leading edge analysis
-#             and ORA with various graphical representations
-#Input files: data/raw/hgu_data (folder of sequential .cel files)
+#Description: 
+#Input files: 
 #Output files: 
 #Resources consulted:
 #Refine.bio (https://alexslemonade.github.io/refinebio-examples/02-microarray/differential-expression_microarray_01_2-groups.html)

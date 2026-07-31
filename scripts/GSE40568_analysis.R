@@ -233,6 +233,7 @@ pathway_membership <- sapply(gene_freq_merged$ENTREZID, function(gene) {
   paste(pathways, collapse = "; ")
 })
 
+
 # Now assign it
 gene_freq_merged$pathways <- pathway_membership
 

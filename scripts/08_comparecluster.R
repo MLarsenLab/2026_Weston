@@ -18,18 +18,19 @@
 #https://yulab-smu.top/biomedical-knowledge-mining-book/029-compareCluster.html
 #Gemini 3.1
 
-
 # Compare significant results between human SjD stages --------------------
 source("scripts/00_libraries.R")
-
 
 #generate sets of significant results for each comparison
 sig_results_onset <- subset(results_onset, adj.P.Val < 0.05)
 sig_results_onset <- subset(sig_results_onset, logFC > 0)
+
 sig_results_progression <- subset(results_progression, adj.P.Val < 0.05)
 sig_results_progression <- subset(sig_results_progression, logFC > 0)
+
 sig_results_drastic <- subset(results_drastic, adj.P.Val < 0.05)
 sig_results_drastic <- subset(sig_results_drastic, logFC > 0)
+
 #retrieve entrez id for each significant result list for GO
 entrez_onset <- bitr(unique(rownames(sig_results_onset)), fromType="SYMBOL", toType="ENTREZID", OrgDb=org.Hs.eg.db)$ENTREZID
 entrez_progression <- bitr(unique(rownames(sig_results_progression)), fromType="SYMBOL", toType="ENTREZID", OrgDb=org.Hs.eg.db)$ENTREZID
@@ -46,12 +47,8 @@ comparedgo <- compareCluster(geneCluster = list_for_comparison,
                               ont = "BP", 
                               pAdjustMethod = "BH")
 
-compare_stages_cluster <- enrichplot::dotplot(comparedgo) + 
-  labs(title = "GO Biological Process Enrichment across SjD Stage (p.adj < 0.05, logFC > 0") +
-  theme(plot.title = element_text(hjust = 0.5, face = "bold"))
-
+compare_stages_cluster <- enrichplot::dotplot(comparedgo)
 ggsave("output/08_compare_cluster_output/compare_stages_ora.pdf", plot = compare_stages_cluster, width = 6, height = 6, useDingbats = FALSE)
-
 
 #visualize DEG overlap
 compare_venn <- ggVennDiagram(list_for_comparison, label_alpha = 0, set_color = "black") + 
@@ -66,6 +63,7 @@ sig_results_onset <- subset(results_onset, adj.P.Val < 0.05)
 sig_results_onset <- subset(sig_results_onset, logFC < 0)
 sig_results_progression <- subset(results_progression, adj.P.Val < 0.05)
 sig_results_progression <- subset(sig_results_progression, logFC < 0)
+
 #retrieve entrez id for each significant result list for GO
 entrez_onset <- bitr(unique(rownames(sig_results_onset)), fromType="SYMBOL", toType="ENTREZID", OrgDb=org.Hs.eg.db)$ENTREZID
 entrez_progression <- bitr(unique(rownames(sig_results_progression)), fromType="SYMBOL", toType="ENTREZID", OrgDb=org.Hs.eg.db)$ENTREZID
@@ -80,20 +78,6 @@ compare_venn <- ggVennDiagram(list_for_comparison, label_alpha = 0, set_color = 
   theme(plot.title = element_text(hjust = 0.5, face = "bold"))
 
 ggsave("output/08_compare_cluster_output/compare_venn_stages_output_dn.pdf", plot = compare_venn, width = 8, height = 6, useDingbats = FALSE)
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 venn_obj <- Venn(list_for_comparison_2)
 region_data <- process_region_data(venn_obj)
@@ -115,7 +99,6 @@ mouse_as_human_entrez <- as.character(translated_genes$human_entrez)
 
 #make cross species comparison
 cross_species_list <- list("Early Onset" = entrez_onset, "Later Progression" = entrez_progression, "Mouse Model" = mouse_as_human_entrez)
-
 
 #run compareCluster
 compared_species_go <- compareCluster(geneCluster = cross_species_list, 
@@ -145,11 +128,3 @@ unique_early <- setdiff(list_for_comparison[["Early Onset"]], list_for_compariso
 core_genes <- Reduce(intersect, cross_species_list)
 core_symbols <- bitr(core_genes, fromType="ENTREZID", toType="SYMBOL", OrgDb=org.Hs.eg.db)
 print(core_symbols)
-
-
-
-
-
-
-
-

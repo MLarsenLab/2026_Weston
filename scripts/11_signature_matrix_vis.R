@@ -17,13 +17,11 @@
 
 source("scripts/00_libraries.R")
 
-sig_matrix <- read.delim("data/processed/MSG_signature_matrix.txt")
+sig_matrix <- read.delim("data/processed/LinearizedSigMatrix.txt")
 
 rownames(sig_matrix) <- sig_matrix$NAME
 
 sig_matrix <- sig_matrix[, -1]
 
-sig_matrix_heatmap <- pheatmap(sig_matrix, filename = "output/signature_matrix_heatmap.png", scale = "row", clustering_method = "ward.D2", cluster_rows = TRUE,
-  cluster_cols = TRUE, show_colnames = TRUE, show_rownames = FALSE, main = "CIBERSORTx MSG Signature Matrix")
-  
-ggsave("output/11_sig_vis_output/sig_matrix_heatmap.pdf", plot = sig_matrix_heatmap, width = 8, height = 6, useDingbats = FALSE)
+sig_matrix_heatmap <- pheatmap(sig_matrix, scale = "row", clustering_method = "ward.D2", cluster_rows = TRUE,
+  cluster_cols = TRUE, show_colnames = TRUE, show_rownames = FALSE, filename = "output/11_sig_vis_output/sig_matrix_heatmap.pdf", width = 6, height = 6)

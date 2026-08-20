@@ -22,10 +22,11 @@ library(limma)
 library(sva)
 library(GEOquery)
 library(Biobase)
-library(biomaRt)
 library(clusterProfiler)
 library(msigdbr)
 library(babelgene)
+library(pdInfoBuilder)
+library(multiMiR)
 
 #TF activity tools
 library(decoupleR)
@@ -66,3 +67,5 @@ library(pd.hg.u133.plus.2)
 
 library(hgu219.db)
 library(pd.hg.u219)
+
+library(pd.mirna.4.0)

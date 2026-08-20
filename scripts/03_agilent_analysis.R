@@ -33,19 +33,15 @@
 
 source("scripts/00_libraries.R")
 
-#Download the supplementary files from the GEO database into a folder (tar files)
+#Download the supplementary files from the GEO database into a folder
 getGEOSuppFiles("GSE127952")
-
-#Extract the txt files from the tar format and place them into a new folder
 untar("GSE127952/GSE127952_RAW.tar", exdir = "GSE127952/raw_data")
 
 #List files
 all_files <- list.files("GSE127952/raw_data", pattern = "\\.txt(\\.gz)?$", full.names = TRUE)
-
-#Remove the GPL platform file so that we are only left with sample files
 sample_files <- all_files[!gregexpr("GPL|Platform", all_files, ignore.case = TRUE) > 0]
 
-#Green only true since the array is single color, read them into limma
+#Green only true since the array is single color
 raw_data <- read.maimages(sample_files, source = "agilent", green.only = TRUE)
 
 #Background correct for negative expression values and stabilizes the variance at low intensities
@@ -54,20 +50,11 @@ bg_corrected <- limma::backgroundCorrect(raw_data, method = "normexp")
 #Normalize the samples between arrays
 normalized_data <- normalizeBetweenArrays(bg_corrected, method = "quantile")
 
-#Verify that the normalization worked, boxes should be uniform
-boxplot(normalized_data$E, 
-        main = "Properly Normalized Agilent Data", 
-        ylab = "Expression (log2)", 
-        las = 2, 
-        outline = FALSE)
-
-#Turn the rownames of the normalized datta into probenames
+#Turn the rownames of the normalized data into probenames
 rownames(normalized_data$E) <- normalized_data$genes$ProbeName
 
-#use the geGEO tool to go download the data as a matrix
+#getGEO to pull expression matrix container
 gse <- getGEO("GSE127952", GSEMatrix = TRUE)
-
-#build an expression set from the data
 expression_set <- gse[[1]]
 
 #build a new matrix using your normalized data
@@ -75,238 +62,122 @@ new_expr_matrix <- normalized_data$E
 
 #fix the naming convention
 cleaned_names <- stringr::str_extract(colnames(new_expr_matrix), "GSM\\d+")
-
-if (all(is.na(cleaned_names))) {
-  stop("Filenames do not contain GSM numbers! Map them using pData(expression_set) instead.")
-}
 colnames(new_expr_matrix) <- cleaned_names
 
 common_samples <- intersect(colnames(new_expr_matrix), sampleNames(expression_set))
 new_expr_matrix <- new_expr_matrix[, common_samples]
 expression_set <- expression_set[, common_samples]
-
 common_probes <- intersect(rownames(new_expr_matrix), featureNames(expression_set))
 
 print(paste("Matching probes found:", length(common_probes)))
-
 # Check to ensure it's not 0 before proceeding
 if(length(common_probes) == 0) {
   stop("Zero overlapping probes found. Check rownames(new_expr_matrix) vs featureNames(expression_set)")
 }
 
-# Subset both
+#subset both
 new_expr_matrix <- new_expr_matrix[common_probes, ]
 expression_set <- expression_set[common_probes, ]
 
-# Inject matrix back into ExpressionSet
+#inject matrix back into ExpressionSet
 exprs(expression_set) <- new_expr_matrix
 
-# Verify work
-head(exprs(expression_set))
-
-#Fetches the platform annotation data
+#fetches the platform annotation data
 gpl <- getGEO("GPL20995") 
 data <- Table(gpl)
-
-# Extract the probe IDs from the expression matrix
+ 
+# Extract the probe IDs from the expression matrix and align annotation 
 probe_ids <- rownames(exprs(expression_set))
-
-# Align the rows of the annotation data to the expression matrix
 matched_indices <- match(probe_ids, data$ID)
 aligned_annotation <- data[matched_indices, ]
 
-# Rename columns so downstream dplyr code works automatically
-colnames(aligned_annotation)[colnames(aligned_annotation) == "GENE_NAME"] <- "SYMBOL"
-colnames(aligned_annotation)[colnames(aligned_annotation) == "ID"] <- "PROBEID"
+if ("GENE_NAME" %in% colnames(aligned_annotation)) {
+  colnames(aligned_annotation)[colnames(aligned_annotation) == "GENE_NAME"] <- "SYMBOL"
+} else if ("GENE_SYMBOL" %in% colnames(aligned_annotation)) {
+  colnames(aligned_annotation)[colnames(aligned_annotation) == "GENE_SYMBOL"] <- "SYMBOL"
+}
 
-# Inject the aligned annotation into the ExpressionSet
+colnames(aligned_annotation)[colnames(aligned_annotation) == "ID"] <- "PROBEID"
 rownames(aligned_annotation) <- probe_ids
 fData(expression_set) <- aligned_annotation
 
+# streamlined prefiltering ------------------------------------------------
+#retrieve the feature-level data (fData) from the manfiltered set, which contains the useful part we're interested in
+anno_df <- fData(expression_set)
 
-####Begin preprocessing filtering step
+desc_col_name <- "DESCRIPTION"
 
-#to eliminate noise in the microarray, make a cutoff before the noise threshold
-#the first step is to get the row means, then perform a shorth cutoff
-means_sjd <- rowMeans(exprs(expression_set))
-sh_cutoff <- shorth(means_sjd) #https://support.bioconductor.org/p/69467/#69744); shorth cutoff: 2.089
+desc_text <- anno_df[[desc_col_name]]
 
-#this histogram with abline demonstrates the cutoff in the reads
-man_threshold <- sh_cutoff
-hist_res <- hist(means_sjd, 100, col = "azure3", freq = FALSE,
-                 main = "Histogram of the mean intensities with cutoff line",
-                 border = "antiquewhite4",
-                 xlab = "Mean intensities")
+# Breakdown logical conditions
+is_na_or_empty   <- is.na(anno_df$SYMBOL) | anno_df$SYMBOL == ""
+is_unmapped_dash <- anno_df$SYMBOL == "---" | desc_text == "---"
+is_pseudo_or_ace <- grepl("PREDICTED|uncharacterized|pseudogene", desc_text, ignore.case = TRUE)
 
-abline(v = man_threshold, col = "coral4", lwd = 2)
+# Master mask logic
+valid_gene_mask <- !is_na_or_empty & !is_unmapped_dash & !is_pseudo_or_ace
+eset_filtered   <- expression_set[valid_gene_mask, ]
+eset_garbage <- expression_set[!valid_gene_mask, ]
 
-#removes all genes under the threshold from the expression set
-# expression_set_filtered <- expression_set[means_sjd >=sh_cutoff,]
+# Probe Collapsing by Highest Mean Signal
+expr_mat     <- exprs(eset_filtered)
+gene_symbols <- fData(eset_filtered)$SYMBOL
+probe_means  <- rowMeans(expr_mat)
 
-#THIS SHOULD BE SET TO THE LOWEST NUMBER OF SAMPLES IN A GROUP
-samples_cutoff = 6
+selected_probes <- tapply(seq_along(gene_symbols), gene_symbols, function(idx) {
+  idx[which.max(probe_means[idx])]
+})
 
-#removes genes not expressed in at least the sample cutoff # of the samples
-idx_man_threshold <- apply(exprs(expression_set), 1,function(x){sum(x > man_threshold) >=samples_cutoff})
-manfiltered_set <- subset(expression_set, idx_man_threshold) # filter out the probes do not meet the criteria
-
-#get rid of unannotated transcript clusters (without a symbol) by making a subset
-anno_set <- fData(manfiltered_set)
-anno_set <- subset(anno_set, !is.na(SYMBOL))
-
-#check how many rows have same probe id but mapped to dif genes
-anno_grouped <- group_by(anno_set, PROBEID) #group by the probesetIDs 
-
-#list out all the distinct IDs and the corresponding frequency
-anno_summarized <- dplyr::summarize(anno_grouped, no_of_matches = n_distinct(SYMBOL)) 
-
-#filter for the IDs that have mapping greater than 1
-anno_filtered <- filter(anno_summarized, no_of_matches > 1) 
-
-#matching the probes that need to be removed
-ids_to_exlude <- (featureNames(manfiltered_set) %in% anno_filtered$PROBEID) 
-
-#filter out the probes having multiple mappings; and creaet the final ExpressionSet
-anno_final <- subset(manfiltered_set, !ids_to_exlude) 
-
+anno_final <- eset_filtered[as.vector(selected_probes), ]
 anno_final_agilent <- anno_final
 
-fData(anno_final)$PROBEID <- rownames(fData(anno_final))
-fData(anno_final) <- left_join(fData(anno_final), anno_set)
-rownames(fData(anno_final)) <- fData(anno_final)$PROBEID 
+#Validation that the prefiltering is actually doing what we think it does
+print("Prefiltering Tests")
+cat(sprintf("Initial Total Probes: %d\n", nrow(expression_set)))
+cat(sprintf("NA or empty symbols: %d\n", sum(is_na_or_empty, na.rm = TRUE)))
+cat(sprintf("Unmapped ('---') entries: %d\n", sum(is_unmapped_dash & !is_na_or_empty, na.rm = TRUE)))
+cat(sprintf("Pseudogenes / AceView entries: %d\n", sum(is_pseudo_or_ace & !is_na_or_empty & !is_unmapped_dash, na.rm = TRUE)))
+cat(sprintf("Total Probes Masked Out: %d\n", sum(!valid_gene_mask)))
+cat(sprintf("Probes Retained Post-Masking: %d\n", nrow(eset_filtered)))
+cat(sprintf("Redundant multi-mapping probes cut: %d\n", nrow(eset_filtered) - nrow(anno_final)))
+cat(sprintf("Final Unique Gene Count (anno_final): %d\n", nrow(anno_final)))
 
-length(which(!is.na(fData(anno_final)$SYMBOL))) 
 
-boxplot(anno_final)
-
-#collapse multiple transcript cluster identifiers into one measure for the same gene
-#Collapse multiple probes into one measure for the same gene (Max Mean)
-fData = fData(anno_final)
-ids = fData[, c("PROBEID", "SYMBOL")]  
-ids = ids[ids[,2] != '',]  
-ID2gene = ids
-exprSet = exprs(anno_final) 
-
-{
-  MAX = by(exprSet, ID2gene[,2], 
-           function(x) rownames(x)[ which.max(rowMeans(x))])
-  MAX = as.character(MAX)    
-  exprSet = exprSet[rownames(exprSet) %in% MAX,]        
-}
-
-ids_fr_mulprocolpase_probes <- (featureNames(anno_final) %in% rownames(exprSet))
-anno_final = subset(anno_final, ids_fr_mulprocolpase_probes)
-
-#remove pseudogenes
-df_pseudo = fData(anno_final)
-no_of_pseudo = df_pseudo[grepl("pseudogene", df_pseudo$DESCRIPTION),]
-f_filbypseudogene = df_pseudo[!grepl("pseudogene", df_pseudo$DESCRIPTION),]
-ids_to_match_pseudogene <- (featureNames(anno_final) %in% f_filbypseudogene$PROBEID)
-anno_final = subset(anno_final, ids_to_match_pseudogene)
-
-#remove computationally-predicted genes
-df_predict = fData(anno_final)
-no_of_predict = df_predict[grepl("PREDICTED", df_pseudo$DESCRIPTION),]
-f_filbypredict = df_predict[!grepl("PREDICTED", df_predict$DESCRIPTION),]
-ids_to_match_predict <- (featureNames(anno_final) %in% f_filbypredict$PROBEID)
-anno_final = subset(anno_final, ids_to_match_predict)
-
+#we don't care too much about the following code
 
 # limma differential expression analysis ----------------------------------
 
 
 #define groups (organize in folder beforehand)
 groups <- factor(c(rep("SjD", 8), rep("Healthy", 6)))
-
-#set up design matrix for limma, either 0 or 1 for each group for the comparison
 design <- model.matrix(~0 + groups)
-
-#set each design matrix column to either Healthy or SjD
 colnames(design) <- levels(groups)
-
 contrast.matrix <- makeContrasts(SjDvsHealthy = SjD - Healthy, levels = design)
 
-# Fit the model on the filtered dataset and contrast matrix
-fit2 <- contrasts.fit(lmFit(anno_final, design), contrast.matrix)
+#fit the linear model to the data
+datafit <- contrasts.fit(lmFit(anno_final, design), contrast.matrix)
+datafit <- eBayes(datafit)
+results <- topTable(datafit, coef = 1, number = Inf, adjust.method = "BH")
 
-#performs bayesian smoothing on the data
-fit2 <- eBayes(fit2)
+# GSEA --------------------------------------------------------------------
 
-#BH FDR correction
-results <- topTable(fit2, coef = 1, number = Inf, adjust.method = "BH")
-
-hist(results$P.Value, col = brewer.pal(3, name = "Set2")[3],
-     main = "SjD vs NonSjD MSG", xlab = "p-values")
-
-gene_for_up_down_set <- bitr(unique(results$SYMBOL), fromType = "SYMBOL", toType = c( "ENTREZID"), OrgDb = org.Hs.eg.db) 
-
-DEG_for_up_down_set <- results %>%
-  mutate(ENTREZID = mapIds(org.Hs.eg.db, keys = SYMBOL, column = "ENTREZID", keytype = "SYMBOL", multiVals = "first")) %>%
-  filter(!is.na(ENTREZID)) %>% 
-  group_by(ENTREZID) %>%
-  filter(abs(t) == max(abs(t))) %>%
-  dplyr::slice(1) %>%
-  ungroup()
-
-# Create the named ranked list for GSEA
-ranked_genes <- DEG_for_up_down_set$t
-names(ranked_genes) <- DEG_for_up_down_set$ENTREZID
+ranked_genes <- setNames(results$t, results$SYMBOL)
 ranked_genes <- sort(ranked_genes, decreasing = TRUE)
 
-# Map to Hallmark Gene Pathways
-m_t2g <- msigdbr(species = "Homo sapiens", category = "H")[, c("gs_name", "entrez_gene")]
-
-# Run GSEA
 set.seed(1234)
-gsea_res <- GSEA(geneList = ranked_genes, TERM2GENE = m_t2g)
 
-# View top results
-head(gsea_res)
+m_t2g <- msigdbr(species = "Homo sapiens", category = "H") %>% 
+  dplyr::select(gs_name, gene_symbol)
+
+gsea_res <- GSEA(geneList = ranked_genes, TERM2GENE = m_t2g, pAdjustMethod = "BH", eps = 0)
 
 # leading edge analysis part 1 --------------------------------------------
 
-
-#Convert the GSEA results into a clean new data frame
-gsea_res_df <- as.data.frame(gsea_res)
-
-#Create a list where each element is the hallmark pathway name and its core enriched genes
-#Performed using primarily the setNames function and the list apply function
-all_leading_edges <- setNames(lapply(gsea_res_df$core_enrichment, 
-                                     function(x) unlist(strsplit(x, "/"))),gsea_res_df$Description)
-
-#Map all leading edge lists to symbols in one go
-all_gene_symbols <- lapply(all_leading_edges, function(genes){
-  AnnotationDbi::select(org.Hs.eg.db, keys = genes, columns = "SYMBOL", keytype = "ENTREZID")})
-
-#Flatten the list into a single long-format data frame
-final_symbol_table <- bind_rows(all_gene_symbols, .id = "Pathway")
-
-#Count frequency across pathways
-gene_freq <- sort(table(unlist(all_leading_edges)), decreasing = TRUE)
-
-#Convert to data frame with Entrez IDs as a column
-gene_freq_df <- data.frame(ENTREZID = names(gene_freq),pathway_count = as.integer(gene_freq))
-
-# Map EntrezIDs to gene symbols using org.Hs.eg.db 
-gene_freq_annotated <- AnnotationDbi::select(org.Hs.eg.db, 
-                                             keys = gene_freq_df$ENTREZID, columns = c("SYMBOL", "GENENAME"), keytype = "ENTREZID")
-
-# Merge symbol back with frequency counts
-gene_freq_merged <- merge(gene_freq_df, gene_freq_annotated, by = "ENTREZID")
-
-# Sort by pathway count so most shared genes are at top
-gene_freq_merged <- gene_freq_merged[order(-gene_freq_merged$pathway_count), ]
-
-# Iterate over EntrezID values directly, not names of the column
-pathway_membership <- sapply(gene_freq_merged$ENTREZID, function(gene) {
-  pathways <- names(Filter(function(x) gene %in% x, all_leading_edges))
-  paste(pathways, collapse = "; ")
-})
-
-# Now assign it
-gene_freq_merged$pathways <- pathway_membership
-
-
+leading_edges <- setNames(lapply(gsea_res_df$core_enrichment, function(x) unlist(strsplit(x, "/"))),gsea_res_df$Description)
+gene_freq <- sort(table(unlist(leading_edges)), decreasing = TRUE)
+gene_freq_df <- data.frame(SYMBOL = names(gene_freq), pathway_count = as.integer(gene_freq), stringsAsFactors = FALSE)
+gene_freq_df$pathways <- sapply(gene_freq_df$SYMBOL, function(gene){pathways <- names(Filter(function(x) gene %in% x, leading_edges))
+paste(pathways, collapse = "; ")})
 
 # visualizations and plots ------------------------------------------------
 
@@ -340,10 +211,8 @@ ggsave("output/03_agilent_output/agilent_gsea_fullgseaplot.pdf", plot = full_gse
 
 # leading edge -> plotting ------------------------------------------------
 
-
-
 #Constructs the list of edges for the connected graph
-edge_list <- gene_freq_merged
+edge_list <- gene_freq_df
 
 #Filter for genes that are included in 4 or more hallmark pathways
 edge_list <- filter(edge_list, pathway_count >= 4)
@@ -435,3 +304,92 @@ agilentheatmap <- pheatmap(top_genes_heatmap, scale = "row", clustering_method =
          show_rownames = FALSE)
 
 ggsave("output/03_agilent_output/agilent_clustered_heatmap.pdf", plot = agilentheatmap, width = 8, height = 6, useDingbats = FALSE)
+
+
+# old code ----------------------------------------------------------------
+
+####Begin preprocessing filtering step
+
+# #to eliminate noise in the microarray, make a cutoff before the noise threshold
+# #the first step is to get the row means, then perform a shorth cutoff
+# means_sjd <- rowMeans(exprs(expression_set))
+# sh_cutoff <- shorth(means_sjd) #https://support.bioconductor.org/p/69467/#69744); shorth cutoff: 2.089
+# 
+# #this histogram with abline demonstrates the cutoff in the reads
+# man_threshold <- sh_cutoff
+# hist_res <- hist(means_sjd, 100, col = "azure3", freq = FALSE,
+#                  main = "Histogram of the mean intensities with cutoff line",
+#                  border = "antiquewhite4",
+#                  xlab = "Mean intensities")
+# 
+# abline(v = man_threshold, col = "coral4", lwd = 2)
+# 
+# #removes all genes under the threshold from the expression set
+# # expression_set_filtered <- expression_set[means_sjd >=sh_cutoff,]
+# 
+# #THIS SHOULD BE SET TO THE LOWEST NUMBER OF SAMPLES IN A GROUP
+# samples_cutoff = 6
+# 
+# #removes genes not expressed in at least the sample cutoff # of the samples
+# idx_man_threshold <- apply(exprs(expression_set), 1,function(x){sum(x > man_threshold) >=samples_cutoff})
+# manfiltered_set <- subset(expression_set, idx_man_threshold) # filter out the probes do not meet the criteria
+# 
+# #get rid of unannotated transcript clusters (without a symbol) by making a subset
+# anno_set <- fData(expression_set)
+# anno_set <- subset(anno_set, !is.na(SYMBOL))
+# 
+# #check how many rows have same probe id but mapped to dif genes
+# anno_grouped <- group_by(anno_set, PROBEID) #group by the probesetIDs 
+# 
+# #list out all the distinct IDs and the corresponding frequency
+# anno_summarized <- dplyr::summarize(anno_grouped, no_of_matches = n_distinct(SYMBOL)) 
+# 
+# #filter for the IDs that have mapping greater than 1
+# anno_filtered <- filter(anno_summarized, no_of_matches > 1) 
+# 
+# #matching the probes that need to be removed
+# ids_to_exlude <- (featureNames(expression_set) %in% anno_filtered$PROBEID) 
+# 
+# #filter out the probes having multiple mappings; and creaet the final ExpressionSet
+# anno_final <- subset(expression_set, !ids_to_exlude) 
+# 
+# 
+# fData(anno_final)$PROBEID <- rownames(fData(anno_final))
+# fData(anno_final) <- left_join(fData(anno_final), anno_set)
+# rownames(fData(anno_final)) <- fData(anno_final)$PROBEID 
+# 
+# length(which(!is.na(fData(anno_final)$SYMBOL))) 
+# 
+# boxplot(anno_final)
+# 
+# #collapse multiple transcript cluster identifiers into one measure for the same gene
+# #Collapse multiple probes into one measure for the same gene (Max Mean)
+# fData = fData(anno_final)
+# ids = fData[, c("PROBEID", "SYMBOL")]  
+# ids = ids[ids[,2] != '',]  
+# ID2gene = ids
+# exprSet = exprs(anno_final) 
+# 
+# {
+#   MAX = by(exprSet, ID2gene[,2], 
+#            function(x) rownames(x)[ which.max(rowMeans(x))])
+#   MAX = as.character(MAX)    
+#   exprSet = exprSet[rownames(exprSet) %in% MAX,]        
+# }
+# 
+# ids_fr_mulprocolpase_probes <- (featureNames(anno_final) %in% rownames(exprSet))
+# anno_final = subset(anno_final, ids_fr_mulprocolpase_probes)
+# 
+# #remove pseudogenes
+# df_pseudo = fData(anno_final)
+# no_of_pseudo = df_pseudo[grepl("pseudogene", df_pseudo$DESCRIPTION),]
+# f_filbypseudogene = df_pseudo[!grepl("pseudogene", df_pseudo$DESCRIPTION),]
+# ids_to_match_pseudogene <- (featureNames(anno_final) %in% f_filbypseudogene$PROBEID)
+# anno_final = subset(anno_final, ids_to_match_pseudogene)
+# 
+# #remove computationally-predicted genes
+# df_predict = fData(anno_final)
+# no_of_predict = df_predict[grepl("PREDICTED", df_predict$DESCRIPTION),]
+# f_filbypredict = df_predict[!grepl("PREDICTED", df_predict$DESCRIPTION),]
+# ids_to_match_predict <- (featureNames(anno_final) %in% f_filbypredict$PROBEID)
+# anno_final = subset(anno_final, ids_to_match_predict)

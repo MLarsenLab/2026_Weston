@@ -18,20 +18,30 @@
 
 source("scripts/00_libraries.R")
 
+# net <- readr::read_csv("https://zenodo.org/records/8192729/files/CollecTRI_regulons.csv") %>%
+#   dplyr::rename(mor = weight) %>%
+#   dplyr::select(source, target, mor)
+# 
+# # Save locally for future offline use
+# saveRDS(net, "collectri_human.rds")
 
-#build the network using doRothEa
-data(dorothea_hs, package = "dorothea")
+# #build the network using doRothEa
+# data(dorothea_hs, package = "dorothea")
 
-#filter by confidence levels
-network <- dorothea_hs %>% 
-  filter(confidence %in% c("A", "B", "C"))
+# #filter by confidence levels
+# network <- dorothea_hs %>% filter(confidence %in% c("A", "B", "C"))
 
 #run VIPER using decoupleR
-viper_result <- decoupleR::run_viper(mat = expr_batchcorrected, 
-  network = network, .source = "tf", .target = "target", .mor = "mor",              
-  minsize = 5, pleiotropy = TRUE, verbose = FALSE)
+viper_result <- decoupleR::run_viper(mat = expr_batchcorrected,
+  network = net,
+  .source = "source",
+  .target = "target",
+  .mor = "mor",
+  minsize = 5,
+  pleiotropy = TRUE,
+  verbose = FALSE)
 
-#make an activity matrix from 
+#make an activity matrix from
 activity_matrix <- viper_result %>%
   filter(statistic == "viper") %>%
   dplyr::select(source, condition, score) %>%
@@ -58,10 +68,9 @@ tf_result_late <- topTable(fit2, coef = "Late_vs_EarlyInter", number = Inf, adju
 tf_result_early <- topTable(fit2, coef = "EarlyInter_vs_nonSjD", number = Inf, adjust.method = "BH")
 tf_result_drastic <- topTable(fit2, coef = "Late_vs_nonSjD", number = Inf, adjust.method = "BH")
 
-
-
-
 # early results -----------------------------------------------------------
+
+#early upregulated tfs
 
 sig_tfs_early <- subset(tf_result_early, adj.P.Val < 0.05)
 sorted_sig_early <- sig_tfs_early[order(-sig_tfs_early$logFC), ]
@@ -75,9 +84,9 @@ heatmap_anno <- data.frame(Condition = condition_nolate, row.names = colnames(ma
 
 heat1 <- pheatmap(sorted_matrix_nolate, scale = "row", clustering_method = "ward.D2", cluster_rows = TRUE,
            cluster_cols = FALSE, annotation_col = heatmap_anno, show_colnames = TRUE)
-
 ggsave("output/10_viper_output/tf_up_onset.pdf", plot = heat1, width = 7, height = 6, useDingbats = FALSE)
 
+#early downregulated tfs
 
 sorted_sig_early <- sig_tfs_early[order(sig_tfs_early$logFC), ]
 top_tfs_early <- rownames(sorted_sig_early)[1:min(10, nrow(sig_tfs_early))]
@@ -90,13 +99,11 @@ heatmap_anno <- data.frame(Condition = condition_nolate, row.names = colnames(ma
 
 heat2 <- pheatmap(sorted_matrix_nolate, scale = "row", clustering_method = "ward.D2", cluster_rows = TRUE,
          cluster_cols = FALSE, annotation_col = heatmap_anno, show_colnames = TRUE)
-
 ggsave("output/10_viper_output/tf_dn_onset.pdf", plot = heat2, width = 7, height = 6, useDingbats = FALSE)
-
-
 
 # Late results ------------------------------------------------------------
 
+#late upregulated tfs
 
 sig_tfs_late <- subset(tf_result_late, adj.P.Val < 0.05)
 sorted_sig_late <- sig_tfs_late[order(-sig_tfs_late$logFC), ]
@@ -110,9 +117,9 @@ heatmap_anno <- data.frame(Condition = condition_nonon, row.names = colnames(mat
 
 heat3 <- pheatmap(sorted_matrix_nonon, scale = "row", clustering_method = "ward.D2", cluster_rows = TRUE,
          cluster_cols = FALSE, annotation_col = heatmap_anno, show_colnames = TRUE)
-
 ggsave("output/10_viper_output/tf_up_prog.pdf", plot = heat3, width = 7, height = 6, useDingbats = FALSE)
 
+#late downregulated tfs
 
 sorted_sig_late <- sig_tfs_late[order(sig_tfs_late$logFC), ]
 top_tfs_late <- rownames(sorted_sig_late)[1:min(10, nrow(sig_tfs_late))]
@@ -125,33 +132,40 @@ heatmap_anno <- data.frame(Condition = condition_nonon, row.names = colnames(mat
 
 heat4 <- pheatmap(sorted_matrix_nonon, scale = "row", clustering_method = "ward.D2", cluster_rows = TRUE,
          cluster_cols = FALSE, annotation_col = heatmap_anno, show_colnames = TRUE)
-
 ggsave("output/10_viper_output/tf_dn_prog.pdf", plot = heat4, width = 7, height = 6, useDingbats = FALSE)
 
-
 # comparison --------------------------------------------------------------
+sig_tfs_drastic <- subset(tf_result_drastic, adj.P.Val < 0.05)
 
 sig_tfs_early_up <- subset(sig_tfs_early, logFC > 0)
 sig_tfs_early_dn <- subset(sig_tfs_early, logFC < 0)
 sig_tfs_late_up <- subset(sig_tfs_late, logFC > 0)
 sig_tfs_late_dn <- subset(sig_tfs_late, logFC < 0)
+sig_tfs_drastic_up <- subset(sig_tfs_drastic, logFC > 0)
+sig_tfs_drastic_dn <- subset(sig_tfs_drastic, logFC < 0)
 
 compare_viper_up <- list("Early" = rownames(sig_tfs_early_up), "Late" = rownames(sig_tfs_late_up))
 compare_viper_dn <- list("Early" = rownames(sig_tfs_early_dn), "Late" = rownames(sig_tfs_late_dn))
 compare_viper_earlyuplatedn <- list("Early" = rownames(sig_tfs_early_up), "Late" = rownames(sig_tfs_late_dn))
 compare_viper_earlydnlateup <- list("Early" = rownames(sig_tfs_early_dn), "Late" = rownames(sig_tfs_late_up))
 
+compare_viper_up_all <- list("Early" = rownames(sig_tfs_early_up), "Late" = rownames(sig_tfs_late_up), "Drastic" = rownames(sig_tfs_drastic_up))
+compare_viper_dn_all <- list("Early" = rownames(sig_tfs_early_dn), "Late" = rownames(sig_tfs_late_dn), "Drastic" = rownames(sig_tfs_drastic_dn))
 
 ggVennDiagram(compare_viper_up, label_alpha = 0, set_color = "black") + 
   scale_fill_gradient(low = "#F4FAFE", high = "#FF8849") +
   labs(title = "Overactive TFs in SjD Groups, p.adj < 0.05") +
   scale_x_continuous(expand = expansion(mult = 0.3))+
   theme(plot.title = element_text(hjust = 0.5, face = "bold"))
+ggsave("output/10_viper_output/overactive_venn.pdf", width = 8, height = 6, useDingbats = FALSE)
+
 ggVennDiagram(compare_viper_dn, label_alpha = 0, set_color = "black") + 
   scale_fill_gradient(low = "#F4FAFE", high = "#FF8849") +
   labs(title = "Underactive TFs in SjD Groups, p.adj < 0.05") +
   scale_x_continuous(expand = expansion(mult = 0.3))+
   theme(plot.title = element_text(hjust = 0.5, face = "bold"))
+ggsave("output/10_viper_output/underactive_venn.pdf", width = 8, height = 6, useDingbats = FALSE)
+
 ggVennDiagram(compare_viper_earlyuplatedn, label_alpha = 0, set_color = "black") + 
   scale_fill_gradient(low = "#F4FAFE", high = "#FF8849") +
   labs(title = "TFs up in early and down in late, p.adj < 0.05") +
@@ -164,48 +178,37 @@ ggVennDiagram(compare_viper_earlydnlateup, label_alpha = 0, set_color = "black")
   theme(plot.title = element_text(hjust = 0.5, face = "bold"))
 
 
+ggVennDiagram(compare_viper_up_all, label_alpha = 0, set_color = "black") + 
+  scale_fill_gradient(low = "#F4FAFE", high = "#FF8849") +
+  labs(title = "Overactive TFs in SjD Groups, p.adj < 0.05") +
+  scale_x_continuous(expand = expansion(mult = 0.3))+
+  theme(plot.title = element_text(hjust = 0.5, face = "bold"))
+
+ggVennDiagram(compare_viper_dn_all, label_alpha = 0, set_color = "black") + 
+  scale_fill_gradient(low = "#F4FAFE", high = "#FF8849") +
+  labs(title = "Underactive TFs in SjD Groups, p.adj < 0.05") +
+  scale_x_continuous(expand = expansion(mult = 0.3))+
+  theme(plot.title = element_text(hjust = 0.5, face = "bold"))
+
+venn_obj <- Venn(compare_viper_dn_all)
+region_data <- process_region_data(venn_obj)
+print(region_data$name)
+
+# early_onset_only <- region_data$item[region_data$name == "Late"][[1]]
+# early_symbols <- bitr(early_onset_only, fromType="ENTREZID", toType="SYMBOL", OrgDb=org.Hs.eg.db)
+# print(early_symbols)
+
 # violin plots ------------------------------------------------------------
 
-
-p_early <- tf_result_early["STAT2", "adj.P.Val"]
-p_late <- tf_result_late["STAT2", "adj.P.Val"]
-p_drastic <- tf_result_drastic["STAT2", "adj.P.Val"]
-
-limma_res_graph <- data.frame(group1 = c("nonSjD", "nonSjD", "EarlyInter"), group2 = c("EarlyInter", "Late", "Late"),
-  p.value = c(p_early, p_drastic, p_late)
-) %>% add_significance("p.value")
-
-#Violin plot for stat2
-tf_for_violin <- as.data.frame(activity_matrix["STAT2", ])
-colnames(tf_for_violin)[1] = "viper_activity_score"
-tf_for_violin$condition <- condition
-violin_order <- c("nonSjD", "EarlyInter", "Late")
-tf_for_violin<- tf_for_violin %>% mutate(condition = factor(condition, levels = violin_order))
-
-y_max <- max(tf_for_violin$viper_activity_score)
-
-violin_stat2 <- ggplot(tf_for_violin, aes(x = condition, y = viper_activity_score)) + geom_violin(alpha = 0.5, trim = FALSE) +
-  geom_jitter(width = 0.15, height = 0, size = 2, alpha = 1) + theme_minimal() +
-  stat_pvalue_manual(
-    data = limma_res_graph, 
-    label = "p.value.signif", 
-    y.position = y_max + 0.2, 
-    step.increase = 0.1
-  ) + labs(title = "Stat2") + theme(plot.title = element_text(size = 40, hjust = 0.5, face = "bold"), 
-                                    plot.title.position = "plot")
-ggsave("output/10_viper_output/violin_stat2.pdf", plot = violin_stat2, width = 6, height = 6, useDingbats = FALSE)
-
-
-
+#Violin plot for stat1
 p_early <- tf_result_early["STAT1", "adj.P.Val"]
 p_late <- tf_result_late["STAT1", "adj.P.Val"]
 p_drastic <- tf_result_drastic["STAT1", "adj.P.Val"]
 
 limma_res_graph <- data.frame(group1 = c("nonSjD", "nonSjD", "EarlyInter"), group2 = c("EarlyInter", "Late", "Late"),
-                              p.value = c(p_early, p_drastic, p_late)
+  p.value = c(p_early, p_drastic, p_late)
 ) %>% add_significance("p.value")
 
-#Violin plot for stat1
 tf_for_violin <- as.data.frame(activity_matrix["STAT1", ])
 colnames(tf_for_violin)[1] = "viper_activity_score"
 tf_for_violin$condition <- condition
@@ -221,21 +224,21 @@ violin_stat1 <- ggplot(tf_for_violin, aes(x = condition, y = viper_activity_scor
     label = "p.value.signif", 
     y.position = y_max + 0.2, 
     step.increase = 0.1
-  )+ labs(title = "Stat1") + theme(plot.title = element_text(size = 40, hjust = 0.5, face = "bold"), 
-                                   plot.title.position = "plot")
+  ) + labs(title = "Stat1") + theme(plot.title = element_text(size = 40, hjust = 0.5, face = "bold"), 
+                                    plot.title.position = "plot")
 ggsave("output/10_viper_output/violin_stat1.pdf", plot = violin_stat1, width = 6, height = 6, useDingbats = FALSE)
 
 
-
-p_early <- tf_result_early["IRF9", "adj.P.Val"]
-p_late <- tf_result_late["IRF9", "adj.P.Val"]
-p_drastic <- tf_result_drastic["IRF9", "adj.P.Val"]
+#Violin plot for irf1
+p_early <- tf_result_early["IRF1", "adj.P.Val"]
+p_late <- tf_result_late["IRF1", "adj.P.Val"]
+p_drastic <- tf_result_drastic["IRF1", "adj.P.Val"]
 
 limma_res_graph <- data.frame(group1 = c("nonSjD", "nonSjD", "EarlyInter"), group2 = c("EarlyInter", "Late", "Late"),
                               p.value = c(p_early, p_drastic, p_late)
 ) %>% add_significance("p.value")
-#Violin plot for IRF9
-tf_for_violin <- as.data.frame(activity_matrix["IRF9", ])
+
+tf_for_violin <- as.data.frame(activity_matrix["IRF1", ])
 colnames(tf_for_violin)[1] = "viper_activity_score"
 tf_for_violin$condition <- condition
 violin_order <- c("nonSjD", "EarlyInter", "Late")
@@ -243,18 +246,77 @@ tf_for_violin<- tf_for_violin %>% mutate(condition = factor(condition, levels = 
 
 y_max <- max(tf_for_violin$viper_activity_score)
 
-violin_irf9 <- ggplot(tf_for_violin, aes(x = condition, y = viper_activity_score)) + geom_violin(alpha = 0.5, trim = FALSE) +
+violin_irf1 <- ggplot(tf_for_violin, aes(x = condition, y = viper_activity_score)) + geom_violin(alpha = 0.5, trim = FALSE) +
   geom_jitter(width = 0.15, height = 0, size = 2, alpha = 1) + theme_minimal() +
   stat_pvalue_manual(
     data = limma_res_graph, 
     label = "p.value.signif", 
     y.position = y_max + 0.2, 
     step.increase = 0.1
-  )+ labs(title = "Irf9") + theme(plot.title = element_text(size = 40, hjust = 0.5, face = "bold"), 
+  )+ labs(title = "Irf1") + theme(plot.title = element_text(size = 40, hjust = 0.5, face = "bold"), 
                                    plot.title.position = "plot")
-ggsave("output/10_viper_output/violin_irf9.pdf", plot = violin_irf9, width = 6, height = 6, useDingbats = FALSE)
+ggsave("output/10_viper_output/violin_irf1.pdf", plot = violin_irf1, width = 6, height = 6, useDingbats = FALSE)
 
 
+#Violin plot for IRF2
+p_early <- tf_result_early["IRF2", "adj.P.Val"]
+p_late <- tf_result_late["IRF2", "adj.P.Val"]
+p_drastic <- tf_result_drastic["IRF2", "adj.P.Val"]
+
+limma_res_graph <- data.frame(group1 = c("nonSjD", "nonSjD", "EarlyInter"), group2 = c("EarlyInter", "Late", "Late"),
+                              p.value = c(p_early, p_drastic, p_late)
+) %>% add_significance("p.value")
+
+tf_for_violin <- as.data.frame(activity_matrix["IRF2", ])
+colnames(tf_for_violin)[1] = "viper_activity_score"
+tf_for_violin$condition <- condition
+violin_order <- c("nonSjD", "EarlyInter", "Late")
+tf_for_violin<- tf_for_violin %>% mutate(condition = factor(condition, levels = violin_order))
+
+y_max <- max(tf_for_violin$viper_activity_score)
+
+violin_irf2 <- ggplot(tf_for_violin, aes(x = condition, y = viper_activity_score)) + geom_violin(alpha = 0.5, trim = FALSE) +
+  geom_jitter(width = 0.15, height = 0, size = 2, alpha = 1) + theme_minimal() +
+  stat_pvalue_manual(
+    data = limma_res_graph, 
+    label = "p.value.signif", 
+    y.position = y_max + 0.2, 
+    step.increase = 0.1
+  )+ labs(title = "Irf2") + theme(plot.title = element_text(size = 40, hjust = 0.5, face = "bold"), 
+                                   plot.title.position = "plot")
+ggsave("output/10_viper_output/violin_irf2.pdf", plot = violin_irf2, width = 6, height = 6, useDingbats = FALSE)
+
+#Violin plot for RFXAP
+p_early <- tf_result_early["RFXAP", "adj.P.Val"]
+p_late <- tf_result_late["RFXAP", "adj.P.Val"]
+p_drastic <- tf_result_drastic["RFXAP", "adj.P.Val"]
+
+limma_res_graph <- data.frame(group1 = c("nonSjD", "nonSjD", "EarlyInter"), group2 = c("EarlyInter", "Late", "Late"),
+                              p.value = c(p_early, p_drastic, p_late)
+) %>% add_significance("p.value")
+
+tf_for_violin <- as.data.frame(activity_matrix["RFXAP", ])
+colnames(tf_for_violin)[1] = "viper_activity_score"
+tf_for_violin$condition <- condition
+violin_order <- c("nonSjD", "EarlyInter", "Late")
+tf_for_violin<- tf_for_violin %>% mutate(condition = factor(condition, levels = violin_order))
+
+y_max <- max(tf_for_violin$viper_activity_score)
+
+violin_RFXAP <- ggplot(tf_for_violin, aes(x = condition, y = viper_activity_score)) + geom_violin(alpha = 0.5, trim = FALSE) +
+  geom_jitter(width = 0.15, height = 0, size = 2, alpha = 1) + theme_minimal() +
+  stat_pvalue_manual(
+    data = limma_res_graph, 
+    label = "p.value.signif", 
+    y.position = y_max + 0.2, 
+    step.increase = 0.1
+  )+ labs(title = "Rfxap") + theme(plot.title = element_text(size = 40, hjust = 0.5, face = "bold"), 
+                                   plot.title.position = "plot")
+ggsave("output/10_viper_output/violin_RFXAP.pdf", plot = violin_RFXAP, width = 6, height = 6, useDingbats = FALSE)
+
+
+
+#Violin plot for SPI1
 p_early <- tf_result_early["SPI1", "adj.P.Val"]
 p_late <- tf_result_late["SPI1", "adj.P.Val"]
 p_drastic <- tf_result_drastic["SPI1", "adj.P.Val"]
@@ -263,7 +325,6 @@ limma_res_graph <- data.frame(group1 = c("nonSjD", "nonSjD", "EarlyInter"), grou
                               p.value = c(p_early, p_drastic, p_late)
 ) %>% add_significance("p.value")
 
-#Violin plot for spi1
 tf_for_violin <- as.data.frame(activity_matrix["SPI1", ])
 colnames(tf_for_violin)[1] = "viper_activity_score"
 tf_for_violin$condition <- condition
@@ -272,7 +333,7 @@ tf_for_violin<- tf_for_violin %>% mutate(condition = factor(condition, levels = 
 
 y_max <- max(tf_for_violin$viper_activity_score)
 
-violin_spi1 <- ggplot(tf_for_violin, aes(x = condition, y = viper_activity_score)) + geom_violin(alpha = 0.5, trim = FALSE) +
+violin_SPI1 <- ggplot(tf_for_violin, aes(x = condition, y = viper_activity_score)) + geom_violin(alpha = 0.5, trim = FALSE) +
   geom_jitter(width = 0.15, height = 0, size = 2, alpha = 1) + theme_minimal() +
   stat_pvalue_manual(
     data = limma_res_graph, 
@@ -281,21 +342,18 @@ violin_spi1 <- ggplot(tf_for_violin, aes(x = condition, y = viper_activity_score
     step.increase = 0.1
   )+ labs(title = "Spi1") + theme(plot.title = element_text(size = 40, hjust = 0.5, face = "bold"), 
                                    plot.title.position = "plot")
-ggsave("output/10_viper_output/violin_spi1.pdf", plot = violin_spi1, width = 6, height = 6, useDingbats = FALSE)
+ggsave("output/10_viper_output/violin_SPI1.pdf", plot = violin_SPI1, width = 6, height = 6, useDingbats = FALSE)
 
-
-
-
-p_early <- tf_result_early["LYL1", "adj.P.Val"]
-p_late <- tf_result_late["LYL1", "adj.P.Val"]
-p_drastic <- tf_result_drastic["LYL1", "adj.P.Val"]
+#Violin plot for NFKB
+p_early <- tf_result_early["NFKB", "adj.P.Val"]
+p_late <- tf_result_late["NFKB", "adj.P.Val"]
+p_drastic <- tf_result_drastic["NFKB", "adj.P.Val"]
 
 limma_res_graph <- data.frame(group1 = c("nonSjD", "nonSjD", "EarlyInter"), group2 = c("EarlyInter", "Late", "Late"),
                               p.value = c(p_early, p_drastic, p_late)
 ) %>% add_significance("p.value")
 
-#Violin plot for lyl1
-tf_for_violin <- as.data.frame(activity_matrix["LYL1", ])
+tf_for_violin <- as.data.frame(activity_matrix["NFKB", ])
 colnames(tf_for_violin)[1] = "viper_activity_score"
 tf_for_violin$condition <- condition
 violin_order <- c("nonSjD", "EarlyInter", "Late")
@@ -303,61 +361,29 @@ tf_for_violin<- tf_for_violin %>% mutate(condition = factor(condition, levels = 
 
 y_max <- max(tf_for_violin$viper_activity_score)
 
-violin_lyl1 <- ggplot(tf_for_violin, aes(x = condition, y = viper_activity_score)) + geom_violin(alpha = 0.5, trim = FALSE) +
+violin_NFKB <- ggplot(tf_for_violin, aes(x = condition, y = viper_activity_score)) + geom_violin(alpha = 0.5, trim = FALSE) +
   geom_jitter(width = 0.15, height = 0, size = 2, alpha = 1) + theme_minimal() +
   stat_pvalue_manual(
     data = limma_res_graph, 
     label = "p.value.signif", 
     y.position = y_max + 0.2, 
     step.increase = 0.1
-  )+ labs(title = "Lyl1") + theme(plot.title = element_text(size = 40, hjust = 0.5, face = "bold"), 
+  )+ labs(title = "Nfkb") + theme(plot.title = element_text(size = 40, hjust = 0.5, face = "bold"), 
                                    plot.title.position = "plot")
-ggsave("output/10_viper_output/violin_lyl1.pdf", plot = violin_lyl1, width = 6, height = 6, useDingbats = FALSE)
-
-
-
-
-p_early <- tf_result_early["RFX5", "adj.P.Val"]
-p_late <- tf_result_late["RFX5", "adj.P.Val"]
-p_drastic <- tf_result_drastic["RFX5", "adj.P.Val"]
-
-limma_res_graph <- data.frame(group1 = c("nonSjD", "nonSjD", "EarlyInter"), group2 = c("EarlyInter", "Late", "Late"),
-                              p.value = c(p_early, p_drastic, p_late)
-) %>% add_significance("p.value")
-
-#Violin plot for rfx5
-tf_for_violin <- as.data.frame(activity_matrix["RFX5", ])
-colnames(tf_for_violin)[1] = "viper_activity_score"
-tf_for_violin$condition <- condition
-violin_order <- c("nonSjD", "EarlyInter", "Late")
-tf_for_violin<- tf_for_violin %>% mutate(condition = factor(condition, levels = violin_order))
-
-y_max <- max(tf_for_violin$viper_activity_score)
-
-violin_rfx5 <- ggplot(tf_for_violin, aes(x = condition, y = viper_activity_score)) + geom_violin(alpha = 0.5, trim = FALSE) +
-  geom_jitter(width = 0.15, height = 0, size = 2, alpha = 1) + theme_minimal() +
-  stat_pvalue_manual(
-    data = limma_res_graph, 
-    label = "p.value.signif", 
-    y.position = y_max + 0.2, 
-    step.increase = 0.1
-  )+ labs(title = "Rfx5") + theme(plot.title = element_text(size = 40, hjust = 0.5, face = "bold"), 
-                                   plot.title.position = "plot")
-ggsave("output/10_viper_output/violin_rfx5.pdf", plot = violin_rfx5, width = 6, height = 6, useDingbats = FALSE)
+ggsave("output/10_viper_output/violin_NFKB.pdf", plot = violin_NFKB, width = 6, height = 6, useDingbats = FALSE)
 
 #DOWN PLOTS
 
-
-p_early <- tf_result_early["PRDM14", "adj.P.Val"]
-p_late <- tf_result_late["PRDM14", "adj.P.Val"]
-p_drastic <- tf_result_drastic["PRDM14", "adj.P.Val"]
+#Violin plot for SP1
+p_early <- tf_result_early["SP1", "adj.P.Val"]
+p_late <- tf_result_late["SP1", "adj.P.Val"]
+p_drastic <- tf_result_drastic["SP1", "adj.P.Val"]
 
 limma_res_graph <- data.frame(group1 = c("nonSjD", "nonSjD", "EarlyInter"), group2 = c("EarlyInter", "Late", "Late"),
                               p.value = c(p_early, p_drastic, p_late)
 ) %>% add_significance("p.value")
 
-#Violin plot for prdm14
-tf_for_violin <- as.data.frame(activity_matrix["PRDM14", ])
+tf_for_violin <- as.data.frame(activity_matrix["SP1", ])
 colnames(tf_for_violin)[1] = "viper_activity_score"
 tf_for_violin$condition <- condition
 violin_order <- c("nonSjD", "EarlyInter", "Late")
@@ -365,29 +391,27 @@ tf_for_violin<- tf_for_violin %>% mutate(condition = factor(condition, levels = 
 
 y_max <- max(tf_for_violin$viper_activity_score)
 
-violin_prdm14 <- ggplot(tf_for_violin, aes(x = condition, y = viper_activity_score)) + geom_violin(alpha = 0.5, trim = FALSE) +
+violin_SP1 <- ggplot(tf_for_violin, aes(x = condition, y = viper_activity_score)) + geom_violin(alpha = 0.5, trim = FALSE) +
   geom_jitter(width = 0.15, height = 0, size = 2, alpha = 1) + theme_minimal() +
   stat_pvalue_manual(
     data = limma_res_graph, 
     label = "p.value.signif", 
     y.position = y_max + 0.2, 
     step.increase = 0.1
-  )+ labs(title = "Prdm14") + theme(plot.title = element_text(size = 40, hjust = 0.5, face = "bold"), 
+  )+ labs(title = "Sp1") + theme(plot.title = element_text(size = 40, hjust = 0.5, face = "bold"), 
                                   plot.title.position = "plot")
-ggsave("output/10_viper_output/violin_prdm14.pdf", plot = violin_prdm14, width = 6, height = 6, useDingbats = FALSE)
+ggsave("output/10_viper_output/violin_SP1.pdf", plot = violin_SP1, width = 6, height = 6, useDingbats = FALSE)
 
-
-
-p_early <- tf_result_early["SIX5", "adj.P.Val"]
-p_late <- tf_result_late["SIX5", "adj.P.Val"]
-p_drastic <- tf_result_drastic["SIX5", "adj.P.Val"]
+#Violin plot for PPARA
+p_early <- tf_result_early["PPARA", "adj.P.Val"]
+p_late <- tf_result_late["PPARA", "adj.P.Val"]
+p_drastic <- tf_result_drastic["PPARA", "adj.P.Val"]
 
 limma_res_graph <- data.frame(group1 = c("nonSjD", "nonSjD", "EarlyInter"), group2 = c("EarlyInter", "Late", "Late"),
                               p.value = c(p_early, p_drastic, p_late)
 ) %>% add_significance("p.value")
 
-#Violin plot for six5
-tf_for_violin <- as.data.frame(activity_matrix["SIX5", ])
+tf_for_violin <- as.data.frame(activity_matrix["PPARA", ])
 colnames(tf_for_violin)[1] = "viper_activity_score"
 tf_for_violin$condition <- condition
 violin_order <- c("nonSjD", "EarlyInter", "Late")
@@ -395,29 +419,27 @@ tf_for_violin<- tf_for_violin %>% mutate(condition = factor(condition, levels = 
 
 y_max <- max(tf_for_violin$viper_activity_score)
 
-violin_six5 <- ggplot(tf_for_violin, aes(x = condition, y = viper_activity_score)) + geom_violin(alpha = 0.5, trim = FALSE) +
+violin_PPARA <- ggplot(tf_for_violin, aes(x = condition, y = viper_activity_score)) + geom_violin(alpha = 0.5, trim = FALSE) +
   geom_jitter(width = 0.15, height = 0, size = 2, alpha = 1) + theme_minimal() +
   stat_pvalue_manual(
     data = limma_res_graph, 
     label = "p.value.signif", 
     y.position = y_max + 0.2, 
     step.increase = 0.1
-  )+ labs(title = "Six5") + theme(plot.title = element_text(size = 40, hjust = 0.5, face = "bold"), 
+  )+ labs(title = "Ppara") + theme(plot.title = element_text(size = 40, hjust = 0.5, face = "bold"), 
                                   plot.title.position = "plot")
-ggsave("output/10_viper_output/violin_six5.pdf", plot = violin_six5, width = 6, height = 6, useDingbats = FALSE)
+ggsave("output/10_viper_output/violin_PPARA.pdf", plot = violin_PPARA, width = 6, height = 6, useDingbats = FALSE)
 
-
-
-p_early <- tf_result_early["FOXP1", "adj.P.Val"]
-p_late <- tf_result_late["FOXP1", "adj.P.Val"]
-p_drastic <- tf_result_drastic["FOXP1", "adj.P.Val"]
+#Violin plot for NFIA
+p_early <- tf_result_early["NFIA", "adj.P.Val"]
+p_late <- tf_result_late["NFIA", "adj.P.Val"]
+p_drastic <- tf_result_drastic["NFIA", "adj.P.Val"]
 
 limma_res_graph <- data.frame(group1 = c("nonSjD", "nonSjD", "EarlyInter"), group2 = c("EarlyInter", "Late", "Late"),
                               p.value = c(p_early, p_drastic, p_late)
 ) %>% add_significance("p.value")
 
-#Violin plot for Foxp1
-tf_for_violin <- as.data.frame(activity_matrix["FOXP1", ])
+tf_for_violin <- as.data.frame(activity_matrix["NFIA", ])
 colnames(tf_for_violin)[1] = "viper_activity_score"
 tf_for_violin$condition <- condition
 violin_order <- c("nonSjD", "EarlyInter", "Late")
@@ -425,29 +447,27 @@ tf_for_violin<- tf_for_violin %>% mutate(condition = factor(condition, levels = 
 
 y_max <- max(tf_for_violin$viper_activity_score)
 
-violin_foxp1 <- ggplot(tf_for_violin, aes(x = condition, y = viper_activity_score)) + geom_violin(alpha = 0.5, trim = FALSE) +
+violin_NFIA <- ggplot(tf_for_violin, aes(x = condition, y = viper_activity_score)) + geom_violin(alpha = 0.5, trim = FALSE) +
   geom_jitter(width = 0.15, height = 0, size = 2, alpha = 1) + theme_minimal() +
   stat_pvalue_manual(
     data = limma_res_graph, 
     label = "p.value.signif", 
     y.position = y_max + 0.2, 
     step.increase = 0.1
-  )+ labs(title = "Foxp1") + theme(plot.title = element_text(size = 40, hjust = 0.5, face = "bold"), 
+  )+ labs(title = "Nfia") + theme(plot.title = element_text(size = 40, hjust = 0.5, face = "bold"), 
                                   plot.title.position = "plot")
-ggsave("output/10_viper_output/violin_foxp1.pdf", plot = violin_foxp1, width = 6, height = 6, useDingbats = FALSE)
+ggsave("output/10_viper_output/violin_NFIA.pdf", plot = violin_NFIA, width = 6, height = 6, useDingbats = FALSE)
 
-
-
-p_early <- tf_result_early["KLF5", "adj.P.Val"]
-p_late <- tf_result_late["KLF5", "adj.P.Val"]
-p_drastic <- tf_result_drastic["KLF5", "adj.P.Val"]
+#Violin plot for CREM
+p_early <- tf_result_early["CREM", "adj.P.Val"]
+p_late <- tf_result_late["CREM", "adj.P.Val"]
+p_drastic <- tf_result_drastic["CREM", "adj.P.Val"]
 
 limma_res_graph <- data.frame(group1 = c("nonSjD", "nonSjD", "EarlyInter"), group2 = c("EarlyInter", "Late", "Late"),
                               p.value = c(p_early, p_drastic, p_late)
 ) %>% add_significance("p.value")
 
-#Violin plot for klf5
-tf_for_violin <- as.data.frame(activity_matrix["KLF5", ])
+tf_for_violin <- as.data.frame(activity_matrix["CREM", ])
 colnames(tf_for_violin)[1] = "viper_activity_score"
 tf_for_violin$condition <- condition
 violin_order <- c("nonSjD", "EarlyInter", "Late")
@@ -455,28 +475,27 @@ tf_for_violin<- tf_for_violin %>% mutate(condition = factor(condition, levels = 
 
 y_max <- max(tf_for_violin$viper_activity_score)
 
-violin_klf5 <- ggplot(tf_for_violin, aes(x = condition, y = viper_activity_score)) + geom_violin(alpha = 0.5, trim = FALSE) +
+violin_CREM <- ggplot(tf_for_violin, aes(x = condition, y = viper_activity_score)) + geom_violin(alpha = 0.5, trim = FALSE) +
   geom_jitter(width = 0.15, height = 0, size = 2, alpha = 1) + theme_minimal() +
   stat_pvalue_manual(
     data = limma_res_graph, 
     label = "p.value.signif", 
     y.position = y_max + 0.2, 
     step.increase = 0.1
-  )+ labs(title = "Klf5") + theme(plot.title = element_text(size = 40, hjust = 0.5, face = "bold"), 
+  )+ labs(title = "Crem") + theme(plot.title = element_text(size = 40, hjust = 0.5, face = "bold"), 
                                   plot.title.position = "plot")
-ggsave("output/10_viper_output/violin_klf5.pdf", plot = violin_klf5, width = 6, height = 6, useDingbats = FALSE)
+ggsave("output/10_viper_output/violin_CREM.pdf", plot = violin_CREM, width = 6, height = 6, useDingbats = FALSE)
 
-
-p_early <- tf_result_early["GRHL2", "adj.P.Val"]
-p_late <- tf_result_late["GRHL2", "adj.P.Val"]
-p_drastic <- tf_result_drastic["GRHL2", "adj.P.Val"]
+#Violin plot for ATF4
+p_early <- tf_result_early["ATF4", "adj.P.Val"]
+p_late <- tf_result_late["ATF4", "adj.P.Val"]
+p_drastic <- tf_result_drastic["ATF4", "adj.P.Val"]
 
 limma_res_graph <- data.frame(group1 = c("nonSjD", "nonSjD", "EarlyInter"), group2 = c("EarlyInter", "Late", "Late"),
                               p.value = c(p_early, p_drastic, p_late)
 ) %>% add_significance("p.value")
 
-#Violin plot for grhl2
-tf_for_violin <- as.data.frame(activity_matrix["GRHL2", ])
+tf_for_violin <- as.data.frame(activity_matrix["ATF4", ])
 colnames(tf_for_violin)[1] = "viper_activity_score"
 tf_for_violin$condition <- condition
 violin_order <- c("nonSjD", "EarlyInter", "Late")
@@ -484,28 +503,28 @@ tf_for_violin<- tf_for_violin %>% mutate(condition = factor(condition, levels = 
 
 y_max <- max(tf_for_violin$viper_activity_score)
 
-violin_grhl2 <- ggplot(tf_for_violin, aes(x = condition, y = viper_activity_score)) + geom_violin(alpha = 0.5, trim = FALSE) +
+violin_ATF4 <- ggplot(tf_for_violin, aes(x = condition, y = viper_activity_score)) + geom_violin(alpha = 0.5, trim = FALSE) +
   geom_jitter(width = 0.15, height = 0, size = 2, alpha = 1) + theme_minimal() +
   stat_pvalue_manual(
     data = limma_res_graph, 
     label = "p.value.signif", 
     y.position = y_max + 0.2, 
     step.increase = 0.1
-  )+ labs(title = "Grhl2") + theme(plot.title = element_text(size = 40, hjust = 0.5, face = "bold"), 
+  )+ labs(title = "Atf4") + theme(plot.title = element_text(size = 40, hjust = 0.5, face = "bold"), 
                                   plot.title.position = "plot")
-ggsave("output/10_viper_output/violin_grhl2.pdf", plot = violin_grhl2, width = 6, height = 6, useDingbats = FALSE)
+ggsave("output/10_viper_output/violin_ATF4.pdf", plot = violin_ATF4, width = 6, height = 6, useDingbats = FALSE)
 
 
-p_early <- tf_result_early["ZEB2", "adj.P.Val"]
-p_late <- tf_result_late["ZEB2", "adj.P.Val"]
-p_drastic <- tf_result_drastic["ZEB2", "adj.P.Val"]
+#Violin plot for MYOCD
+p_early <- tf_result_early["MYOCD", "adj.P.Val"]
+p_late <- tf_result_late["MYOCD", "adj.P.Val"]
+p_drastic <- tf_result_drastic["MYOCD", "adj.P.Val"]
 
 limma_res_graph <- data.frame(group1 = c("nonSjD", "nonSjD", "EarlyInter"), group2 = c("EarlyInter", "Late", "Late"),
                               p.value = c(p_early, p_drastic, p_late)
 ) %>% add_significance("p.value")
 
-#Violin plot for zeb2
-tf_for_violin <- as.data.frame(activity_matrix["ZEB2", ])
+tf_for_violin <- as.data.frame(activity_matrix["MYOCD", ])
 colnames(tf_for_violin)[1] = "viper_activity_score"
 tf_for_violin$condition <- condition
 violin_order <- c("nonSjD", "EarlyInter", "Late")
@@ -513,22 +532,21 @@ tf_for_violin<- tf_for_violin %>% mutate(condition = factor(condition, levels = 
 
 y_max <- max(tf_for_violin$viper_activity_score)
 
-violin_zeb2 <- ggplot(tf_for_violin, aes(x = condition, y = viper_activity_score)) + geom_violin(alpha = 0.5, trim = FALSE) +
+violin_MYOCD <- ggplot(tf_for_violin, aes(x = condition, y = viper_activity_score)) + geom_violin(alpha = 0.5, trim = FALSE) +
   geom_jitter(width = 0.15, height = 0, size = 2, alpha = 1) + theme_minimal() +
   stat_pvalue_manual(
     data = limma_res_graph, 
     label = "p.value.signif", 
     y.position = y_max + 0.2, 
     step.increase = 0.1
-  )+ labs(title = "Zeb2") + theme(plot.title = element_text(size = 40, hjust = 0.5, face = "bold"), 
+  )+ labs(title = "Myocd") + theme(plot.title = element_text(size = 40, hjust = 0.5, face = "bold"), 
                                   plot.title.position = "plot")
-ggsave("output/10_viper_output/violin_zeb2.pdf", plot = violin_zeb2, width = 6, height = 6, useDingbats = FALSE)
-
+ggsave("output/10_viper_output/violin_MYOCD.pdf", plot = violin_MYOCD, width = 6, height = 6, useDingbats = FALSE)
 
 
 # volcano plots -----------------------------------------------------------
 
-
+#early volcano plot
 tf_result_early <- tf_result_early %>% 
   mutate(Activity = case_when(
     logFC > 0 & adj.P.Val < 0.05 ~ "Up", 
@@ -544,7 +562,7 @@ volcano_tf_early <- ggplot(data = tf_result_early, aes(x = logFC, y = -log10(adj
   theme_minimal() 
 ggsave("output/10_viper_output/volcano_early.pdf", plot = volcano_tf_early, width = 8, height = 6, useDingbats = FALSE)
 
-
+#late volcano plot
 tf_result_late <- tf_result_late %>% 
   mutate(Activity = case_when(
     logFC > 0 & adj.P.Val < 0.05 ~ "Up", 

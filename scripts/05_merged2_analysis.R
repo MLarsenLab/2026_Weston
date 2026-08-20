@@ -371,7 +371,7 @@ tarpley_scores <- c(NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, #our data
                     NA, NA, NA, NA, NA, NA, NA, NA, #japan igg study
                     NA, NA, NA, NA) #japan small study
 
-ggplot(pca_data_after, aes(x = PC1, y = PC2, color = tarpley_scores, shape = focus_scores)) + geom_point(size = 3) +
+ggplot(pca_data_after, aes(x = PC1, y = PC2, color = tarpley_scores, shape = Condition)) + geom_point(size = 3) +
   theme_minimal() + labs(x = paste0("PC1: ", round(percent_var[1]*100, 1), "% variance"), y = paste0("PC2: ", round(percent_var[2]*100, 1), "% variance"))
 
 

@@ -394,11 +394,11 @@ ggplot(pca_data_after, aes(x = PC1, y = PC2, color = tarpley_scores, shape = Con
 # Unsupervised Clustering Heatmap -----------------------------------------
 
 #all heatmap color annotation guides for plots
-anno_colors_full <- list(Condition = c(Higher_Severity = "#BD0026", Lower_Severity = "#FD8D3C", Non_SjD = "#F0F0F0"))
-anno_colors_noearly <- list(Condition = c(Higher_Severity = "#BD0026", Non_SjD = "#F0F0F0"))
+anno_colors_full <- list(Condition = c(Higher_Severity = "#BD0026", Lower_Severity = "#FD8D3C", Non_SjD = "#3182bd"))
+anno_colors_noearly <- list(Condition = c(Higher_Severity = "#BD0026", Non_SjD = "#3182bd"))
 anno_colors_nonon <- list(Condition = c(Higher_Severity = "#BD0026", Lower_Severity = "#FD8D3C"))
-anno_colors_nolate <- list(Condition = c(Lower_Severity = "#FD8D3C", Non_SjD = "#F0F0F0"))
-anno_colors_broad <- list(Condition = c(SjD = "#E31A1C", Non_SjD = "#F0F0F0"))
+anno_colors_nolate <- list(Condition = c(Lower_Severity = "#FD8D3C", Non_SjD = "#3182bd"))
+anno_colors_broad <- list(Condition = c(SjD = "#E31A1C", Non_SjD = "#3182bd"))
 
 #all heatmap condition exclusions for pairwise plots
 condition_nolate <- condition[!condition %in% c("Higher_Severity")]

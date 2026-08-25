@@ -86,40 +86,46 @@ stacked_bar <- ggplot(clean_data, aes(x = Mixture, y = Fraction, fill = Cell_Typ
 ggsave("output/10_cibersort_analysis_output/stacked_barplot_cibersort.pdf", plot = stacked_bar, width = 8, height = 6, useDingbats = FALSE)
 
 #this code makes three separate, mostly identical plots that bold certain names for presentation slides
-boxplot1 <- ggboxplot(clean_data, x = "Cell_Type", y = "Fraction", color = "Condition", add = "jitter") + 
+boxplot1 <- ggboxplot(clean_data, x = "Cell_Type", y = "Fraction", color = "Condition", add = "jitter", add.params = 
+                        list(shape = 21, color = "black")) + 
   labs(y = "Relative Fraction", x = "MSG Cell Cluster") + 
   stat_pvalue_manual(stat_results, label = "p.adj.signif", tip.length = 0.01, hide.ns = TRUE, bracket.nudge.y = -0.01) +
   theme(
     axis.text.x = element_text(angle = 45, hjust = 1),
     plot.margin = margin(t = 5, r = 5, b = 15, l = 40, unit = "pt")
-   ) + scale_x_discrete(labels = clean_names)
+   ) + scale_x_discrete(labels = clean_names) + scale_color_manual(values = c("Non_SjD" = "#3182bd", "Lower_Severity" = "#fd8d3c", "Higher_Severity" = "#bd0026"))
 ggsave("output/10_cibersort_analysis_output/nobold_ciber_boxplot.pdf", plot = boxplot1, width = 8, height = 6, useDingbats = FALSE)
 
+
+
+# Presentation exclusive annotation code ----------------------------------
+
+
 #With bolded titles for presentation
-stat_result_sig <- stat_results %>% filter(p.adj.signif != "ns") %>% filter(group2 == "Lower_Severity") %>% pull(Cell_Type)
-clus_order <- levels(factor(clean_data$Cell_Type))
-label_faces <- ifelse(clus_order %in% stat_result_sig, "bold", "plain")
+# stat_result_sig <- stat_results %>% filter(p.adj.signif != "ns") %>% filter(group2 == "Lower_Severity") %>% pull(Cell_Type)
+# clus_order <- levels(factor(clean_data$Cell_Type))
+# label_faces <- ifelse(clus_order %in% stat_result_sig, "bold", "plain")
 
-boxplot2 <- ggboxplot(clean_data, x = "Cell_Type", y = "Fraction", color = "Condition", add = "jitter") + 
-  labs(y = "Relative Fraction", x = "MSG Cell Cluster", title = "CIBERSORTx Deconvoluted Cell Fractions") + 
-  stat_pvalue_manual(stat_results, label = "p.adj.signif", tip.length = 0.01, hide.ns = TRUE, bracket.nudge.y = -0.01) +
-  theme(
-    axis.text.x = element_text(angle = 45, hjust = 1, face = label_faces),
-    plot.margin = margin(t = 5, r = 5, b = 15, l = 40, unit = "pt")
-  ) + scale_x_discrete(labels = clean_names)
-ggsave("output/10_cibersort_analysis_output/bold_onset_ciber_boxplot.pdf", plot = boxplot2, width = 8, height = 6, useDingbats = FALSE)
-
-#With other bolded titles for presentation
-stat_result_sig <- stat_results %>% filter(p.adj.signif != "ns") %>% filter(group2 == "Higher_Severity") %>% pull(Cell_Type)
-clus_order <- levels(factor(clean_data$Cell_Type))
-label_faces <- ifelse(clus_order %in% stat_result_sig, "bold", "plain")
-
-boxplot3 <- ggboxplot(clean_data, x = "Cell_Type", y = "Fraction", color = "Condition", add = "jitter") + 
-  labs(y = "Relative Fraction", x = "MSG Cell Cluster", title = "CIBERSORTx Deconvoluted Cell Fractions") + 
-  stat_pvalue_manual(stat_results, label = "p.adj.signif", tip.length = 0.01, hide.ns = TRUE, bracket.nudge.y = -0.01) +
-  theme(
-    axis.text.x = element_text(angle = 45, hjust = 1, face = label_faces),
-    plot.margin = margin(t = 5, r = 5, b = 15, l = 40, unit = "pt")
-  )+
-  scale_x_discrete(labels = clean_names)
-ggsave("output/10_cibersort_analysis_output/bold_prog_ciber_boxplot.pdf", plot = boxplot3, width = 8, height = 6, useDingbats = FALSE)
+# boxplot2 <- ggboxplot(clean_data, x = "Cell_Type", y = "Fraction", color = "Condition", add = "jitter") + 
+#   labs(y = "Relative Fraction", x = "MSG Cell Cluster", title = "CIBERSORTx Deconvoluted Cell Fractions") + 
+#   stat_pvalue_manual(stat_results, label = "p.adj.signif", tip.length = 0.01, hide.ns = TRUE, bracket.nudge.y = -0.01) +
+#   theme(
+#     axis.text.x = element_text(angle = 45, hjust = 1, face = label_faces),
+#     plot.margin = margin(t = 5, r = 5, b = 15, l = 40, unit = "pt")
+#   ) + scale_x_discrete(labels = clean_names)
+# ggsave("output/10_cibersort_analysis_output/bold_onset_ciber_boxplot.pdf", plot = boxplot2, width = 8, height = 6, useDingbats = FALSE)
+# 
+# #With other bolded titles for presentation
+# stat_result_sig <- stat_results %>% filter(p.adj.signif != "ns") %>% filter(group2 == "Higher_Severity") %>% pull(Cell_Type)
+# clus_order <- levels(factor(clean_data$Cell_Type))
+# label_faces <- ifelse(clus_order %in% stat_result_sig, "bold", "plain")
+# 
+# boxplot3 <- ggboxplot(clean_data, x = "Cell_Type", y = "Fraction", color = "Condition", add = "jitter") + 
+#   labs(y = "Relative Fraction", x = "MSG Cell Cluster", title = "CIBERSORTx Deconvoluted Cell Fractions") + 
+#   stat_pvalue_manual(stat_results, label = "p.adj.signif", tip.length = 0.01, hide.ns = TRUE, bracket.nudge.y = -0.01) +
+#   theme(
+#     axis.text.x = element_text(angle = 45, hjust = 1, face = label_faces),
+#     plot.margin = margin(t = 5, r = 5, b = 15, l = 40, unit = "pt")
+#   )+
+#   scale_x_discrete(labels = clean_names)
+# ggsave("output/10_cibersort_analysis_output/bold_prog_ciber_boxplot.pdf", plot = boxplot3, width = 8, height = 6, useDingbats = FALSE)

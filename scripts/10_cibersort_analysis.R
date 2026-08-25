@@ -17,7 +17,7 @@
 
 source("scripts/00_libraries.R")
 
-ciberdata <- read.csv("data/processed/Final_Ciber_results.csv")
+ciberdata <- read.csv("data/processed/Finalmix_lm22.csv")
 
 #set the conditions for comparisons
 #the ordering of the vector simply follows the order of the merged2 matrix
@@ -72,30 +72,49 @@ stat_results <- clean_data %>%
   add_significance("p.adj") %>%
   add_xy_position(x = "Cell_Type", step.increase = 0.05)
 
-#make cleaned names for cell type categories to improve graphing
-clean_names <- c("acinar cell", "adult skeletal muscle myoblast", "B cell", "blood vessel endothelial cell",
-                 "CD4+ helper T cell", "CD8+ alpha beta T cell", "dendritic cell", "endothelial cell of lymphatic vessel",
-                 "fibroblast", "ionocyte", "keratinocyte", "macrophage", "mural cell", "myoepithelial cell",
-                 "natural killer cell", "neutrophil", "plasma cell", "salivary gland glandular cell")
+# #make cleaned names for cell type categories to improve graphing
+# clean_names <- c("acinar cell", "adult skeletal muscle myoblast", "B cell", "blood vessel endothelial cell",
+#                  "CD4+ helper T cell", "CD8+ alpha beta T cell", "dendritic cell", "endothelial cell of lymphatic vessel",
+#                  "fibroblast", "ionocyte", "keratinocyte", "macrophage", "mural cell", "myoepithelial cell",
+#                  "natural killer cell", "neutrophil", "plasma cell", "salivary gland glandular cell")
 
 #make stacked barchart for each sample
-stacked_bar <- ggplot(clean_data, aes(x = Mixture, y = Fraction, fill = Cell_Type)) +
-  geom_col() + labs(y = "Relative Fraction", x = "Sample", title = "CIBERSORTx Deconvoluted Cell Fractions per Sample")+
+sorted_bar <- clean_data[order(clean_data$Condition), ]
+sorted_bar$Mixture <- factor(sorted_bar$Mixture, levels = unique(sorted_bar$Mixture))
+
+# 2. Extract one row per sample with x and y coordinates for the tile
+anno_data <- unique(sorted_bar[, c("Mixture", "Condition")])
+anno_data$y_pos <- -0.05  # Place tile just below the 0 baseline
+
+# 3. Plot with ggnewscale to allow two separate fill scales
+stacked_bar <- ggplot(sorted_bar, aes(x = Mixture, y = Fraction, fill = Cell_Type)) +
+  geom_col() +
+  new_scale_fill() +
+  geom_tile(
+    data = anno_data, 
+    aes(x = Mixture, y = y_pos, fill = Condition), 
+    height = 0.05, 
+    inherit.aes = FALSE
+  ) +
+  scale_fill_manual(values = anno_colors_full) +
+  labs(y = "Relative Fraction", x = "Sample", title = "CIBERSORTx Deconvoluted Cell Fractions per Sample") +
   theme(axis.text.x = element_text(angle = 90, hjust = 1))
-  
+
+stacked_bar
+
 ggsave("output/10_cibersort_analysis_output/stacked_barplot_cibersort.pdf", plot = stacked_bar, width = 8, height = 6, useDingbats = FALSE)
 
 #this code makes three separate, mostly identical plots that bold certain names for presentation slides
-boxplot1 <- ggboxplot(clean_data, x = "Cell_Type", y = "Fraction", color = "Condition", add = "jitter", add.params = 
-                        list(shape = 21, color = "black")) + 
-  labs(y = "Relative Fraction", x = "MSG Cell Cluster") + 
+boxplot1 <- ggboxplot(clean_data, x = "Cell_Type", y = "Fraction", color = "Condition", add = "jitter") + 
+  labs(y = "Relative Fraction", x = "Cell Cluster") + 
   stat_pvalue_manual(stat_results, label = "p.adj.signif", tip.length = 0.01, hide.ns = TRUE, bracket.nudge.y = -0.01) +
   theme(
     axis.text.x = element_text(angle = 45, hjust = 1),
     plot.margin = margin(t = 5, r = 5, b = 15, l = 40, unit = "pt")
-   ) + scale_x_discrete(labels = clean_names) + scale_color_manual(values = c("Non_SjD" = "#3182bd", "Lower_Severity" = "#fd8d3c", "Higher_Severity" = "#bd0026"))
+   ) + scale_color_manual(values = c("Non_SjD" = "#3182bd", "Lower_Severity" = "#fd8d3c", "Higher_Severity" = "#bd0026"))
 ggsave("output/10_cibersort_analysis_output/nobold_ciber_boxplot.pdf", plot = boxplot1, width = 8, height = 6, useDingbats = FALSE)
 
+# + scale_x_discrete(labels = clean_names) 
 
 
 # Presentation exclusive annotation code ----------------------------------

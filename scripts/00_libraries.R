@@ -16,6 +16,7 @@ library(geneplotter)
 library(igraph)
 library(ggraph)
 library(enrichplot)
+library(ggnewscale)
 
 #main bioinformatics tools
 library(limma)

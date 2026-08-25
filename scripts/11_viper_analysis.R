@@ -84,11 +84,12 @@ heat1 <- pheatmap(sorted_matrix_nolate,
                   cluster_rows = TRUE,
                   cluster_cols = FALSE, 
                   annotation_col = heatmap_anno, 
-                  show_colnames = TRUE,
-                  show_rownames = FALSE,
-                  annotation_colors = anno_colors_nolate)
-ggsave("output/11_viper_output/tf_up_onset.pdf", plot = heat1, width = 7, height = 6, useDingbats = FALSE)
-
+                  show_colnames = FALSE,
+                  show_rownames = TRUE,
+                  annotation_colors = anno_colors_nolate,
+                  filename = "output/11_viper_output/tf_up_onset.pdf",
+                  width = 8,
+                  height = 6)
 #early downregulated tfs
 
 sorted_sig_early <- sig_tfs_early[order(sig_tfs_early$logFC), ]
@@ -106,11 +107,12 @@ heat2 <- pheatmap(sorted_matrix_nolate,
                   cluster_rows = TRUE,
                   cluster_cols = FALSE, 
                   annotation_col = heatmap_anno, 
-                  show_colnames = TRUE,
-                  show_rownames = FALSE,
-                  annotation_colors = anno_colors_nolate)
-ggsave("output/11_viper_output/tf_dn_onset.pdf", plot = heat2, width = 7, height = 6, useDingbats = FALSE)
-
+                  show_colnames = FALSE,
+                  show_rownames = TRUE,
+                  annotation_colors = anno_colors_nolate,
+                  filename = "output/11_viper_output/tf_dn_onset.pdf",
+                  width = 8,
+                  height = 6)
 # Late results ------------------------------------------------------------
 
 #late upregulated tfs
@@ -131,11 +133,12 @@ heat3 <- pheatmap(sorted_matrix_nonon,
                   cluster_rows = TRUE,
                   cluster_cols = FALSE, 
                   annotation_col = heatmap_anno, 
-                  show_colnames = TRUE,
-                  show_rownames = FALSE,
-                  annotation_colors = anno_colors_nonon)
-ggsave("output/11_viper_output/tf_up_prog.pdf", plot = heat3, width = 7, height = 6, useDingbats = FALSE)
-
+                  show_colnames = FALSE,
+                  show_rownames = TRUE,
+                  annotation_colors = anno_colors_nonon,
+                  filename = "output/11_viper_output/tf_up_prog.pdf",
+                  width = 8,
+                  height = 6)
 #late downregulated tfs
 
 sorted_sig_late <- sig_tfs_late[order(sig_tfs_late$logFC), ]
@@ -153,10 +156,12 @@ heat4 <- pheatmap(sorted_matrix_nonon,
                   cluster_rows = TRUE,
                   cluster_cols = FALSE, 
                   annotation_col = heatmap_anno, 
-                  show_colnames = TRUE,
-                  show_rownames = FALSE,
-                  annotation_colors = anno_colors_nonon)
-ggsave("output/11_viper_output/tf_dn_prog.pdf", plot = heat4, width = 7, height = 6, useDingbats = FALSE)
+                  show_colnames = FALSE,
+                  show_rownames = TRUE,
+                  annotation_colors = anno_colors_nonon,
+                  filename = "output/11_viper_output/tf_dn_prog.pdf",
+                  width = 8,
+                  height = 6)
 
 # comparison --------------------------------------------------------------
 sig_tfs_drastic <- subset(tf_result_drastic, adj.P.Val < 0.05)
@@ -178,14 +183,14 @@ compare_viper_dn_all <- list("Lower vs Non" = rownames(sig_tfs_early_dn), "Highe
 
 ggVennDiagram(compare_viper_up, label_alpha = 0, set_color = "black") + 
   scale_fill_gradient(low = "#F4FAFE", high = "#FF8849") +
-  labs(title = "Overactive TFs in SjD Groups, p.adj < 0.05") +
+  labs(title = "Overactive TFs in SjD Groups") +
   scale_x_continuous(expand = expansion(mult = 0.3))+
   theme(plot.title = element_text(hjust = 0.5, face = "bold"))
 ggsave("output/11_viper_output/overactive_venn.pdf", width = 8, height = 6, useDingbats = FALSE)
 
 ggVennDiagram(compare_viper_dn, label_alpha = 0, set_color = "black") + 
   scale_fill_gradient(low = "#F4FAFE", high = "#FF8849") +
-  labs(title = "Underactive TFs in SjD Groups, p.adj < 0.05") +
+  labs(title = "Underactive TFs in SjD Groups") +
   scale_x_continuous(expand = expansion(mult = 0.3))+
   theme(plot.title = element_text(hjust = 0.5, face = "bold"))
 ggsave("output/11_viper_output/underactive_venn.pdf", width = 8, height = 6, useDingbats = FALSE)

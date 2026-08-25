@@ -1,7 +1,7 @@
 # -------------------------------------------------------------------------
-#Title: Cibersort analysis
+#Title: Perform downstream analysis on CIBERSORTx output results
 #Author: Oliver Kim, REU Student in the Larsen Lab
-#Date: 7/16/26
+#Date: 7/24/26
 #R version: 4.5.1
 #Description: 
 
@@ -20,33 +20,39 @@ source("scripts/00_libraries.R")
 ciberdata <- read.csv("data/processed/Final_Ciber_results.csv")
 
 #set the conditions for comparisons
-condition <- c(rep("nonSjD", 6),
-               rep("EarlyInter", 6),
-               rep("nonSjD", 5),
-               rep("EarlyInter", 7),
-               rep("Late", 3),
-               rep("EarlyInter", 7),
-               rep("Late", 1),
-               rep("nonSjD", 6))
+#the ordering of the vector simply follows the order of the merged2 matrix
+condition <- c(rep("Non_SjD", 6), 
+               rep("Lower_Severity", 6), 
+               rep("Non_SjD", 5), 
+               rep("Lower_Severity", 7),
+               rep("Higher_Severity", 3),
+               rep("Lower_Severity", 7), 
+               rep("Higher_Severity", 1),
+               rep("Non_SjD", 6),
+               rep("Lower_Severity", 1),
+               rep("Higher_Severity", 1),
+               rep("Lower_Severity", 3),
+               rep("Non_SjD", 3),
+               rep("Lower_Severity", 1),
+               rep("Higher_Severity", 1),
+               rep("Non_SjD", 2))
 
-condition <- c(rep("nonSjD", 6), 
-               rep("EarlyInter", 6), 
-               rep("nonSjD", 5), 
-               rep("EarlyInter", 7),
-               rep("Late", 3),
-               rep("EarlyInter", 7), 
-               rep("Late", 1),
-               rep("nonSjD", 6),
-               rep("EarlyInter", 1),
-               rep("Late", 1),
-               rep("EarlyInter", 3),
-               rep("nonSjD", 3),
-               rep("EarlyInter", 1),
-               rep("Late", 1),
-               rep("nonSjD", 2))
+#for full scale analysis, the conditions remain the same other than merging the SjD subgroups
+broader_condition <- c(rep("Non_SjD", 6), 
+                       rep("SjD", 6), 
+                       rep("Non_SjD", 5), 
+                       rep("SjD", 7),
+                       rep("SjD", 3),
+                       rep("SjD", 7), 
+                       rep("SjD", 1),
+                       rep("Non_SjD", 6),
+                       rep("SjD", 5),
+                       rep("Non_SjD", 3),
+                       rep("SjD", 2),
+                       rep("Non_SjD", 2))
 
 #factorize the condition vector so that the columns are ordered within themselves
-condition_vec = factor(condition, levels = c("nonSjD", "EarlyInter", "Late"))
+condition_vec = factor(condition, levels = c("Non_SjD", "Lower_Severity", "Higher_Severity"))
 
 #set the Condition column to the ordered vector factor
 ciberdata$Condition <- condition_vec
@@ -77,7 +83,7 @@ stacked_bar <- ggplot(clean_data, aes(x = Mixture, y = Fraction, fill = Cell_Typ
   geom_col() + labs(y = "Relative Fraction", x = "Sample", title = "CIBERSORTx Deconvoluted Cell Fractions per Sample")+
   theme(axis.text.x = element_text(angle = 90, hjust = 1))
   
-ggsave("output/09_cibersort_analysis_output/stacked_barplot_cibersort.pdf", plot = stacked_bar, width = 8, height = 6, useDingbats = FALSE)
+ggsave("output/10_cibersort_analysis_output/stacked_barplot_cibersort.pdf", plot = stacked_bar, width = 8, height = 6, useDingbats = FALSE)
 
 #this code makes three separate, mostly identical plots that bold certain names for presentation slides
 boxplot1 <- ggboxplot(clean_data, x = "Cell_Type", y = "Fraction", color = "Condition", add = "jitter") + 
@@ -87,10 +93,10 @@ boxplot1 <- ggboxplot(clean_data, x = "Cell_Type", y = "Fraction", color = "Cond
     axis.text.x = element_text(angle = 45, hjust = 1),
     plot.margin = margin(t = 5, r = 5, b = 15, l = 40, unit = "pt")
    ) + scale_x_discrete(labels = clean_names)
-ggsave("output/09_cibersort_analysis_output/nobold_ciber_boxplot.pdf", plot = boxplot1, width = 8, height = 6, useDingbats = FALSE)
+ggsave("output/10_cibersort_analysis_output/nobold_ciber_boxplot.pdf", plot = boxplot1, width = 8, height = 6, useDingbats = FALSE)
 
 #With bolded titles for presentation
-stat_result_sig <- stat_results %>% filter(p.adj.signif != "ns") %>% filter(group2 == "EarlyInter") %>% pull(Cell_Type)
+stat_result_sig <- stat_results %>% filter(p.adj.signif != "ns") %>% filter(group2 == "Lower_Severity") %>% pull(Cell_Type)
 clus_order <- levels(factor(clean_data$Cell_Type))
 label_faces <- ifelse(clus_order %in% stat_result_sig, "bold", "plain")
 
@@ -101,10 +107,10 @@ boxplot2 <- ggboxplot(clean_data, x = "Cell_Type", y = "Fraction", color = "Cond
     axis.text.x = element_text(angle = 45, hjust = 1, face = label_faces),
     plot.margin = margin(t = 5, r = 5, b = 15, l = 40, unit = "pt")
   ) + scale_x_discrete(labels = clean_names)
-ggsave("output/09_cibersort_analysis_output/bold_onset_ciber_boxplot.pdf", plot = boxplot2, width = 8, height = 6, useDingbats = FALSE)
+ggsave("output/10_cibersort_analysis_output/bold_onset_ciber_boxplot.pdf", plot = boxplot2, width = 8, height = 6, useDingbats = FALSE)
 
 #With other bolded titles for presentation
-stat_result_sig <- stat_results %>% filter(p.adj.signif != "ns") %>% filter(group2 == "Late") %>% pull(Cell_Type)
+stat_result_sig <- stat_results %>% filter(p.adj.signif != "ns") %>% filter(group2 == "Higher_Severity") %>% pull(Cell_Type)
 clus_order <- levels(factor(clean_data$Cell_Type))
 label_faces <- ifelse(clus_order %in% stat_result_sig, "bold", "plain")
 
@@ -116,4 +122,4 @@ boxplot3 <- ggboxplot(clean_data, x = "Cell_Type", y = "Fraction", color = "Cond
     plot.margin = margin(t = 5, r = 5, b = 15, l = 40, unit = "pt")
   )+
   scale_x_discrete(labels = clean_names)
-ggsave("output/09_cibersort_analysis_output/bold_prog_ciber_boxplot.pdf", plot = boxplot3, width = 8, height = 6, useDingbats = FALSE)
+ggsave("output/10_cibersort_analysis_output/bold_prog_ciber_boxplot.pdf", plot = boxplot3, width = 8, height = 6, useDingbats = FALSE)

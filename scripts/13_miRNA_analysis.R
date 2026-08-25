@@ -156,6 +156,9 @@ sig_miRNAs <- c("hsa-miR-379-5p", "hsa-miR-125a-5p", "hsa-miR-155-5p", "hsa-miR-
 
 # Integrate miRNAs with early comparison mRNA -----------------------------
 
+
+#Here is where my analysis starts
+
 #Split miRNAs into up and downregulated groups (per Excel spreadsheet)
 up_miRNAs <- c("hsa-miR-155-5p", "hsa-miR-1202", "hsa-miR-6716-5p", "hsa-miR-1587", 
                "hsa-miR-6812-5p", "hsa-miR-150-5p", "hsa-miR-6819-5p", "hsa-miR-6771-5p", 
@@ -164,82 +167,105 @@ up_miRNAs <- c("hsa-miR-155-5p", "hsa-miR-1202", "hsa-miR-6716-5p", "hsa-miR-158
 down_miRNAs <- c("hsa-miR-379-5p", "hsa-miR-125a-5p")
 
 #Split mRNAs into up and downregulated groups
-#Upregulated top 40 mRNAs
-sorted_by_fc <- results_onset[order(-results_onset$logFC), ]
-significant_results <- subset(sorted_by_fc, adj.P.Val < 0.05)
-top_up <- rownames(significant_results)[1:40]
 
 #All upregulated mRNAs
 up_mRNAs <- subset(results_onset, adj.P.Val < 0.05)
 up_mRNAs <- subset(up_mRNAs, logFC > 0)
 up_mRNAs <- rownames(up_mRNAs)
 
-#Downregulated top 40 mRNAs
-sorted_by_fc <- results_onset[order(results_onset$logFC), ]
+#Upregulated top 40 mRNAs
+sorted_by_fc <- results_onset[order(-results_onset$logFC), ]
 significant_results <- subset(sorted_by_fc, adj.P.Val < 0.05)
-top_dn <- rownames(significant_results)[1:40]
+top_up <- rownames(significant_results)[1:40]
 
 #All downregulated mRNAs
 down_mRNAs <- subset(results_onset, adj.P.Val < 0.05)
 down_mRNAs <- subset(down_mRNAs, logFC < 0)
 down_mRNAs <- rownames(down_mRNAs)
 
+#Downregulated top 40 mRNAs
+sorted_by_fc <- results_onset[order(results_onset$logFC), ]
+significant_results <- subset(sorted_by_fc, adj.P.Val < 0.05)
+top_dn <- rownames(significant_results)[1:40]
+
+
+
+# Run miRNA-mRNA pair comparisons  ----------------------------------------
+
+
 #Cross over database check, upregulated miRNAs against downregulated mRNAs
 inter_up_mir <- get_multimir(
-  org    = "hsa",                       # Human species designation
-  mirna  = up_miRNAs,    # Your filtered miRNA vector (e.g. hsa-miR-X)
-  target = down_mRNAs,   # Your freshly filtered mRNA symbols vector
-  table  = "validated",                # "validated" checks miRTarBase/TarBase; "all" includes predicted sites
-  summary = TRUE
-)
+  org    = "hsa",                      
+  mirna  = up_miRNAs,   
+  target = down_mRNAs,  
+  table   = "all",
+  summary = TRUE,
+  predicted.cutoff.type = "p",
+  predicted.cutoff      = 20,
+  use.tibble = TRUE)
 
-result <- select(inter_up_mir, keytype = "type", keys = "validated", columns = columns(example5))
-unique_pairs <- 
-  result[!duplicated(result[, c("mature_mirna_id", "target_entrez")]), ]
+raw_data <- inter_up_mir@data
+summary_df <- inter_up_mir@summary
 
-result
+negative_pairs <- raw_data %>%
+  filter(tolower(support_type) == "negative") %>%
+  dplyr::select(mature_mirna_id, target_symbol) %>%
+  distinct()
+
+clean_summary_up <- summary_df %>%
+  anti_join(negative_pairs, by = c("mature_mirna_id", "target_symbol"))
 
 #Cross over database check, downregulated miRNAs against upregulated mRNAs
 inter_down_mir <- get_multimir(
-  org    = "hsa",                       # Human species designation
-  mirna  = down_miRNAs,    # Your filtered miRNA vector (e.g. hsa-miR-X)
-  target = up_mRNAs,   # Your freshly filtered mRNA symbols vector
-  table  = "validated",                # "validated" checks miRTarBase/TarBase; "all" includes predicted sites
-  summary = TRUE
-)
+  org    = "hsa",                      
+  mirna  = down_miRNAs,   
+  target = up_mRNAs,  
+  table   = "all",
+  summary = TRUE,
+  predicted.cutoff.type = "p",
+  predicted.cutoff      = 20,
+  use.tibble = TRUE)
 
-#extract useable dataframe from the up miRNA down mRNA results
-df_up <- inter_up_mir@data
-write.csv(df_up, "output/12_miRNA_output/multimir_upmiRNA_dnmRNA.csv", row.names = FALSE)
+raw_data <- inter_down_mir@data
+summary_df <- inter_down_mir@summary
 
-#find shared miRNA targets in the top 40 downregulated mRNA DEGs
-intersect_up <- intersect(df_up$target_symbol, top_dn)
-print(intersect_up)
+negative_pairs <- raw_data %>%
+  filter(tolower(support_type) == "negative") %>%
+  dplyr::select(mature_mirna_id, target_symbol) %>%
+  distinct()
 
-#repeat for down miRNA up mRNA comparison
-df_down <- inter_down_mir@data
-write.csv(df_down, "output/12_miRNA_output/multimir_dnmiRNA_upmRNA.csv", row.names = FALSE)
-intersect_dn <- intersect(df_down$target_symbol, top_up)
-print(intersect_dn)
+clean_summary_dn <- summary_df %>%
+  anti_join(negative_pairs, by = c("mature_mirna_id", "target_symbol"))
+
+
+# Perform GO search and clusterComparison ---------------------------------
 
 #run GO search on the miRNA-mRNA pair target lists
 #list 1
-go_enrich_mRNAup_miRNAdn <- enrichGO(gene = df_down$target_entrez, OrgDb = org.Hs.eg.db, ont = "BP", pAdjustMethod = "BH",
+go_enrich_mRNAup_miRNAdn <- enrichGO(gene = clean_summary_dn$target_entrez, OrgDb = org.Hs.eg.db, ont = "BP", pAdjustMethod = "BH",
                       pvalueCutoff  = 0.05, qvalueCutoff  = 0.05, readable = TRUE)
-dotplot(go_enrich_mRNAup_miRNAdn)
+oraplot <- enrichplot::dotplot(go_enrich_mRNAup_miRNAdn) + theme(axis.text.y = element_text(size = 10))
+ggsave("output/13_miRNA_output/upmRNA_dnmiRNA_ora_dotplot.pdf", plot = oraplot, width = 6, height = 6, useDingbats = FALSE)
+
 edox <- setReadable(go_enrich_mRNAup_miRNAdn, 'org.Hs.eg.db', 'ENTREZID')
-cnetplot(edox, foldChange=geneList)
+cnet <- cnetplot(edox, foldChange=geneList)
+ggsave("output/13_miRNA_output/upmRNA_dnmiRNA_ora_cnetplot.pdf", plot = cnet, width = 6, height = 6, useDingbats = FALSE)
 
 #list 2
-go_enrich_mRNAdn_miRNAup <- enrichGO(gene = df_up$target_entrez, OrgDb = org.Hs.eg.db, ont = "BP", pAdjustMethod = "BH",
+go_enrich_mRNAdn_miRNAup <- enrichGO(gene = clean_summary_up$target_entrez, OrgDb = org.Hs.eg.db, ont = "BP", pAdjustMethod = "BH",
                       pvalueCutoff  = 0.05, qvalueCutoff  = 0.05, readable = TRUE)
-dotplot(go_enrich_mRNAdn_miRNAup)
+
+oraplot <- enrichplot::dotplot(go_enrich_mRNAdn_miRNAup) + theme(axis.text.y = element_text(size = 10))
+ggsave("output/13_miRNA_output/dnmRNA_upmiRNA_ora_dotplot.pdf", plot = oraplot, width = 6, height = 6, useDingbats = FALSE)
+
+
 edox <- setReadable(go_enrich_mRNAdn_miRNAup, 'org.Hs.eg.db', 'ENTREZID')
-cnetplot(edox, foldChange=geneList)
+cnet <- cnetplot(edox, foldChange=geneList)
+ggsave("output/13_miRNA_output/dnmRNA_upmiRNA_ora_cnetplot.pdf", plot = cnet, width = 6, height = 6, useDingbats = FALSE)
 
 #perform clusterCompare
 #build comparison for compareCluster
-list_for_comparison <- list("Early Onset DEG" = entrez_onset, "MiRNA Subset" = unique(df_down$target_entrez))
+list_for_comparison <- list("High vs Low Severity DEGs" = entrez_progression, "Low Severity vs Non SjD DEGs" = entrez_onset, "MiRNA Subset" = unique(clean_summary_dn$target_entrez))
 
 #run compareCluster to contrast up DEGs and candidate miRNA-regulated DEG subset
 comparedgo <- compareCluster(geneCluster = list_for_comparison, 
@@ -247,148 +273,136 @@ comparedgo <- compareCluster(geneCluster = list_for_comparison,
                              OrgDb = org.Hs.eg.db, 
                              ont = "BP", 
                              pAdjustMethod = "BH")
-enrichplot::dotplot(comparedgo)
+clusterplot <- enrichplot::dotplot(comparedgo)
+ggsave("output/13_miRNA_output/clusterplot.pdf", plot = clusterplot, width = 6, height = 6, useDingbats = FALSE)
 
 
-term2gene <- as.data.frame(df_up[, c("mature_mirna_id", "target_symbol")])
+# Create miRNA hub CNET plots ---------------------------------------------
+
+clean_summary_dn <- subset(clean_summary_dn, clean_summary_dn$target_symbol != "NA")
+unique_symbols <- unique(clean_summary_dn$target_symbol)
+total_paired_vector <- setNames(results_onset$logFC, results_onset$SYMBOL)
+small_paired_vector <- total_paired_vector[unique_symbols]
+term2gene <- as.data.frame(clean_summary_dn[, c("mature_mirna_id", "target_symbol")])
 term2gene <- na.omit(term2gene)
-
-# 2. Force targets to be a flat character vector
 targets <- as.character(unique(term2gene$target_symbol))
-
-# 3. Run enricher, forcing it to keep ALL results (ignoring p-value and size limits)
 mir_res <- enricher(gene = targets, 
                     TERM2GENE = term2gene, 
                     pvalueCutoff = 1,      # Keep all p-values
                     qvalueCutoff = 1,      # Keep all q-values
                     minGSSize = 1)
+cnet_mir <- cnetplot(mir_res, foldChange = small_paired_vector)
+ggsave("output/13_miRNA_output/cnet_mir_upmRNA.pdf", plot = cnet_mir, width = 6, height = 6, useDingbats = FALSE)
 
-# 4. Generate the plot
-cnetplot(mir_res)
-
-
-# 1. Format the multiMiR output into a TERM2GENE dataframe
-targets <- as.character(unique(df_down$target_symbol))
-
-term2gene <- df_down[, c("mature_mirna_id", "target_symbol")]
-
-# 2. Run a custom enrichment analysis
-mir_res <- enricher(gene = targets, TERM2GENE = term2gene)
-
-# 3. Generate the plot (miRNAs act as the central hubs)
-cnetplot(mir_res)
-
-
-example5 <- get_multimir(org     = "hsa",
-                         mirna   = down_miRNAs,
-                         target  = up_mRNAs,
-                         table   = "all",
-                         summary = TRUE)
-example6 <- get_multimir(org     = "hsa",
-                         mirna   = up_miRNAs,
-                         target  = down_mRNAs,
-                         table   = "all",
-                         summary = TRUE)
-
-
-
-
-
+clean_summary_up <- subset(clean_summary_up, clean_summary_up$target_symbol != "NA")
+unique_symbols <- unique(clean_summary_up$target_symbol)
+total_paired_vector <- setNames(results_onset$logFC, results_onset$SYMBOL)
+small_paired_vector <- total_paired_vector[unique_symbols]
+term2gene <- as.data.frame(clean_summary_up[, c("mature_mirna_id", "target_symbol")])
+term2gene <- na.omit(term2gene)
+targets <- as.character(unique(term2gene$target_symbol))
+mir_res <- enricher(gene = targets, 
+                    TERM2GENE = term2gene, 
+                    pvalueCutoff = 1,      # Keep all p-values
+                    qvalueCutoff = 1,      # Keep all q-values
+                    minGSSize = 1)
+cnet_mir <- cnetplot(mir_res, foldChange = small_paired_vector)
+ggsave("output/13_miRNA_output/cnet_mir_dnmRNA.pdf", plot = cnet_mir, width = 6, height = 6, useDingbats = FALSE)
 
 # GO and KEGG from previous code ------------------------------------------
-
-
-# Query target genes (using validated databases for high confidence)
-targets <- get_multimir(org     = "hsa",
-                        mirna   = sig_miRNAs,
-                        table   = "validated", # validation records (mIRTarBase, TarBase)
-                        summary = TRUE)
-
-# Extract unique target gene symbols or Entrez IDs
-target_genes <- unique(targets@data$target_symbol)
-
-# Intersect to find targets that actively changed in your experiment
-final_gene_list <- intersect(target_genes, DGE_mrnas)
-
-gene_ids <- bitr(final_gene_list, 
-                 fromType = "SYMBOL", 
-                 toType   = "ENTREZID", 
-                 OrgDb    = org.Hs.eg.db)
-
-head(gene_ids$ENTREZID)
-# Perform KEGG Pathway Enrichment
-kegg_enrich <- enrichKEGG(gene         = gene_ids$ENTREZID,
-                          organism     = "hsa", 
-                          pvalueCutoff = 0.05,
-                          pAdjustMethod = "BH",
-                          qvalueCutoff = 1) # Set to 1 to prevent qvalue-based filtering crashes
-# Drop any rows where p.adjust or qvalue contains missing/NaN values
-kegg_enrich_clean <- kegg_enrich
-kegg_enrich_clean@result <- kegg_enrich_clean@result[!is.na(kegg_enrich_clean@result$p.adjust), ]
-
-# Generate the KEGG Dot Plot
-library(enrichplot)
-dotplot(kegg_enrich_clean, 
-        showCategory = 20, 
-        title        = "KEGG Pathway Enrichment: miRNA-mRNA Targets")
-
-# Print the number of valid Entrez IDs being passed
-print(length(unique(gene_ids$ENTREZID))) 
-# Convert the IDs inside the enrichment results
-kegg_enrich_readable <- setReadable(kegg_enrich, 
-                                    OrgDb = org.Hs.eg.db, 
-                                    keyType = "ENTREZID")
-# Convert to a standard data frame
-kegg_table <- as.data.frame(kegg_enrich_readable)
-# View the full table interactively in RStudio
-View(kegg_table)
-# View just the Pathway Description and the specific Genes involved
-print(kegg_table[, c("Description", "geneID")])
-# Export to a CSV file
-write.csv(kegg_table, file = "mRNAmiRNA_kegg_pathway_results.csv", row.names = FALSE)
-
-#GO Terms BP, MF, CC Enrichment Pathway Analysis
-# Run GO (Gene Ontology) Biological Process Enrichment
-go_enrich <- enrichGO(
-  gene = gene_ids$ENTREZID,
-  OrgDb = org.Hs.eg.db,
-  ont = "BP",  # Biological Process
-  pvalueCutoff = 0.1,
-  readable = TRUE
-)
-dotplot(go_enrich, showCategory = 15, title = "GO Gene Ontology Biological Process Enrichment")
-go_bp <- enrichGO(gene = gene_ids$ENTREZID, OrgDb = org.Hs.eg.db, ont = "BP",
-                  pvalueCutoff = 0.1, readable = TRUE)
-write.csv(as.data.frame(go_bp), "GO_BP_enrichment.csv", row.names = FALSE)
-
-# Run GO (Gene Ontology) Molecular Function Enrichment
-go_enrich <- enrichGO(
-  gene = gene_ids$ENTREZID,
-  OrgDb = org.Hs.eg.db,
-  ont = "MF",  # Molecular Function
-  pvalueCutoff = 0.1,
-  readable = TRUE
-)
-dotplot(go_enrich, showCategory = 15, title = "GO Gene Ontology Molceular Function Enrichment")
-
-go_mf <- enrichGO(gene = gene_ids$ENTREZID, OrgDb = org.Hs.eg.db, ont = "MF",
-                  pvalueCutoff = 0.1, readable = TRUE)
-
-write.csv(as.data.frame(go_mf), "GO_MF_enrichment.csv", row.names = FALSE)
-
-# Run GO (Gene Ontology) Cellular Component Enrichment
-go_enrich <- enrichGO(
-  gene = gene_ids$ENTREZID,
-  OrgDb = org.Hs.eg.db,
-  ont = "CC",  # Cellular Component
-  pvalueCutoff = 0.1,
-  readable = TRUE
-)
-dotplot(go_enrich, showCategory = 15, title = "GO Gene Ontology Cellular Component Enrichment")
-
-go_cc <- enrichGO(gene = gene_ids$ENTREZID, OrgDb = org.Hs.eg.db, ont = "CC",
-                  pvalueCutoff = 0.1, readable = TRUE)
-write.csv(as.data.frame(go_cc), "GO_CC_enrichment.csv", row.names = FALSE)
+# 
+# 
+# # Query target genes (using validated databases for high confidence)
+# targets <- get_multimir(org     = "hsa",
+#                         mirna   = sig_miRNAs,
+#                         table   = "validated", # validation records (mIRTarBase, TarBase)
+#                         summary = TRUE)
+# 
+# # Extract unique target gene symbols or Entrez IDs
+# target_genes <- unique(targets@data$target_symbol)
+# 
+# # Intersect to find targets that actively changed in your experiment
+# final_gene_list <- intersect(target_genes, DGE_mrnas)
+# 
+# gene_ids <- bitr(final_gene_list, 
+#                  fromType = "SYMBOL", 
+#                  toType   = "ENTREZID", 
+#                  OrgDb    = org.Hs.eg.db)
+# 
+# head(gene_ids$ENTREZID)
+# # Perform KEGG Pathway Enrichment
+# kegg_enrich <- enrichKEGG(gene         = gene_ids$ENTREZID,
+#                           organism     = "hsa", 
+#                           pvalueCutoff = 0.05,
+#                           pAdjustMethod = "BH",
+#                           qvalueCutoff = 1) # Set to 1 to prevent qvalue-based filtering crashes
+# # Drop any rows where p.adjust or qvalue contains missing/NaN values
+# kegg_enrich_clean <- kegg_enrich
+# kegg_enrich_clean@result <- kegg_enrich_clean@result[!is.na(kegg_enrich_clean@result$p.adjust), ]
+# 
+# # Generate the KEGG Dot Plot
+# library(enrichplot)
+# dotplot(kegg_enrich_clean, 
+#         showCategory = 20, 
+#         title        = "KEGG Pathway Enrichment: miRNA-mRNA Targets")
+# 
+# # Print the number of valid Entrez IDs being passed
+# print(length(unique(gene_ids$ENTREZID))) 
+# # Convert the IDs inside the enrichment results
+# kegg_enrich_readable <- setReadable(kegg_enrich, 
+#                                     OrgDb = org.Hs.eg.db, 
+#                                     keyType = "ENTREZID")
+# # Convert to a standard data frame
+# kegg_table <- as.data.frame(kegg_enrich_readable)
+# # View the full table interactively in RStudio
+# View(kegg_table)
+# # View just the Pathway Description and the specific Genes involved
+# print(kegg_table[, c("Description", "geneID")])
+# # Export to a CSV file
+# write.csv(kegg_table, file = "mRNAmiRNA_kegg_pathway_results.csv", row.names = FALSE)
+# 
+# #GO Terms BP, MF, CC Enrichment Pathway Analysis
+# # Run GO (Gene Ontology) Biological Process Enrichment
+# go_enrich <- enrichGO(
+#   gene = gene_ids$ENTREZID,
+#   OrgDb = org.Hs.eg.db,
+#   ont = "BP",  # Biological Process
+#   pvalueCutoff = 0.1,
+#   readable = TRUE
+# )
+# dotplot(go_enrich, showCategory = 15, title = "GO Gene Ontology Biological Process Enrichment")
+# go_bp <- enrichGO(gene = gene_ids$ENTREZID, OrgDb = org.Hs.eg.db, ont = "BP",
+#                   pvalueCutoff = 0.1, readable = TRUE)
+# write.csv(as.data.frame(go_bp), "GO_BP_enrichment.csv", row.names = FALSE)
+# 
+# # Run GO (Gene Ontology) Molecular Function Enrichment
+# go_enrich <- enrichGO(
+#   gene = gene_ids$ENTREZID,
+#   OrgDb = org.Hs.eg.db,
+#   ont = "MF",  # Molecular Function
+#   pvalueCutoff = 0.1,
+#   readable = TRUE
+# )
+# dotplot(go_enrich, showCategory = 15, title = "GO Gene Ontology Molceular Function Enrichment")
+# 
+# go_mf <- enrichGO(gene = gene_ids$ENTREZID, OrgDb = org.Hs.eg.db, ont = "MF",
+#                   pvalueCutoff = 0.1, readable = TRUE)
+# 
+# write.csv(as.data.frame(go_mf), "GO_MF_enrichment.csv", row.names = FALSE)
+# 
+# # Run GO (Gene Ontology) Cellular Component Enrichment
+# go_enrich <- enrichGO(
+#   gene = gene_ids$ENTREZID,
+#   OrgDb = org.Hs.eg.db,
+#   ont = "CC",  # Cellular Component
+#   pvalueCutoff = 0.1,
+#   readable = TRUE
+# )
+# dotplot(go_enrich, showCategory = 15, title = "GO Gene Ontology Cellular Component Enrichment")
+# 
+# go_cc <- enrichGO(gene = gene_ids$ENTREZID, OrgDb = org.Hs.eg.db, ont = "CC",
+#                   pvalueCutoff = 0.1, readable = TRUE)
+# write.csv(as.data.frame(go_cc), "GO_CC_enrichment.csv", row.names = FALSE)
 
 
 

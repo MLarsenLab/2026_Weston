@@ -1,11 +1,10 @@
 # -------------------------------------------------------------------------
-#Title: Analysis of GEO SjD and nonSjD HGU133 Microarray data
+#Title: Analysis of merged SjD vs Non_SjD Microarray dataset
 #Author: Oliver Kim, REU Student in the Larsen Lab
-#Date: 7/16/26
+#Date: 8/24/26
 #R version: 4.5.1
-#Description: Program that loads in human clariomd microarray cel files, normalizes,
-#             performs prefiltering, differential expression analysis, GSEA, leading edge analysis
-#             and ORA with various graphical representations
+#Description: Program that takes in processed SjD dataset dataframes from scripts prior, merges them, and performs
+#             downstream processing such as batch correction, differential expression analysis, and plotting
 
 #Resources consulted:
 #Refine.bio (https://alexslemonade.github.io/refinebio-examples/02-microarray/differential-expression_microarray_01_2-groups.html)
@@ -14,15 +13,12 @@
 #Gemini 3.1, and https://yulab-smu.top/biomedical-knowledge-mining-book/enrichplot.html were employed in 
 #helping draft, test, and debug this program. 
 
-#All code has been assessed for quality, modified and cleaned up to minimize redundancies, 
-#and verified for performance by myself, with informative comments included on what each component
-#of the script does and why it was included
-
 source("scripts/00_libraries.R")
 
 # Merge the datasets ------------------------------------------------------
 
 #extract log2 expression matrices for each platform with Symbols
+#data was prefiltered in part to reduce unexpected behavior at this step
 expr_clariom <- exprs(anno_final_clariom)
 rownames(expr_clariom) <- fData(anno_final_clariom)$SYMBOL
 expr_hgu133 <- exprs(anno_final_hgu133)
@@ -72,39 +68,39 @@ batch <- c(rep("ClariomD", ncol(expr_clariom_sub)),
            rep("HGU219", ncol(expr_gse80805_sub)))
 
 #the ordering of the vector simply follows the order of the merged2 matrix
-condition <- c(rep("nonSjD", 6), 
-               rep("EarlyInter", 6), 
-               rep("nonSjD", 5), 
-               rep("EarlyInter", 7),
-               rep("Late", 3),
-               rep("EarlyInter", 7), 
-               rep("Late", 1),
-               rep("nonSjD", 6),
-               rep("EarlyInter", 1),
-               rep("Late", 1),
-               rep("EarlyInter", 3),
-               rep("nonSjD", 3),
-               rep("EarlyInter", 1),
-               rep("Late", 1),
-               rep("nonSjD", 2))
+condition <- c(rep("Non_SjD", 6), 
+               rep("Lower_Severity", 6), 
+               rep("Non_SjD", 5), 
+               rep("Lower_Severity", 7),
+               rep("Higher_Severity", 3),
+               rep("Lower_Severity", 7), 
+               rep("Higher_Severity", 1),
+               rep("Non_SjD", 6),
+               rep("Lower_Severity", 1),
+               rep("Higher_Severity", 1),
+               rep("Lower_Severity", 3),
+               rep("Non_SjD", 3),
+               rep("Lower_Severity", 1),
+               rep("Higher_Severity", 1),
+               rep("Non_SjD", 2))
 
 #for full scale analysis, the conditions remain the same other than merging the SjD subgroups
-broader_condition <- c(rep("nonSjD", 6), 
+broader_condition <- c(rep("Non_SjD", 6), 
                        rep("SjD", 6), 
-                       rep("nonSjD", 5), 
+                       rep("Non_SjD", 5), 
                        rep("SjD", 7),
                        rep("SjD", 3),
                        rep("SjD", 7), 
                        rep("SjD", 1),
-                       rep("nonSjD", 6),
+                       rep("Non_SjD", 6),
                        rep("SjD", 5),
-                       rep("nonSjD", 3),
+                       rep("Non_SjD", 3),
                        rep("SjD", 2),
-                       rep("nonSjD", 2))
+                       rep("Non_SjD", 2))
 
 #turn the group vectors into factor with levels for use in the model matrix
-groups <- factor(condition, levels = c("nonSjD", "EarlyInter", "Late"))
-broader_groups <- factor(broader_condition, levels = c("nonSjD", "SjD"))
+groups <- factor(condition, levels = c("Non_SjD", "Lower_Severity", "Higher_Severity"))
+broader_groups <- factor(broader_condition, levels = c("Non_SjD", "SjD"))
 
 #include platform as covariate
 platform <- factor(batch)
@@ -112,15 +108,15 @@ design <- model.matrix(~0 + groups + platform)
 broader_design <- model.matrix(~0 + broader_groups + platform)
 
 #set each design matrix column
-colnames(design)[1:3] <- c("nonSjD", "EarlyInter", "Late")
-colnames(broader_design)[1:2] <- c("nonSjD", "SjD")
+colnames(design)[1:3] <- c("Non_SjD", "Lower_Severity", "Higher_Severity")
+colnames(broader_design)[1:2] <- c("Non_SjD", "SjD")
 
 #set up the contrast matrix to compare the groups
-contrast.matrix <- makeContrasts(EarlyInter_vs_nonSjD = EarlyInter - nonSjD,  
-                                 Late_vs_EarlyInter = Late - EarlyInter,       
-                                 Late_vs_nonSjD = Late - nonSjD,   
+contrast.matrix <- makeContrasts(Lower_Severity_vs_Non_SjD = Lower_Severity - Non_SjD,  
+                                 Higher_Severity_vs_Lower_Severity = Higher_Severity - Lower_Severity,       
+                                 Higher_Severity_vs_Non_SjD = Higher_Severity - Non_SjD,   
                                  levels = design)
-broader_contrast.matrix <- makeContrasts(SjD_vs_nonSjD = SjD - nonSjD,
+broader_contrast.matrix <- makeContrasts(SjD_vs_Non_SjD = SjD - Non_SjD,
                                          levels = broader_design)
 
 #fit the linear model to the data
@@ -133,10 +129,10 @@ broader_datafit <- contrasts.fit(broader_datafit, broader_contrast.matrix)
 broader_datafit <- eBayes(broader_datafit)
 
 #generate differential expression results tables for each pairwise comparison
-results_onset <- topTable(datafit, coef = "EarlyInter_vs_nonSjD", number = Inf, adjust.method = "BH")
-results_progression <- topTable(datafit, coef = "Late_vs_EarlyInter", number = Inf, adjust.method = "BH")
-results_drastic <- topTable(datafit, coef = "Late_vs_nonSjD", number = Inf, adjust.method = "BH")
-results_broad <- topTable(broader_datafit, coef = "SjD_vs_nonSjD", number = Inf, adjust.method = "BH")
+results_onset <- topTable(datafit, coef = "Lower_Severity_vs_Non_SjD", number = Inf, adjust.method = "BH")
+results_progression <- topTable(datafit, coef = "Higher_Severity_vs_Lower_Severity", number = Inf, adjust.method = "BH")
+results_drastic <- topTable(datafit, coef = "Higher_Severity_vs_Non_SjD", number = Inf, adjust.method = "BH")
+results_broad <- topTable(broader_datafit, coef = "SjD_vs_Non_SjD", number = Inf, adjust.method = "BH")
 
 results_onset$SYMBOL <- rownames(results_onset)
 results_progression$SYMBOL <- rownames(results_progression)
@@ -160,7 +156,7 @@ volcano_broad <- ggplot(data = results_broad, aes(x = logFC, y = -log10(adj.P.Va
   scale_color_manual(values = c("Up" = "red", "Down" = "blue", "Not Significant" = "lightgrey")) +
   theme_minimal() 
 
-ggsave("output/05_merged2_output/volcano_broad.pdf", plot = volcano_broad, width = 8, height = 6, useDingbats = FALSE)
+ggsave("output/06_merged_output/volcano_broad.pdf", plot = volcano_broad, width = 8, height = 6, useDingbats = FALSE)
 
 sum(results_broad$Expression == "Up", na.rm = TRUE)
 sum(results_broad$Expression == "Down", na.rm = TRUE)
@@ -180,12 +176,12 @@ volcano_onset <- ggplot(data = results_onset, aes(x = logFC, y = -log10(adj.P.Va
   scale_color_manual(values = c("Up" = "red", "Down" = "blue", "Not Significant" = "lightgrey")) +
   theme_minimal() 
 
-ggsave("output/05_merged2_output/volcano_onset.pdf", plot = volcano_onset, width = 8, height = 6, useDingbats = FALSE)
+ggsave("output/06_merged_output/volcano_onset.pdf", plot = volcano_onset, width = 8, height = 6, useDingbats = FALSE)
 
 sum(results_onset$Expression == "Up", na.rm = TRUE)
 sum(results_onset$Expression == "Down", na.rm = TRUE)
 
-#later progression results
+#Higher_Severityr progression results
 results_progression <- results_progression %>% 
   mutate(Expression = case_when(
     logFC > 0 & adj.P.Val < 0.05 ~ "Up", 
@@ -200,10 +196,30 @@ volcano_progression <- ggplot(data = results_progression, aes(x = logFC, y = -lo
   scale_color_manual(values = c("Up" = "red", "Down" = "blue", "Not Significant" = "lightgrey")) +
   theme_minimal() 
 
-ggsave("output/05_merged2_output/volcano_prog.pdf", plot = volcano_progression, width = 8, height = 6, useDingbats = FALSE)
+ggsave("output/06_merged_output/volcano_prog.pdf", plot = volcano_progression, width = 8, height = 6, useDingbats = FALSE)
 
 sum(results_progression$Expression == "Up", na.rm = TRUE)
 sum(results_progression$Expression == "Down", na.rm = TRUE)
+
+#drastic results
+results_drastic <- results_drastic %>% 
+  mutate(Expression = case_when(
+    logFC > 0 & adj.P.Val < 0.05 ~ "Up", 
+    logFC < 0 & adj.P.Val < 0.05 ~ "Down", 
+    TRUE ~ "Not Significant"
+  ))
+results_drastic$Expression <- factor(results_drastic$Expression, 
+                                         levels = c("Up", "Down", "Not Significant"))
+volcano_drastic <- ggplot(data = results_drastic, aes(x = logFC, y = -log10(adj.P.Val), color = Expression)) +
+  geom_point(alpha = 0.7) + 
+  geom_hline(yintercept = -log10(0.05), col = "gray", linetype = 'dashed') +
+  scale_color_manual(values = c("Up" = "red", "Down" = "blue", "Not Significant" = "lightgrey")) +
+  theme_minimal() 
+
+ggsave("output/06_merged_output/volcano_drastic.pdf", plot = volcano_drastic, width = 8, height = 6, useDingbats = FALSE)
+
+sum(results_drastic$Expression == "Up", na.rm = TRUE)
+sum(results_drastic$Expression == "Down", na.rm = TRUE)
 
 # Run GSEA ----------------------------------------------------------------
 
@@ -276,39 +292,39 @@ gene_freq_broad_df$pathways <- sapply(gene_freq_broad_df$SYMBOL, function(gene){
 #visualize the hallmark enriched pathways by gene ratio using dotplot function
 merged2_onset_gsea_dotplot <- enrichplot::dotplot(gsea_res_onset, showCategory = length(all_gene_symbols_onset)) + 
   labs(x = "Gene Ratio", y = "Hallmark Gene Sets") + theme(axis.text.y = element_text(size = 6), axis.text.x = element_text(size = 8))
-ggsave("output/05_merged2_output/merged2_onset_gsea_dotplot.pdf", plot = merged2_onset_gsea_dotplot, width = 8, height = 6, useDingbats = FALSE)
+ggsave("output/06_merged_output/merged2_onset_gsea_dotplot.pdf", plot = merged2_onset_gsea_dotplot, width = 8, height = 6, useDingbats = FALSE)
 
 merged2_prog_gsea_dotplot <- enrichplot::dotplot(gsea_res_progression, showCategory = length(all_gene_symbols_progression)) + 
   labs(x = "Gene Ratio", y = "Hallmark Gene Sets") + theme(axis.text.y = element_text(size = 6), axis.text.x = element_text(size = 8))
-ggsave("output/05_merged2_output/merged2_prog_gsea_dotplot.pdf", plot = merged2_prog_gsea_dotplot, width = 8, height = 6, useDingbats = FALSE)
+ggsave("output/06_merged_output/merged2_prog_gsea_dotplot.pdf", plot = merged2_prog_gsea_dotplot, width = 8, height = 6, useDingbats = FALSE)
 
 merged2_drastic_gsea_dotplot <- enrichplot::dotplot(gsea_res_drastic, showCategory = length(all_gene_symbols_drastic)) + 
   labs(x = "Gene Ratio", y = "Hallmark Gene Sets", title = "Hallmark Enriched Pathways in Early/Intermediate vs Non SjD MSG RNA") +
   theme(axis.text.y = element_text(size = 6), axis.text.x = element_text(size = 8))
-ggsave("output/05_merged2_output/merged2_drastic_gsea_dotplot.pdf", plot = merged2_drastic_gsea_dotplot, width = 8, height = 6, useDingbats = FALSE)
+ggsave("output/06_merged_output/merged2_drastic_gsea_dotplot.pdf", plot = merged2_drastic_gsea_dotplot, width = 8, height = 6, useDingbats = FALSE)
 
 merged2_broad_gsea_dotplot <- enrichplot::dotplot(gsea_res_broad, showCategory = length(all_gene_symbols_broad)) + 
   labs(x = "Gene Ratio", y = "Hallmark Gene Sets") + theme(axis.text.y = element_text(size = 6), axis.text.x = element_text(size = 8))
-ggsave("output/05_merged2_output/merged2_broad_gsea_dotplot.pdf", plot = merged2_broad_gsea_dotplot, width = 8, height = 6, useDingbats = FALSE)
+ggsave("output/06_merged_output/merged2_broad_gsea_dotplot.pdf", plot = merged2_broad_gsea_dotplot, width = 8, height = 6, useDingbats = FALSE)
 
 #Make GSEA results into ridgeplots
 
 #visualize the hallmark enriched pathways by LogFC using ridgeplot function
 merged2_onset_gsea_ridgeplot <- ridgeplot(gsea_res_onset) + 
   labs(x = "LogFC", y = "Hallmark Gene Sets") + theme(axis.text.y = element_text(size = 6), axis.text.x = element_text(size = 8))
-ggsave("output/05_merged2_output/merged2_onset_gsea_ridgeplot.pdf", plot = merged2_onset_gsea_ridgeplot, width = 8, height = 6, useDingbats = FALSE)
+ggsave("output/06_merged_output/merged2_onset_gsea_ridgeplot.pdf", plot = merged2_onset_gsea_ridgeplot, width = 8, height = 6, useDingbats = FALSE)
 
 merged2_prog_gsea_ridgeplot <- ridgeplot(gsea_res_progression) + 
   labs(x = "LogFC", y = "Hallmark Gene Sets") + theme(axis.text.y = element_text(size = 6), axis.text.x = element_text(size = 8))
-ggsave("output/05_merged2_output/merged2_prog_gsea_ridgeplot.pdf", plot = merged2_prog_gsea_ridgeplot, width = 8, height = 6, useDingbats = FALSE)
+ggsave("output/06_merged_output/merged2_prog_gsea_ridgeplot.pdf", plot = merged2_prog_gsea_ridgeplot, width = 8, height = 6, useDingbats = FALSE)
 
 merged2_drastic_gsea_ridgeplot <- ridgeplot(gsea_res_drastic) + 
   labs(x = "LogFC", y = "Hallmark Gene Sets") + theme(axis.text.y = element_text(size = 6), axis.text.x = element_text(size = 8))
-ggsave("output/05_merged2_output/merged2_drastic_gsea_ridgeplot.pdf", plot = merged2_drastic_gsea_ridgeplot, width = 8, height = 6, useDingbats = FALSE)
+ggsave("output/06_merged_output/merged2_drastic_gsea_ridgeplot.pdf", plot = merged2_drastic_gsea_ridgeplot, width = 8, height = 6, useDingbats = FALSE)
 
 merged2_broad_gsea_ridgeplot <- ridgeplot(gsea_res_broad) + 
   labs(x = "LogFC", y = "Hallmark Gene Sets") + theme(axis.text.y = element_text(size = 6), axis.text.x = element_text(size = 8))
-ggsave("output/05_merged2_output/merged2_broad_gsea_ridgeplot.pdf", plot = merged2_broad_gsea_ridgeplot, width = 8, height = 6, useDingbats = FALSE)
+ggsave("output/06_merged_output/merged2_broad_gsea_ridgeplot.pdf", plot = merged2_broad_gsea_ridgeplot, width = 8, height = 6, useDingbats = FALSE)
 
 # Batch Correction and PCA ------------------------------------------------
 
@@ -323,7 +339,7 @@ pca_data_before <- data.frame(
 )
 pcaplot1 <- ggplot(pca_data_before, aes(x = PC1, y = PC2, color = Platform, shape = Condition)) + geom_point(size = 3) +
   theme_minimal() + labs(x = paste0("PC1: ", round(percent_var[1]*100, 1), "% variance"), y = paste0("PC2: ", round(percent_var[2]*100, 1), "% variance"))
-ggsave("output/05_merged2_output/merged2_pca_beforecorrect.pdf", plot = pcaplot1, width = 8, height = 6, useDingbats = FALSE)
+ggsave("output/06_merged_output/merged2_pca_beforecorrect.pdf", plot = pcaplot1, width = 8, height = 6, useDingbats = FALSE)
 
 
 #set the mod for batch correction (biological condition to preserve, set as broader condition)
@@ -343,7 +359,7 @@ pca_data_after <- data.frame(
 )
 pcaplot2 <- ggplot(pca_data_after, aes(x = PC1, y = PC2, color = Platform, shape = Condition)) + geom_point(size = 3) +
   theme_minimal() + labs(x = paste0("PC1: ", round(percent_var[1]*100, 1), "% variance"), y = paste0("PC2: ", round(percent_var[2]*100, 1), "% variance"))
-ggsave("output/05_merged2_output/merged2_pca_aftercorrect.pdf", plot = pcaplot2, width = 8, height = 6, useDingbats = FALSE)
+ggsave("output/06_merged_output/merged2_pca_aftercorrect.pdf", plot = pcaplot2, width = 8, height = 6, useDingbats = FALSE)
 
 
 # PCA/clustering with focus score labels ----------------------------------
@@ -377,17 +393,22 @@ ggplot(pca_data_after, aes(x = PC1, y = PC2, color = tarpley_scores, shape = Con
 
 # Unsupervised Clustering Heatmap -----------------------------------------
 
+#all heatmap color annotation guides for plots
+anno_colors_full <- list(Condition = c(Higher_Severity = "#BD0026", Lower_Severity = "#FD8D3C", Non_SjD = "#F0F0F0"))
+anno_colors_noearly <- list(Condition = c(Higher_Severity = "#BD0026", Non_SjD = "#F0F0F0"))
+anno_colors_nonon <- list(Condition = c(Higher_Severity = "#BD0026", Lower_Severity = "#FD8D3C"))
+anno_colors_nolate <- list(Condition = c(Lower_Severity = "#FD8D3C", Non_SjD = "#F0F0F0"))
+anno_colors_broad <- list(Condition = c(SjD = "#E31A1C", Non_SjD = "#F0F0F0"))
+
+#all heatmap condition exclusions for pairwise plots
+condition_nolate <- condition[!condition %in% c("Higher_Severity")]
+condition_nonon <- condition[!condition %in% c("Non_SjD")]
+condition_noearly <- condition[!condition %in% c("Lower_Severity")]
+
 #calculate variance for each gene and pick the top 1000
 gene_variance <- apply(expr_batchcorrected, 1, var)
 top_genes_heatmap <- expr_batchcorrected[order(gene_variance, decreasing = TRUE)[1:1000], ]
-
 anno_data <- data.frame(Condition = condition, Focus_Score = focus_scores, Tarpley_Score = tarpley_scores, row.names = colnames(top_genes_heatmap))
-pheatmap(top_genes_heatmap, 
-         scale = "row", 
-         clustering_method = "ward.D2", 
-         show_rownames = FALSE, 
-         annotation_col = anno_data)
-
 
 #create the heatmap with this filtered, manageable dataset
 merged2heatmap <- pheatmap(top_genes_heatmap, 
@@ -395,7 +416,8 @@ merged2heatmap <- pheatmap(top_genes_heatmap,
                            clustering_method = "ward.D2", 
                            show_rownames = FALSE, 
                            annotation_col = anno_data,
-                           filename = "output/05_merged2_output/merged2_clustered_heatmap.pdf",
+                           annotation_colors = anno_colors_full,
+                           filename = "output/06_merged_output/merged2_clustered_heatmap.pdf",
                            width = 10,
                            height = 6)
 
@@ -413,14 +435,17 @@ top_genes_heatmap <- expr_batchcorrected[top_deg_symbols, ]
 
 #order comparison
 sortedtopheatmap <- top_genes_heatmap[, order(broader_condition == "SjD")]
+anno_data = data.frame(Condition = broader_condition, row.names = colnames(top_genes_heatmap))
+
 degheatmap <- pheatmap(sortedtopheatmap, 
                        scale = "row", 
                        clustering_method = "ward.D2", 
                        cluster_cols = FALSE,
                        cluster_rows = TRUE,
                        show_rownames = TRUE,
-                       annotation_col = data.frame(Condition = broader_condition, row.names = colnames(top_genes_heatmap)),
-                       filename = "output/05_merged2_output/merged2_degup_heatmap.pdf",
+                       annotation_col = anno_data,
+                       annotation_colors = anno_colors_broad,
+                       filename = "output/06_merged_output/merged2_degup_heatmap.pdf",
                        width = 10,
                        height = 6)
 
@@ -433,6 +458,7 @@ significant_results <- subset(sorted_by_fc, adj.P.Val < 0.05)
 #subset which number to display
 top_deg_symbols <- rownames(significant_results)[1:20]
 top_genes_heatmap <- expr_batchcorrected[top_deg_symbols, ]
+anno_data = data.frame(Condition = broader_condition, row.names = colnames(top_genes_heatmap))
 
 #order comparison
 sortedtopheatmap <- top_genes_heatmap[, order(broader_condition == "SjD")]
@@ -442,8 +468,9 @@ degheatmap <- pheatmap(sortedtopheatmap,
                        cluster_cols = FALSE,
                        cluster_rows = TRUE,
                        show_rownames = TRUE,
-                       annotation_col = data.frame(Condition = broader_condition, row.names = colnames(top_genes_heatmap)),
-                       filename = "output/05_merged2_output/merged2_degdn_heatmap.pdf",
+                       annotation_col = anno_data,
+                       annotation_colors = anno_colors_broad,
+                       filename = "output/06_merged_output/merged2_degdn_heatmap.pdf",
                        width = 10,
                        height = 6)
 
@@ -458,17 +485,20 @@ top_deg_symbols <- rownames(significant_results)[1:10]
 top_genes_heatmap <- expr_batchcorrected[top_deg_symbols, ]
 
 #remove columns not applicable and order
-top_genes_heatmap_nolate <- top_genes_heatmap[, condition != "Late"]
-condition_nolate <- condition[!condition %in% c("Late")]
-sortedtopheatmap <- top_genes_heatmap_nolate[, order(condition_nolate == "EarlyInter")]
+top_genes_heatmap_nolate <- top_genes_heatmap[, condition != "Higher_Severity"]
+sortedtopheatmap <- top_genes_heatmap_nolate[, order(condition_nolate == "Lower_Severity")]
+anno_data <- data.frame(Condition = condition_nolate, row.names = colnames(top_genes_heatmap_nolate))
+
 degheatmap_onsetdn <- pheatmap(sortedtopheatmap, 
                        scale = "row", 
                        clustering_method = "ward.D2", 
                        cluster_cols = FALSE,
                        cluster_rows = TRUE,
                        show_rownames = TRUE,
-                       annotation_col = data.frame(Condition = condition_nolate, row.names = colnames(top_genes_heatmap_nolate)),
-                       filename = "output/05_merged2_output/dn_onset_heatmap.pdf",
+                       show_colnames = FALSE,
+                       annotation_col = anno_data,
+                       annotation_colors = anno_colors_nolate,
+                       filename = "output/06_merged_output/dn_onset_heatmap.pdf",
                        width = 8,
                        height = 6)
 
@@ -480,17 +510,20 @@ significant_results <- subset(sorted_by_fc, adj.P.Val < 0.05)
 top_deg_symbols <- rownames(significant_results)[1:10]
 top_genes_heatmap <- expr_batchcorrected[top_deg_symbols, ]
 
-top_genes_heatmap_nolate <- top_genes_heatmap[, condition != "Late"]
-condition_nolate <- condition[!condition %in% c("Late")]
-sortedtopheatmap <- top_genes_heatmap_nolate[, order(condition_nolate == "EarlyInter")]
+top_genes_heatmap_nolate <- top_genes_heatmap[, condition != "Higher_Severity"]
+sortedtopheatmap <- top_genes_heatmap_nolate[, order(condition_nolate == "Lower_Severity")]
+anno_data <- data.frame(Condition = condition_nolate, row.names = colnames(top_genes_heatmap_nolate))
+
 degheatmap_onsetup <- pheatmap(sortedtopheatmap, 
                                scale = "row", 
                                clustering_method = "ward.D2", 
                                cluster_cols = FALSE,
                                cluster_rows = TRUE,
                                show_rownames = TRUE,
-                               annotation_col = data.frame(Condition = condition_nolate, row.names = colnames(top_genes_heatmap_nolate)),
-                               filename = "output/05_merged2_output/up_onset_heatmap.pdf",
+                               show_colnames = FALSE,
+                               annotation_col = anno_data,
+                               annotation_colors = anno_colors_nolate,
+                               filename = "output/06_merged_output/up_onset_heatmap.pdf",
                                width = 8,
                                height = 6)
 
@@ -502,17 +535,20 @@ significant_results <- subset(sorted_by_fc, adj.P.Val < 0.05)
 top_deg_symbols <- rownames(significant_results)[1:10]
 top_genes_heatmap <- expr_batchcorrected[top_deg_symbols, ]
 
-top_genes_heatmap_nonon <- top_genes_heatmap[, condition != "nonSjD"]
-condition_nonon <- condition[!condition %in% c("nonSjD")]
-sortedtopheatmap <- top_genes_heatmap_nonon[, order(condition_nonon == "Late")]
+top_genes_heatmap_nonon <- top_genes_heatmap[, condition != "Non_SjD"]
+sortedtopheatmap <- top_genes_heatmap_nonon[, order(condition_nonon == "Higher_Severity")]
+anno_data <- data.frame(Condition = condition_nonon, row.names = colnames(top_genes_heatmap_nonon))
+
 degheatmap_progdn <- pheatmap(sortedtopheatmap, 
                                scale = "row", 
                                clustering_method = "ward.D2", 
                                cluster_cols = FALSE,
                                cluster_rows = TRUE,
                                show_rownames = TRUE,
-                               annotation_col = data.frame(Condition = condition_nonon, row.names = colnames(top_genes_heatmap_nonon)),
-                               filename = "output/05_merged2_output/dn_prog_heatmap.pdf",
+                              show_colnames = FALSE,
+                               annotation_col = anno_data,
+                              annotation_colors = anno_colors_nonon,
+                               filename = "output/06_merged_output/dn_prog_heatmap.pdf",
                                width = 8,
                                height = 6)
 
@@ -524,19 +560,82 @@ significant_results <- subset(sorted_by_fc, adj.P.Val < 0.05)
 top_deg_symbols <- rownames(significant_results)[1:10]
 top_genes_heatmap <- expr_batchcorrected[top_deg_symbols, ]
 
-top_genes_heatmap_nonon <- top_genes_heatmap[, condition != "nonSjD"]
-condition_nonon <- condition[!condition %in% c("nonSjD")]
-sortedtopheatmap <- top_genes_heatmap_nonon[, order(condition_nonon == "Late")]
+top_genes_heatmap_nonon <- top_genes_heatmap[, condition != "Non_SjD"]
+sortedtopheatmap <- top_genes_heatmap_nonon[, order(condition_nonon == "Higher_Severity")]
+anno_data <- data.frame(Condition = condition_nonon, row.names = colnames(top_genes_heatmap_nonon))
+
 degheatmap_progup <- pheatmap(sortedtopheatmap, 
                               scale = "row", 
                               clustering_method = "ward.D2", 
                               cluster_cols = FALSE,
                               cluster_rows = TRUE,
                               show_rownames = TRUE,
-                              annotation_col = data.frame(Condition = condition_nonon, row.names = colnames(top_genes_heatmap_nonon)),
-                              filename = "output/05_merged2_output/up_prog_heatmap.pdf",
+                              show_colnames = FALSE,
+                              annotation_col = anno_data,
+                              annotation_colors = anno_colors_nonon,
+                              filename = "output/06_merged_output/up_prog_heatmap.pdf",
                               width = 8,
                               height = 6)
+
+#drastic downregulated genes
+
+#filter and sort degs
+sorted_by_fc <- results_drastic[order(results_drastic$logFC), ]
+significant_results <- subset(sorted_by_fc, adj.P.Val < 0.05)
+
+#subset which number to display
+top_deg_symbols <- rownames(significant_results)[1:10]
+top_genes_heatmap <- expr_batchcorrected[top_deg_symbols, ]
+
+#remove columns not applicable and order
+top_genes_heatmap_nolate <- top_genes_heatmap[, condition != "Lower_Severity"]
+sortedtopheatmap <- top_genes_heatmap_nolate[, order(condition_noearly == "Higher_Severity")]
+
+anno_col <- data.frame(Condition = condition_noearly, row.names = colnames(top_genes_heatmap_nolate))
+
+degheatmap_drasticdn <- pheatmap(sortedtopheatmap, 
+                               scale = "row", 
+                               clustering_method = "ward.D2", 
+                               cluster_cols = FALSE,
+                               cluster_rows = TRUE,
+                               show_rownames = TRUE,
+                               show_colnames = FALSE,
+                               annotation_col = anno_col,
+                               annotation_colors = anno_colors_noearly,
+                               filename = "output/06_merged_output/dn_drastic_heatmap.pdf",
+                               width = 8,
+                               height = 6)
+
+#drastic upregulated genes 
+
+sorted_by_fc <- results_drastic[order(-results_drastic$logFC), ]
+significant_results <- subset(sorted_by_fc, adj.P.Val < 0.05)
+
+top_deg_symbols <- rownames(significant_results)[1:10]
+top_genes_heatmap <- expr_batchcorrected[top_deg_symbols, ]
+
+top_genes_heatmap_nolate <- top_genes_heatmap[, condition != "Lower_Severity"]
+sortedtopheatmap <- top_genes_heatmap_nolate[, order(condition_noearly == "Higher_Severity")]
+anno_data <- data.frame(Condition = condition_noearly, row.names = colnames(top_genes_heatmap_nolate))
+
+degheatmap_drasticup <- pheatmap(sortedtopheatmap, 
+                               scale = "row", 
+                               clustering_method = "ward.D2", 
+                               cluster_cols = FALSE,
+                               cluster_rows = TRUE,
+                               show_rownames = TRUE,
+                               show_colnames = FALSE,
+                               annotation_col = anno_data,
+                               annotation_colors = anno_colors_noearly,
+                               filename = "output/06_merged_output/up_drastic_heatmap.pdf",
+                               width = 8,
+                               height = 6)
+
+
+
+
+
+
 
 # Over representation Analysis ---------------------------------------------
 
@@ -560,12 +659,12 @@ ora_go <- enrichGO(gene = sig_entrez_up, OrgDb = org.Hs.eg.db, ont = "BP", pAdju
                    pvalueCutoff  = 0.05, qvalueCutoff  = 0.05, readable = TRUE)
 
 oraplot <- enrichplot::dotplot(ora_go, showCategory = 15) + theme(axis.text.y = element_text(size = 10))
-ggsave("output/05_merged2_output/merged2_ora_progup_dotplot.pdf", plot = oraplot, width = 6, height = 6, useDingbats = FALSE)
+ggsave("output/06_merged_output/merged2_ora_progup_dotplot.pdf", plot = oraplot, width = 6, height = 6, useDingbats = FALSE)
 
 #make cnet plot
 edox <- setReadable(ora_go, 'org.Hs.eg.db', 'ENTREZID')
 connectplot <- cnetplot(edox, foldChange=geneList)
-ggsave("output/05_merged2_output/merged2_cnetplot_progup.pdf", plot = connectplot, width = 12, height = 6, useDingbats = FALSE)
+ggsave("output/06_merged_output/merged2_cnetplot_progup.pdf", plot = connectplot, width = 12, height = 6, useDingbats = FALSE)
 
 #progression downregulated
 
@@ -576,11 +675,11 @@ ora_go <- enrichGO(gene = sig_entrez_dn, OrgDb = org.Hs.eg.db, ont = "BP", pAdju
                    pvalueCutoff  = 0.05, qvalueCutoff  = 0.05, readable = TRUE)
 
 oraplot <- enrichplot::dotplot(ora_go, showCategory = 15) + theme(axis.text.y = element_text(size = 10))
-ggsave("output/05_merged2_output/merged2_ora_progdn_dotplot.pdf", plot = oraplot, width = 6, height = 6, useDingbats = FALSE)
+ggsave("output/06_merged_output/merged2_ora_progdn_dotplot.pdf", plot = oraplot, width = 6, height = 6, useDingbats = FALSE)
 
 edox <- setReadable(ora_go, 'org.Hs.eg.db', 'ENTREZID')
 connectplot <- cnetplot(edox, foldChange=geneList)
-ggsave("output/05_merged2_output/merged2_cnetplot_progdn.pdf", plot = connectplot, width = 12, height = 6, useDingbats = FALSE)
+ggsave("output/06_merged_output/merged2_cnetplot_progdn.pdf", plot = connectplot, width = 12, height = 6, useDingbats = FALSE)
 
 #onset upregulated
 
@@ -597,11 +696,11 @@ ora_go <- enrichGO(gene = sig_entrez_up, OrgDb = org.Hs.eg.db, ont = "BP", pAdju
                    pvalueCutoff  = 0.05, qvalueCutoff  = 0.05, readable = TRUE)
 
 oraplot <- enrichplot::dotplot(ora_go, showCategory = 15) + theme(axis.text.y = element_text(size = 10))
-ggsave("output/05_merged2_output/merged2_ora_onsetup_dotplot.pdf", plot = oraplot, width = 6, height = 6, useDingbats = FALSE)
+ggsave("output/06_merged_output/merged2_ora_onsetup_dotplot.pdf", plot = oraplot, width = 6, height = 6, useDingbats = FALSE)
 
 edox <- setReadable(ora_go, 'org.Hs.eg.db', 'ENTREZID')
 connectplot <- cnetplot(edox, foldChange=geneList)
-ggsave("output/05_merged2_output/merged2_cnetplot_onsetup.pdf", plot = connectplot, width = 12, height = 6, useDingbats = FALSE)
+ggsave("output/06_merged_output/merged2_cnetplot_onsetup.pdf", plot = connectplot, width = 12, height = 6, useDingbats = FALSE)
 
 #onset downregulated
 
@@ -613,12 +712,12 @@ ora_go <- enrichGO(gene = sig_entrez_dn, OrgDb = org.Hs.eg.db, ont = "BP", pAdju
                    pvalueCutoff  = 0.05, qvalueCutoff  = 0.05, readable = TRUE)
 
 oraplot <- enrichplot::dotplot(ora_go, showCategory = 15) + theme(axis.text.y = element_text(size = 10))
-ggsave("output/05_merged2_output/merged2_ora_onsetdn_dotplot.pdf", plot = oraplot, width = 6, height = 6, useDingbats = FALSE)
+ggsave("output/06_merged_output/merged2_ora_onsetdn_dotplot.pdf", plot = oraplot, width = 6, height = 6, useDingbats = FALSE)
 
 # CNET commented out as ORA onset dn is empty, throws error
 # edox <- setReadable(ora_go, 'org.Hs.eg.db', 'ENTREZID')
 # connectplot <- cnetplot(edox, foldChange=geneList)
-# ggsave("output/05_merged2_output/merged2_cnetplot_onsetdn.pdf", plot = connectplot, width = 12, height = 6, useDingbats = FALSE)
+# ggsave("output/06_merged_output/merged2_cnetplot_onsetdn.pdf", plot = connectplot, width = 12, height = 6, useDingbats = FALSE)
 
 #broad upregulated 
 
@@ -635,11 +734,11 @@ ora_go <- enrichGO(gene = sig_entrez_up, OrgDb = org.Hs.eg.db, ont = "BP", pAdju
                    pvalueCutoff  = 0.05, qvalueCutoff  = 0.05, readable = TRUE)
 
 oraplot <- enrichplot::dotplot(ora_go, showCategory = 15) + theme(axis.text.y = element_text(size = 10))
-ggsave("output/05_merged2_output/merged2_ora_broadup_dotplot.pdf", plot = oraplot, width = 6, height = 6, useDingbats = FALSE)
+ggsave("output/06_merged_output/merged2_ora_broadup_dotplot.pdf", plot = oraplot, width = 6, height = 6, useDingbats = FALSE)
 
 edox <- setReadable(ora_go, 'org.Hs.eg.db', 'ENTREZID')
 connectplot <- cnetplot(edox, foldChange=geneList)
-ggsave("output/05_merged2_output/merged2_cnetplot_broadup.pdf", plot = connectplot, width = 12, height = 6, useDingbats = FALSE)
+ggsave("output/06_merged_output/merged2_cnetplot_broadup.pdf", plot = connectplot, width = 12, height = 6, useDingbats = FALSE)
 
 #broad downregulated 
 sig_dn = subset(significant_results2, logFC < 0)
@@ -649,11 +748,11 @@ ora_go <- enrichGO(gene = sig_entrez_dn, OrgDb = org.Hs.eg.db, ont = "BP", pAdju
                    pvalueCutoff  = 0.05, qvalueCutoff  = 0.05, readable = TRUE)
 
 oraplot <- enrichplot::dotplot(ora_go, showCategory = 15) + theme(axis.text.y = element_text(size = 10))
-ggsave("output/05_merged2_output/merged2_ora_broaddn_dotplot.pdf", plot = oraplot, width = 6, height = 6, useDingbats = FALSE)
+ggsave("output/06_merged_output/merged2_ora_broaddn_dotplot.pdf", plot = oraplot, width = 6, height = 6, useDingbats = FALSE)
 
 # edox <- setReadable(ora_go, 'org.Hs.eg.db', 'ENTREZID')
 # connectplot <- cnetplot(edox, foldChange=geneList)
-# ggsave("output/05_merged2_output/merged2_cnetplot_broaddn.pdf", plot = connectplot, width = 12, height = 6, useDingbats = FALSE)
+# ggsave("output/06_merged_output/merged2_cnetplot_broaddn.pdf", plot = connectplot, width = 12, height = 6, useDingbats = FALSE)
 
 #drastic downregulated 
 sorted_by_fc <- results_drastic[order(results_drastic$logFC), ]
@@ -669,11 +768,11 @@ ora_go <- enrichGO(gene = sig_entrez_dn, OrgDb = org.Hs.eg.db, ont = "BP", pAdju
                    pvalueCutoff  = 0.05, qvalueCutoff  = 0.05, readable = TRUE)
 
 oraplot <- enrichplot::dotplot(ora_go, showCategory = 15) + theme(axis.text.y = element_text(size = 10))
-ggsave("output/05_merged2_output/merged2_ora_drasticdn_dotplot.pdf", plot = oraplot, width = 6, height = 6, useDingbats = FALSE)
+ggsave("output/06_merged_output/merged2_ora_drasticdn_dotplot.pdf", plot = oraplot, width = 6, height = 6, useDingbats = FALSE)
 
 edox <- setReadable(ora_go, 'org.Hs.eg.db', 'ENTREZID')
 connectplot <- cnetplot(edox, foldChange=geneList)
-ggsave("output/05_merged2_output/merged2_cnetplot_drasticdn.pdf", plot = connectplot, width = 12, height = 6, useDingbats = FALSE)
+ggsave("output/06_merged_output/merged2_cnetplot_drasticdn.pdf", plot = connectplot, width = 12, height = 6, useDingbats = FALSE)
 
 
 
@@ -684,14 +783,14 @@ ora_go <- enrichGO(gene = sig_entrez_up, OrgDb = org.Hs.eg.db, ont = "BP", pAdju
                    pvalueCutoff  = 0.05, qvalueCutoff  = 0.05, readable = TRUE)
 
 oraplot <- enrichplot::dotplot(ora_go, showCategory = 15) + theme(axis.text.y = element_text(size = 10))
-ggsave("output/05_merged2_output/merged2_ora_drasticup_dotplot.pdf", plot = oraplot, width = 6, height = 6, useDingbats = FALSE)
+ggsave("output/06_merged_output/merged2_ora_drasticup_dotplot.pdf", plot = oraplot, width = 6, height = 6, useDingbats = FALSE)
 
 edox <- setReadable(ora_go, 'org.Hs.eg.db', 'ENTREZID')
 connectplot <- cnetplot(edox, foldChange=geneList)
-ggsave("output/05_merged2_output/merged2_cnetplot_drasticup.pdf", plot = connectplot, width = 12, height = 6, useDingbats = FALSE)
+ggsave("output/06_merged_output/merged2_cnetplot_drasticup.pdf", plot = connectplot, width = 12, height = 6, useDingbats = FALSE)
 
 
-# Violin plots ------------------------------------------------------------
+# Violin plots (Would be better served by a looping function but currently still in flux) ------------------------------------------------------------
 
 #For now I will just make the top 3 hits for each per the viper stuff
 
@@ -700,14 +799,14 @@ p_early <- results_onset["CXCL9", "adj.P.Val"]
 p_late <- results_progression["CXCL9", "adj.P.Val"]
 p_drastic <- results_drastic["CXCL9", "adj.P.Val"]
 
-limma_res_graph <- data.frame(group1 = c("nonSjD", "nonSjD", "EarlyInter"), group2 = c("EarlyInter", "Late", "Late"),
+limma_res_graph <- data.frame(group1 = c("Non_SjD", "Non_SjD", "Lower_Severity"), group2 = c("Lower_Severity", "Higher_Severity", "Higher_Severity"),
                               p.value = c(p_early, p_drastic, p_late)
 ) %>% add_significance("p.value")
 
 top_deg <- as.data.frame(expr_batchcorrected["CXCL9", ])
 colnames(top_deg)[1] = "expression"
 top_deg$condition <- condition
-violin_order <- c("nonSjD", "EarlyInter", "Late")
+violin_order <- c("Non_SjD", "Lower_Severity", "Higher_Severity")
 
 y_max <- max(top_deg$expression)
 
@@ -721,7 +820,7 @@ violin_CXCL9 <- ggplot(top_deg_ordered, aes(x = condition, y = expression)) + ge
     step.increase = 0.1
   )+ labs(title = "Cxcl9") + theme(plot.title = element_text(size = 40, hjust = 0.5, face = "bold"), 
                                   plot.title.position = "plot")
-ggsave("output/05_merged2_output/violin_Cxcl9.pdf", plot = violin_CXCL9, width = 6, height = 6, useDingbats = FALSE)
+ggsave("output/06_merged_output/violin_Cxcl9.pdf", plot = violin_CXCL9, width = 6, height = 6, useDingbats = FALSE)
 
 
 #IFI44L
@@ -729,14 +828,14 @@ p_early <- results_onset["IFI44L", "adj.P.Val"]
 p_late <- results_progression["IFI44L", "adj.P.Val"]
 p_drastic <- results_drastic["IFI44L", "adj.P.Val"]
 
-limma_res_graph <- data.frame(group1 = c("nonSjD", "nonSjD", "EarlyInter"), group2 = c("EarlyInter", "Late", "Late"),
+limma_res_graph <- data.frame(group1 = c("Non_SjD", "Non_SjD", "Lower_Severity"), group2 = c("Lower_Severity", "Higher_Severity", "Higher_Severity"),
                               p.value = c(p_early, p_drastic, p_late)
 ) %>% add_significance("p.value")
 
 top_deg <- as.data.frame(expr_batchcorrected["IFI44L", ])
 colnames(top_deg)[1] = "expression"
 top_deg$condition <- condition
-violin_order <- c("nonSjD", "EarlyInter", "Late")
+violin_order <- c("Non_SjD", "Lower_Severity", "Higher_Severity")
 top_deg_ordered <- top_deg %>% mutate(condition = factor(condition, levels = violin_order))
 
 y_max <- max(top_deg$expression)
@@ -750,21 +849,21 @@ violin_IFI44L <- ggplot(top_deg_ordered, aes(x = condition, y = expression)) + g
     step.increase = 0.1
   )+ labs(title = "Ifi44l") + theme(plot.title = element_text(size = 40, hjust = 0.5, face = "bold"), 
                                    plot.title.position = "plot")
-ggsave("output/05_merged2_output/violin_Ifi44l.pdf", plot = violin_IFI44L, width = 6, height = 6, useDingbats = FALSE)
+ggsave("output/06_merged_output/violin_Ifi44l.pdf", plot = violin_IFI44L, width = 6, height = 6, useDingbats = FALSE)
 
 #IFI44
 p_early <- results_onset["IFI44", "adj.P.Val"]
 p_late <- results_progression["IFI44", "adj.P.Val"]
 p_drastic <- results_drastic["IFI44", "adj.P.Val"]
 
-limma_res_graph <- data.frame(group1 = c("nonSjD", "nonSjD", "EarlyInter"), group2 = c("EarlyInter", "Late", "Late"),
+limma_res_graph <- data.frame(group1 = c("Non_SjD", "Non_SjD", "Lower_Severity"), group2 = c("Lower_Severity", "Higher_Severity", "Higher_Severity"),
                               p.value = c(p_early, p_drastic, p_late)
 ) %>% add_significance("p.value")
 
 top_deg <- as.data.frame(expr_batchcorrected["IFI44", ])
 colnames(top_deg)[1] = "expression"
 top_deg$condition <- condition
-violin_order <- c("nonSjD", "EarlyInter", "Late")
+violin_order <- c("Non_SjD", "Lower_Severity", "Higher_Severity")
 top_deg_ordered <- top_deg %>% mutate(condition = factor(condition, levels = violin_order))
 
 y_max <- max(top_deg$expression)
@@ -778,21 +877,21 @@ violin_IFI44 <- ggplot(top_deg_ordered, aes(x = condition, y = expression)) + ge
     step.increase = 0.1
   )+ labs(title = "Ifi44") + theme(plot.title = element_text(size = 40, hjust = 0.5, face = "bold"), 
                                     plot.title.position = "plot")
-ggsave("output/05_merged2_output/violin_Ifi44.pdf", plot = violin_IFI44, width = 6, height = 6, useDingbats = FALSE)
+ggsave("output/06_merged_output/violin_Ifi44.pdf", plot = violin_IFI44, width = 6, height = 6, useDingbats = FALSE)
 
 #CCL18
 p_early <- results_onset["CCL18", "adj.P.Val"]
 p_late <- results_progression["CCL18", "adj.P.Val"]
 p_drastic <- results_drastic["CCL18", "adj.P.Val"]
 
-limma_res_graph <- data.frame(group1 = c("nonSjD", "nonSjD", "EarlyInter"), group2 = c("EarlyInter", "Late", "Late"),
+limma_res_graph <- data.frame(group1 = c("Non_SjD", "Non_SjD", "Lower_Severity"), group2 = c("Lower_Severity", "Higher_Severity", "Higher_Severity"),
                               p.value = c(p_early, p_drastic, p_late)
 ) %>% add_significance("p.value")
 
 top_deg <- as.data.frame(expr_batchcorrected["CCL18", ])
 colnames(top_deg)[1] = "expression"
 top_deg$condition <- condition
-violin_order <- c("nonSjD", "EarlyInter", "Late")
+violin_order <- c("Non_SjD", "Lower_Severity", "Higher_Severity")
 top_deg_ordered <- top_deg %>% mutate(condition = factor(condition, levels = violin_order))
 
 y_max <- max(top_deg$expression)
@@ -806,7 +905,7 @@ violin_CCL18 <- ggplot(top_deg_ordered, aes(x = condition, y = expression)) + ge
     step.increase = 0.1
   )+ labs(title = "Ccl18") + theme(plot.title = element_text(size = 40, hjust = 0.5, face = "bold"), 
                                     plot.title.position = "plot")
-ggsave("output/05_merged2_output/violin_ccl18.pdf", plot = violin_CCL18, width = 6, height = 6, useDingbats = FALSE)
+ggsave("output/06_merged_output/violin_ccl18.pdf", plot = violin_CCL18, width = 6, height = 6, useDingbats = FALSE)
 
 
 #IGSF6
@@ -814,14 +913,14 @@ p_early <- results_onset["IGSF6", "adj.P.Val"]
 p_late <- results_progression["IGSF6", "adj.P.Val"]
 p_drastic <- results_drastic["IGSF6", "adj.P.Val"]
 
-limma_res_graph <- data.frame(group1 = c("nonSjD", "nonSjD", "EarlyInter"), group2 = c("EarlyInter", "Late", "Late"),
+limma_res_graph <- data.frame(group1 = c("Non_SjD", "Non_SjD", "Lower_Severity"), group2 = c("Lower_Severity", "Higher_Severity", "Higher_Severity"),
                               p.value = c(p_early, p_drastic, p_late)
 ) %>% add_significance("p.value")
 
 top_deg <- as.data.frame(expr_batchcorrected["IGSF6", ])
 colnames(top_deg)[1] = "expression"
 top_deg$condition <- condition
-violin_order <- c("nonSjD", "EarlyInter", "Late")
+violin_order <- c("Non_SjD", "Lower_Severity", "Higher_Severity")
 top_deg_ordered <- top_deg %>% mutate(condition = factor(condition, levels = violin_order))
 
 y_max <- max(top_deg$expression)
@@ -835,21 +934,21 @@ violin_IGSF6 <- ggplot(top_deg_ordered, aes(x = condition, y = expression)) + ge
     step.increase = 0.1
   )+ labs(title = "Igsf6") + theme(plot.title = element_text(size = 40, hjust = 0.5, face = "bold"), 
                                     plot.title.position = "plot")
-ggsave("output/05_merged2_output/violin_IGSF6.pdf", plot = violin_IGSF6, width = 6, height = 6, useDingbats = FALSE)
+ggsave("output/06_merged_output/violin_IGSF6.pdf", plot = violin_IGSF6, width = 6, height = 6, useDingbats = FALSE)
 
 #ADAMDEC1
 p_early <- results_onset["ADAMDEC1", "adj.P.Val"]
 p_late <- results_progression["ADAMDEC1", "adj.P.Val"]
 p_drastic <- results_drastic["ADAMDEC1", "adj.P.Val"]
 
-limma_res_graph <- data.frame(group1 = c("nonSjD", "nonSjD", "EarlyInter"), group2 = c("EarlyInter", "Late", "Late"),
+limma_res_graph <- data.frame(group1 = c("Non_SjD", "Non_SjD", "Lower_Severity"), group2 = c("Lower_Severity", "Higher_Severity", "Higher_Severity"),
                               p.value = c(p_early, p_drastic, p_late)
 ) %>% add_significance("p.value")
 
 top_deg <- as.data.frame(expr_batchcorrected["ADAMDEC1", ])
 colnames(top_deg)[1] = "expression"
 top_deg$condition <- condition
-violin_order <- c("nonSjD", "EarlyInter", "Late")
+violin_order <- c("Non_SjD", "Lower_Severity", "Higher_Severity")
 top_deg_ordered <- top_deg %>% mutate(condition = factor(condition, levels = violin_order))
 
 y_max <- max(top_deg$expression)
@@ -863,7 +962,7 @@ violin_ADAMDEC1 <- ggplot(top_deg_ordered, aes(x = condition, y = expression)) +
     step.increase = 0.1
   )+ labs(title = "Adamdec1") + theme(plot.title = element_text(size = 40, hjust = 0.5, face = "bold"), 
                                   plot.title.position = "plot")
-ggsave("output/05_merged2_output/violin_ADAMDEC1.pdf", plot = violin_ADAMDEC1, width = 6, height = 6, useDingbats = FALSE)
+ggsave("output/06_merged_output/violin_ADAMDEC1.pdf", plot = violin_ADAMDEC1, width = 6, height = 6, useDingbats = FALSE)
 
 #DOWN TFs
 
@@ -872,14 +971,14 @@ p_early <- results_onset["KLK1", "adj.P.Val"]
 p_late <- results_progression["KLK1", "adj.P.Val"]
 p_drastic <- results_drastic["KLK1", "adj.P.Val"]
 
-limma_res_graph <- data.frame(group1 = c("nonSjD", "nonSjD", "EarlyInter"), group2 = c("EarlyInter", "Late", "Late"),
+limma_res_graph <- data.frame(group1 = c("Non_SjD", "Non_SjD", "Lower_Severity"), group2 = c("Lower_Severity", "Higher_Severity", "Higher_Severity"),
                               p.value = c(p_early, p_drastic, p_late)
 ) %>% add_significance("p.value")
 
 top_deg <- as.data.frame(expr_batchcorrected["KLK1", ])
 colnames(top_deg)[1] = "expression"
 top_deg$condition <- condition
-violin_order <- c("nonSjD", "EarlyInter", "Late")
+violin_order <- c("Non_SjD", "Lower_Severity", "Higher_Severity")
 top_deg_ordered <- top_deg %>% mutate(condition = factor(condition, levels = violin_order))
 
 y_max <- max(top_deg$expression)
@@ -893,21 +992,21 @@ violin_KLK1 <- ggplot(top_deg_ordered, aes(x = condition, y = expression)) + geo
     step.increase = 0.1
   )+ labs(title = "Klk1") + theme(plot.title = element_text(size = 40, hjust = 0.5, face = "bold"), 
                                   plot.title.position = "plot")
-ggsave("output/05_merged2_output/violin_KLK1.pdf", plot = violin_KLK1, width = 6, height = 6, useDingbats = FALSE)
+ggsave("output/06_merged_output/violin_KLK1.pdf", plot = violin_KLK1, width = 6, height = 6, useDingbats = FALSE)
 
 #Calml5
 p_early <- results_onset["CALML5", "adj.P.Val"]
 p_late <- results_progression["CALML5", "adj.P.Val"]
 p_drastic <- results_drastic["CALML5", "adj.P.Val"]
 
-limma_res_graph <- data.frame(group1 = c("nonSjD", "nonSjD", "EarlyInter"), group2 = c("EarlyInter", "Late", "Late"),
+limma_res_graph <- data.frame(group1 = c("Non_SjD", "Non_SjD", "Lower_Severity"), group2 = c("Lower_Severity", "Higher_Severity", "Higher_Severity"),
                               p.value = c(p_early, p_drastic, p_late)
 ) %>% add_significance("p.value")
 
 top_deg <- as.data.frame(expr_batchcorrected["CALML5", ])
 colnames(top_deg)[1] = "expression"
 top_deg$condition <- condition
-violin_order <- c("nonSjD", "EarlyInter", "Late")
+violin_order <- c("Non_SjD", "Lower_Severity", "Higher_Severity")
 top_deg_ordered <- top_deg %>% mutate(condition = factor(condition, levels = violin_order))
 
 y_max <- max(top_deg$expression)
@@ -921,21 +1020,21 @@ violin_CALML5 <- ggplot(top_deg_ordered, aes(x = condition, y = expression)) + g
     step.increase = 0.1
   )+ labs(title = "Calml5") + theme(plot.title = element_text(size = 40, hjust = 0.5, face = "bold"), 
                                   plot.title.position = "plot")
-ggsave("output/05_merged2_output/violin_CALML5.pdf", plot = violin_CALML5, width = 6, height = 6, useDingbats = FALSE)
+ggsave("output/06_merged_output/violin_CALML5.pdf", plot = violin_CALML5, width = 6, height = 6, useDingbats = FALSE)
 
 #METRN
 p_early <- results_onset["METRN", "adj.P.Val"]
 p_late <- results_progression["METRN", "adj.P.Val"]
 p_drastic <- results_drastic["METRN", "adj.P.Val"]
 
-limma_res_graph <- data.frame(group1 = c("nonSjD", "nonSjD", "EarlyInter"), group2 = c("EarlyInter", "Late", "Late"),
+limma_res_graph <- data.frame(group1 = c("Non_SjD", "Non_SjD", "Lower_Severity"), group2 = c("Lower_Severity", "Higher_Severity", "Higher_Severity"),
                               p.value = c(p_early, p_drastic, p_late)
 ) %>% add_significance("p.value")
 
 top_deg <- as.data.frame(expr_batchcorrected["METRN", ])
 colnames(top_deg)[1] = "expression"
 top_deg$condition <- condition
-violin_order <- c("nonSjD", "EarlyInter", "Late")
+violin_order <- c("Non_SjD", "Lower_Severity", "Higher_Severity")
 top_deg_ordered <- top_deg %>% mutate(condition = factor(condition, levels = violin_order))
 
 y_max <- max(top_deg$expression)
@@ -949,21 +1048,21 @@ violin_METRN <- ggplot(top_deg_ordered, aes(x = condition, y = expression)) + ge
     step.increase = 0.1
   )+ labs(title = "Metrn") + theme(plot.title = element_text(size = 40, hjust = 0.5, face = "bold"), 
                                       plot.title.position = "plot")
-ggsave("output/05_merged2_output/violin_METRN.pdf", plot = violin_METRN, width = 6, height = 6, useDingbats = FALSE)
+ggsave("output/06_merged_output/violin_METRN.pdf", plot = violin_METRN, width = 6, height = 6, useDingbats = FALSE)
 
 #ITLN1
 p_early <- results_onset["ITLN1", "adj.P.Val"]
 p_late <- results_progression["ITLN1", "adj.P.Val"]
 p_drastic <- results_drastic["ITLN1", "adj.P.Val"]
 
-limma_res_graph <- data.frame(group1 = c("nonSjD", "nonSjD", "EarlyInter"), group2 = c("EarlyInter", "Late", "Late"),
+limma_res_graph <- data.frame(group1 = c("Non_SjD", "Non_SjD", "Lower_Severity"), group2 = c("Lower_Severity", "Higher_Severity", "Higher_Severity"),
                               p.value = c(p_early, p_drastic, p_late)
 ) %>% add_significance("p.value")
 
 top_deg <- as.data.frame(expr_batchcorrected["ITLN1", ])
 colnames(top_deg)[1] = "expression"
 top_deg$condition <- condition
-violin_order <- c("nonSjD", "EarlyInter", "Late")
+violin_order <- c("Non_SjD", "Lower_Severity", "Higher_Severity")
 top_deg_ordered <- top_deg %>% mutate(condition = factor(condition, levels = violin_order))
 
 y_max <- max(top_deg$expression)
@@ -977,21 +1076,21 @@ violin_ITLN1 <- ggplot(top_deg_ordered, aes(x = condition, y = expression)) + ge
     step.increase = 0.1
   )+ labs(title = "Itln1") + theme(plot.title = element_text(size = 40, hjust = 0.5, face = "bold"), 
                                     plot.title.position = "plot")
-ggsave("output/05_merged2_output/violin_ITLN1.pdf", plot = violin_ITLN1, width = 6, height = 6, useDingbats = FALSE)
+ggsave("output/06_merged_output/violin_ITLN1.pdf", plot = violin_ITLN1, width = 6, height = 6, useDingbats = FALSE)
 
 #TAC1
 p_early <- results_onset["TAC1", "adj.P.Val"]
 p_late <- results_progression["TAC1", "adj.P.Val"]
 p_drastic <- results_drastic["TAC1", "adj.P.Val"]
 
-limma_res_graph <- data.frame(group1 = c("nonSjD", "nonSjD", "EarlyInter"), group2 = c("EarlyInter", "Late", "Late"),
+limma_res_graph <- data.frame(group1 = c("Non_SjD", "Non_SjD", "Lower_Severity"), group2 = c("Lower_Severity", "Higher_Severity", "Higher_Severity"),
                               p.value = c(p_early, p_drastic, p_late)
 ) %>% add_significance("p.value")
 
 top_deg <- as.data.frame(expr_batchcorrected["TAC1", ])
 colnames(top_deg)[1] = "expression"
 top_deg$condition <- condition
-violin_order <- c("nonSjD", "EarlyInter", "Late")
+violin_order <- c("Non_SjD", "Lower_Severity", "Higher_Severity")
 top_deg_ordered <- top_deg %>% mutate(condition = factor(condition, levels = violin_order))
 
 y_max <- max(top_deg$expression)
@@ -1005,21 +1104,21 @@ violin_TAC1 <- ggplot(top_deg_ordered, aes(x = condition, y = expression)) + geo
     step.increase = 0.1
   )+ labs(title = "Tac1") + theme(plot.title = element_text(size = 40, hjust = 0.5, face = "bold"), 
                                   plot.title.position = "plot")
-ggsave("output/05_merged2_output/violin_TAC1.pdf", plot = violin_TAC1, width = 6, height = 6, useDingbats = FALSE)
+ggsave("output/06_merged_output/violin_TAC1.pdf", plot = violin_TAC1, width = 6, height = 6, useDingbats = FALSE)
 
 #MSMB
 p_early <- results_onset["MSMB", "adj.P.Val"]
 p_late <- results_progression["MSMB", "adj.P.Val"]
 p_drastic <- results_drastic["MSMB", "adj.P.Val"]
 
-limma_res_graph <- data.frame(group1 = c("nonSjD", "nonSjD", "EarlyInter"), group2 = c("EarlyInter", "Late", "Late"),
+limma_res_graph <- data.frame(group1 = c("Non_SjD", "Non_SjD", "Lower_Severity"), group2 = c("Lower_Severity", "Higher_Severity", "Higher_Severity"),
                               p.value = c(p_early, p_drastic, p_late)
 ) %>% add_significance("p.value")
 
 top_deg <- as.data.frame(expr_batchcorrected["MSMB", ])
 colnames(top_deg)[1] = "expression"
 top_deg$condition <- condition
-violin_order <- c("nonSjD", "EarlyInter", "Late")
+violin_order <- c("Non_SjD", "Lower_Severity", "Higher_Severity")
 top_deg_ordered <- top_deg %>% mutate(condition = factor(condition, levels = violin_order))
 
 y_max <- max(top_deg$expression)
@@ -1033,7 +1132,7 @@ violin_MSMB <- ggplot(top_deg_ordered, aes(x = condition, y = expression)) + geo
     step.increase = 0.1
   )+ labs(title = "Msmb") + theme(plot.title = element_text(size = 40, hjust = 0.5, face = "bold"), 
                                         plot.title.position = "plot")
-ggsave("output/05_merged2_output/violin_MSMB.pdf", plot = violin_MSMB, width = 6, height = 6, useDingbats = FALSE)
+ggsave("output/06_merged_output/violin_MSMB.pdf", plot = violin_MSMB, width = 6, height = 6, useDingbats = FALSE)
 
 # Export results for CIBERSORTx -------------------------------------------
 
@@ -1044,17 +1143,17 @@ clean_symbols <- rownames(cibersort_linear)
 clean_symbols <- gsub("['\"]", "", clean_symbols)
 rownames(cibersort_linear) <- clean_symbols
 
-write.table(cibersort_linear, file = "output/05_merged2_output/merged2_mixture_combat.txt", sep = "\t", quote = FALSE, row.names = TRUE, col.names = NA)                          
+write.table(cibersort_linear, file = "output/06_merged_output/merged2_mixture_combat.txt", sep = "\t", quote = FALSE, row.names = TRUE, col.names = NA)                          
 
 
-expr_nonSjD <- expr_batchcorrected[, condition == "nonSjD", drop = FALSE]
-cibersort_matrix_nonSjD <- expr_nonSjD
-cibersort_linear_nonSjD <- 2^cibersort_matrix_nonSjD
-clean_symbols <- rownames(cibersort_linear_nonSjD)
+expr_Non_SjD <- expr_batchcorrected[, condition == "Non_SjD", drop = FALSE]
+cibersort_matrix_Non_SjD <- expr_Non_SjD
+cibersort_linear_Non_SjD <- 2^cibersort_matrix_Non_SjD
+clean_symbols <- rownames(cibersort_linear_Non_SjD)
 clean_symbols <- gsub("['\"]", "", clean_symbols)
-rownames(cibersort_linear_nonSjD) <- clean_symbols
+rownames(cibersort_linear_Non_SjD) <- clean_symbols
 
-write.table(cibersort_linear_nonSjD, file = "output/05_merged2_output/nonSjD_merged2_mixture.txt", sep = "\t", quote = FALSE, row.names = TRUE, col.names = NA)                          
+write.table(cibersort_linear_Non_SjD, file = "output/06_merged_output/Non_SjD_merged2_mixture.txt", sep = "\t", quote = FALSE, row.names = TRUE, col.names = NA)                          
 
 
 expr_sjd <- expr_batchcorrected[, condition == "SjD", drop = FALSE]
@@ -1064,7 +1163,7 @@ clean_symbols <- rownames(cibersort_linear_sjd)
 clean_symbols <- gsub("['\"]", "", clean_symbols)
 rownames(cibersort_linear_sjd) <- clean_symbols
 
-write.table(cibersort_linear_sjd, file = "output/05_merged2_output/sjd_merged2_mixture.txt", sep = "\t", quote = FALSE, row.names = TRUE, col.names = NA)   
+write.table(cibersort_linear_sjd, file = "output/06_merged_output/sjd_merged2_mixture.txt", sep = "\t", quote = FALSE, row.names = TRUE, col.names = NA)   
 
 
 
@@ -1107,7 +1206,7 @@ fr_graph <- ggraph(cnet_graph_obj, layout = "fr") + geom_edge_link(alpha = 0.4, 
        color = "Node Type",
        size = "Node Type")
 
-ggsave("output/05_merged2_output/merged2_fr_leadingedge_graph.pdf", plot = fr_graph, width = 8, height = 6, useDingbats = FALSE)
+ggsave("output/06_merged_output/merged2_fr_leadingedge_graph.pdf", plot = fr_graph, width = 8, height = 6, useDingbats = FALSE)
 
 #visualize the GSEA plots of all enriched hallmark pathways using GSEAplot2
 full_gsea_plot <- gseaplot2(gsea_res, geneSetID=(1:(length(all_gene_symbols))), 
@@ -1118,7 +1217,7 @@ full_gsea_plot <- gseaplot2(gsea_res, geneSetID=(1:(length(all_gene_symbols))),
 full_gsea_plot[[1]] <- full_gsea_plot[[1]] + theme(legend.position = "right", 
                                                    legend.text = element_text(size = 5))
 
-ggsave("output/05_merged2_output/merged2_gsea_fullgseaplot.pdf", plot = full_gsea_plot, width = 8, height = 6, useDingbats = FALSE)
+ggsave("output/06_merged_output/merged2_gsea_fullgseaplot.pdf", plot = full_gsea_plot, width = 8, height = 6, useDingbats = FALSE)
 
 # old code ----------------------------------------------------------------
 

@@ -1,7 +1,7 @@
 # -------------------------------------------------------------------------
 #Title: Preparation of a minor salivary gland signature matrix for cibersortx
 #Author: Oliver Kim, REU Student in the Larsen Lab
-#Date: 7/24/26
+#Date: 8/24/26
 #R version: 4.5.1
 #Description: Loads in an MSG scRNAseq h5ad file from the Oral and Craniofacial cell atlas
 #             and preprocesses it for CIBERSORTx 'Create a Signature Matrix' upload
@@ -11,10 +11,6 @@
 #utput/07_sig_matrix_output/msg_reference_matrix_template.txt
 #Resources consulted:
 #CIBERSORTx website guidelines, Gemini 3.1 was employed in helping draft, test, and debug this program. 
-
-#All code has been assessed for quality, modified and cleaned up to minimize redundancies, 
-#and verified for performance by myself, with informative comments included on what each component
-#of the script does and why it was included
 
 # script ------------------------------------------------------------------
 
@@ -131,7 +127,7 @@ stopifnot(!any(bad_chars))
 stopifnot(all(table(cell_types_clean) > 0))
 
 #save to a table, no row names so as to not duplicate gene symbol column
-write.table(final_df_clean, file = "output/07_sig_matrix_output/ref_matrix.txt", 
+write.table(final_df_clean, file = "output/08_sig_matrix_output/ref_matrix.txt", 
             sep = "\t", quote = FALSE, row.names = FALSE)
 
 # old code ----------------------------------------------------------------

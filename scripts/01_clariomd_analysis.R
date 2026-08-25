@@ -1,7 +1,7 @@
 # -------------------------------------------------------------------------
-#Title: Analysis of SjD and nonSjD ClariomD Microarray data
+#Title: Analysis of SjD and nonSjD ClariomD Novel Microarray data
 #Author: Oliver Kim, REU Student in the Larsen Lab
-#Date: 7/21/26
+#Date: 8/24/26
 #R version: 4.5.1
 #Description: Program that loads in human clariomd microarray cel files, normalizes,
 #             performs prefiltering, differential expression analysis, GSEA, leading edge analysis
@@ -12,10 +12,6 @@
 #https://alexslemonade.github.io/refinebio-examples/02-microarray/pathway-analysis_microarray_02_gsea.html,
 #https://www.youtube.com/watch?v=sMY3uPrppSc, https://rpubs.com/freddymm/678706, https://pubmed.ncbi.nlm.nih.gov/36033512/
 #Gemini 3.1 Pro, and https://yulab-smu.top/biomedical-knowledge-mining-book/enrichplot.html
-
-#All code has been assessed for quality, modified and cleaned up to minimize redundancies, 
-#and verified for performance by myself, with informative comments included on what each component
-#of the script does and why it was included
 
 # Load in and normalize ------------------------------------------------------------
 
@@ -73,7 +69,7 @@ cat(sprintf("Probes Retained Post-Masking: %d\n", nrow(eset_filtered)))
 cat(sprintf("Redundant multi-mapping probes cut: %d\n", nrow(eset_filtered) - nrow(anno_final)))
 cat(sprintf("Final Unique Gene Count (anno_final): %d\n", nrow(anno_final)))
 
-#We don't care too much about the following code, more for reference
+#the following was not employed to generate main figures for analysis
 
 # Limma differential expression analysis ------------------------------------------------------------------
 
@@ -171,7 +167,7 @@ sample_names_clean1 <- c("ClariomD_Healthy1", "ClariomD_Healthy2", "ClariomD_Hea
 colnames(expression_set) <- sample_names_clean1
 
 
-# Principle component analysis --------------------------------------------
+# Principal component analysis --------------------------------------------
 
 #Extract expression values from your expression_set
 #Transpose the matrix so the rows and columns are flipped (samples = rows, genes = columns)

@@ -1,7 +1,7 @@
 # -------------------------------------------------------------------------
 #Title: Mixture file preparation
 #Author: Oliver Kim, REU Student in the Larsen Lab
-#Date: 7/16/26
+#Date: 8/24/26
 #R version: 4.5.1
 #Description: 
 #Resources consulted:
@@ -26,4 +26,4 @@ clean_symbols <- gsub("['\"]", "", clean_symbols)
 rownames(cibersort_linear) <- clean_symbols
 
 #Save the file as a tab deliminated table for CIBERSORTx
-write.table(cibersort_linear, file = "output/06_mixture_output/merged_mixture_final.txt", sep = "\t", quote = FALSE, row.names = TRUE, col.names = NA)
+write.table(cibersort_linear, file = "output/07_mixture_output/merged_mixture_final.txt", sep = "\t", quote = FALSE, row.names = TRUE, col.names = NA)

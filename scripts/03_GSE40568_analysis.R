@@ -1,42 +1,38 @@
 # -------------------------------------------------------------------------
-#Title: Analysis of GEO SjD and nonSjD HGU219 Microarray data
+#Title: Analysis of GEO SjD and nonSjD HGU133 GSE40568 Microarray data
 #Author: Oliver Kim, REU Student in the Larsen Lab
-#Date: 7/16/26
+#Date: 8/24/26
 #R version: 4.5.1
-#Description: Program that loads in human gse80805 microarray cel files, normalizes,
+#Description: Program that loads in human GSE40568 microarray cel files, normalizes,
 #             performs prefiltering, differential expression analysis, GSEA, leading edge analysis
 #             and ORA with various graphical representations
 
 #Resources consulted:
 #Refine.bio (https://alexslemonade.github.io/refinebio-examples/02-microarray/differential-expression_microarray_01_2-groups.html)
-#https://alexslemonade.github.io/refinebio-examples/02-microarray/pathway-analysis_microarray_02_gsea.html,
+#https://alexslemonade.github.io/refinebio-examples/02-microarray/pathway-analysis_microarray_02_GSEa.html,
 #https://www.youtube.com/watch?v=sMY3uPrppSc, https://rpubs.com/freddymm/678706
 #Gemini 3.1, and https://yulab-smu.top/biomedical-knowledge-mining-book/enrichplot.html were employed in 
 #helping draft, test, and debug this program. 
-
-#All code has been assessed for quality, modified and cleaned up to minimize redundancies, 
-#and verified for performance by myself, with informative comments included on what each component
-#of the script does and why it was included
-
 
 # Load in and clean data-------------------------------------------------------------------------
 
 source("scripts/00_libraries.R")
 
 #load in .CEL files
-cel_folder <- "data/raw/GSE80805_RAW"
+cel_folder <- "data/raw/GSE40568_RAW"
 cel_files <- list.celfiles(cel_folder, full.names = TRUE)
 
-#read in, normalize, and annotate the files
+#read in, normalize, and annotate files
 raw_data <- read.celfiles(cel_files)
 expression_set <- oligo::rma(raw_data)
-expression_set <- annotateEset(expression_set, hgu219.db)
+expression_set <- annotateEset(expression_set, hgu133plus2.db)
+
 
 # streamlined prefiltering ------------------------------------------------
 
 anno_df <- fData(expression_set)
 
-# Dynamic fallback for description column
+#description column to look through
 desc_col_name <- "GENENAME"
 
 desc_text <- anno_df[[desc_col_name]]
@@ -61,7 +57,7 @@ selected_probes <- tapply(seq_along(gene_symbols), gene_symbols, function(idx) {
 })
 
 anno_final <- eset_filtered[as.vector(selected_probes), ]
-anno_final_gse80805 <- anno_final
+anno_final_gse40568 <- anno_final
 
 #Validation that the prefiltering is actually doing what we think it does
 print("Prefiltering Tests")
@@ -74,13 +70,10 @@ cat(sprintf("Probes Retained Post-Masking: %d\n", nrow(eset_filtered)))
 cat(sprintf("Redundant multi-mapping probes cut: %d\n", nrow(eset_filtered) - nrow(anno_final)))
 cat(sprintf("Final Unique Gene Count (anno_final): %d\n", nrow(anno_final)))
 
-
-#we don't care too much about the following code
-
-# limma differential expression analysis -------------------------
+# limma differential expression analysis-------------------------
 
 #define groups (organize in folder beforehand)
-groups <- factor(c(rep("SjD", 2), rep("Non", 2)))
+groups <- factor(c(rep("SjD", 5), rep("Non", 3)))
 design <- model.matrix(~0 + groups)
 colnames(design) <- levels(groups)
 contrast.matrix <- makeContrasts(SjDvsHealthy = SjD - Non, levels = design)
@@ -113,20 +106,21 @@ paste(pathways, collapse = "; ")})
 # visualizations and plots ------------------------------------------------
 
 #visualize the hallmark enriched pathways by gene ratio using dotplot function
-gse80805_gsea_dotplot <- enrichplot::dotplot(gsea_res, showCategory = length(all_gene_symbols)) + 
+GSE40568_gsea_dotplot <- enrichplot::dotplot(gsea_res, showCategory = length(all_gene_symbols)) + 
   labs(x = "Gene Ratio", y = "Hallmark Gene Sets") + theme(axis.text.y = element_text(size = 6), axis.text.x = element_text(size = 8))
-ggsave("output/02_gse80805_output/gse80805_gsea_dotplot.pdf", plot = gse80805_gsea_dotplot, width = 8, height = 6, useDingbats = FALSE)
+ggsave("output/02_GSE40568_output/GSE40568_gsea_dotplot.pdf", plot = GSE40568_gsea_dotplot, width = 8, height = 6, useDingbats = FALSE)
 
 #visualize the hallmark enriched pathways by LogFC using ridgeplot function
-gse80805_gsea_ridgeplot <- ridgeplot(gsea_res) + 
+GSE40568_gsea_ridgeplot <- ridgeplot(gsea_res) + 
   labs(x = "LogFC", y = "Hallmark Gene Sets") + theme(axis.text.y = element_text(size = 6), axis.text.x = element_text(size = 8))
-ggsave("output/02_gse80805_output/gse80805_gsea_ridgeplot.pdf", plot = gse80805_gsea_ridgeplot, width = 8, height = 6, useDingbats = FALSE)
+ggsave("output/02_GSE40568_output/GSE40568_gsea_ridgeplot.pdf", plot = GSE40568_gsea_ridgeplot, width = 8, height = 6, useDingbats = FALSE)
 
 #visualize the GSEA plots of all enriched hallmark pathways using GSEAplot2
 full_gsea_plot <- gseaplot2(gsea_res, geneSetID=(1:(length(all_gene_symbols))), base_size = 9)
 full_gsea_plot[[1]] <- full_gsea_plot[[1]] + theme(legend.position = "right", 
                                                    legend.text = element_text(size = 5))
-ggsave("output/02_gse80805_output/gse80805_gsea_fullgseaplot.pdf", plot = full_gsea_plot, width = 8, height = 6, useDingbats = FALSE)
+ggsave("output/02_GSE40568_output/GSE40568_gsea_fullgseaplot.pdf", plot = full_gsea_plot, width = 8, height = 6, useDingbats = FALSE)
+
 
 # leading edge -> plotting ------------------------------------------------
 
@@ -167,7 +161,7 @@ fr_graph <- ggraph(cnet_graph_obj, layout = "fr") + geom_edge_link(alpha = 0.4, 
        color = "Node Type",
        size = "Node Type")
 
-ggsave("output/02_gse80805_output/gse80805_fr_leadingedge_graph.pdf", plot = fr_graph, width = 8, height = 6, useDingbats = FALSE)
+ggsave("output/02_GSE40568_output/GSE40568_fr_leadingedge_graph.pdf", plot = fr_graph, width = 8, height = 6, useDingbats = FALSE)
 
 # principle component analysis --------------------------------------------
 
@@ -193,7 +187,7 @@ pca_plot <- ggplot(pca_df, aes(x = PC1, y = PC2, color = Group)) + geom_point(si
   theme_minimal() +
   labs(x = paste0("PC1: ", round(var_explained[1]*100, 1), "% variance"),
     y = paste0("PC2: ", round(var_explained[2]*100, 1), "% variance"))
-ggsave("output/02_gse80805_output/gse80805_pca.pdf", plot = pca_plot, width = 8, height = 6, useDingbats = FALSE)
+ggsave("output/02_GSE40568_output/GSE40568_pca.pdf", plot = pca_plot, width = 8, height = 6, useDingbats = FALSE)
 
 # clustered heatmap with dendogram ----------------------------------------
 
@@ -204,8 +198,9 @@ gene_variance <- apply(exprs(anno_final), 1, var)
 top_genes_heatmap <- exprs(anno_final)[order(gene_variance, decreasing = TRUE)[1:1000], ]
 
 #Create the heatmap with this filtered, manageable dataset
-gse80805heatmap <- pheatmap(top_genes_heatmap, scale = "row", clustering_method = "ward.D2",show_rownames = FALSE)
-ggsave("output/02_gse80805_output/gse80805_clustered_heatmap.pdf", plot = gse80805heatmap, width = 8, height = 6, useDingbats = FALSE)
+GSE40568heatmap <- pheatmap(top_genes_heatmap, scale = "row", clustering_method = "ward.D2", show_rownames = FALSE)
+
+ggsave("output/02_GSE40568_output/GSE40568_clustered_heatmap.pdf", plot = GSE40568heatmap, width = 8, height = 6, useDingbats = FALSE)
 # overrepresentation analysis  --------------------------------------------
 
 
@@ -318,7 +313,7 @@ ggsave("output/02_gse80805_output/gse80805_clustered_heatmap.pdf", plot = gse808
 
 
 # old code ----------------------------------------------------------------
-
+# 
 # #to eliminate noise in the microarray, make a cutoff before the noise threshold
 # #the first step is to get the row means, then perform a shorth cutoff
 # means_sjd <- rowMeans(exprs(expression_set))
@@ -337,7 +332,7 @@ ggsave("output/02_gse80805_output/gse80805_clustered_heatmap.pdf", plot = gse808
 # # expression_set_filtered <- expression_set[means_sjd >=sh_cutoff,]
 # 
 # #THIS SHOULD BE SET TO THE LOWEST NUMBER OF SAMPLES IN A GROUP
-# samples_cutoff = 2
+# samples_cutoff = 3
 # 
 # #removes genes not expressed in at least the sample cutoff # of the samples
 # idx_man_threshold <- apply(exprs(expression_set), 1,function(x){sum(x > man_threshold) >=samples_cutoff})
@@ -375,28 +370,12 @@ ggsave("output/02_gse80805_output/gse80805_clustered_heatmap.pdf", plot = gse808
 # ids_to_exlude_NA <- (featureNames(anno_final) %in% f_filbyNA$PROBEID) #match the feature names from ExpressionSet to the annotated probesetIDs that are left; it is a logical object
 # anno_final = subset(anno_final, ids_to_exlude_NA)  # subset the ExpressionSet for which includes the features that are only truly annotated
 # 
-# #remove aceview unclassified stuff
-# df_Aceview = fData(anno_final)
-# no_of_AceView = df_Aceview[grepl("AceView", df_Aceview$GENENAME),]
-# 
-# f_filbyAceView = df_Aceview[!grepl("AceView", df_Aceview$GENENAME),]
-# ids_to_match_AceView <- (featureNames(anno_final) %in% f_filbyAceView$PROBEID)
-# anno_final = subset(anno_final, ids_to_match_AceView)
-# 
 # df_pseudo = fData(anno_final)
 # no_of_pseudo = df_pseudo[grepl("pseudogene", df_pseudo$GENENAME),]
 # 
 # f_filbypseudogene = df_pseudo[!grepl("pseudogene", df_pseudo$GENENAME),]
 # ids_to_match_pseudogene <- (featureNames(anno_final) %in% f_filbypseudogene$PROBEID)
 # anno_final = subset(anno_final, ids_to_match_pseudogene)
-# 
-# #remove genes without a gene name
-# df_threebar = fData(anno_final)
-# no_of_threebar = df_threebar[grepl("---", df_threebar$GENENAME),]
-# 
-# f_filbythree = df_threebar[!grepl("---", df_threebar$GENENAME),]
-# ids_to_match_threebar <- (featureNames(anno_final) %in% f_filbythree$PROBEID)
-# anno_final = subset(anno_final, ids_to_match_threebar)
 # 
 # #collapse multiple transcript cluster identifiers into one measure for the same gene
 # fData = fData(anno_final)
@@ -417,4 +396,3 @@ ggsave("output/02_gse80805_output/gse80805_clustered_heatmap.pdf", plot = gse808
 # 
 # ids_fr_mulprocolpase_probes <- (featureNames(anno_final) %in% rownames(exprSet))
 # anno_final = subset(anno_final, ids_fr_mulprocolpase_probes)
-

@@ -1,22 +1,13 @@
 # -------------------------------------------------------------------------
 #Title: Comparison of ORA results across disease stages and species
 #Author: Oliver Kim, REU Student in the Larsen Lab
-#Date: 7/16/26
+#Date: 8/24/26
 #R version: 4.5.1
 #Description: 
 #Output files: 
 #Resources consulted:
 #Gemini 3.1, and https://yulab-smu.top/biomedical-knowledge-mining-book/enrichplot.html were employed in 
 #helping draft, test, and debug this program. 
-
-#All code has been assessed for quality, modified and cleaned up to minimize redundancies, 
-#and verified for performance by myself, with informative comments included on what each component
-#of the script does and why it was included
-
-#This script runs compare cluster on the combined human dataset
-
-#https://yulab-smu.top/biomedical-knowledge-mining-book/029-compareCluster.html
-#Gemini 3.1
 
 # Compare significant results between human SjD stages --------------------
 source("scripts/00_libraries.R")
@@ -26,10 +17,32 @@ sig_results_onset <- subset(results_onset, adj.P.Val < 0.05)
 sig_results_onset <- subset(sig_results_onset, logFC > 0)
 
 sig_results_progression <- subset(results_progression, adj.P.Val < 0.05)
-sig_results_progression <- subset(sig_results_progression, logFC > 0)
+sig_results_progression <- subset(sig_results_progression, logFC < 0)
 
 sig_results_drastic <- subset(results_drastic, adj.P.Val < 0.05)
-sig_results_drastic <- subset(sig_results_drastic, logFC > 0)
+sig_results_drastic <- subset(sig_results_drastic, logFC < 0)
+
+symbol_onset <- unique(rownames(sig_results_onset))
+symbol_progression <- unique(rownames(sig_results_progression))
+symbol_drastic <- unique(rownames(sig_results_drastic))
+
+list_venn <- list("Early Onset" = symbol_onset, "Late vs None" = symbol_drastic, "Later Progression" = symbol_progression)
+
+venn_obj <- Venn(list_venn)
+region_data <- process_region_data(venn_obj)
+print(region_data$name)
+early_onset_only <- region_data$item[region_data$name == "Early Onset"][[1]]
+print(early_onset_only)
+
+#visualize DEG overlap
+compare_venn <- ggVennDiagram(list_venn, label_alpha = 0, set_color = "black") + 
+  scale_fill_gradient(low = "#F4FAFE", high = "#FF8849") +
+  labs(title = "Up in Late Down in Early DEGs in SjD Groups, p.adj < 0.05") +
+  scale_x_continuous(expand = expansion(mult = 0.3))+
+  theme(plot.title = element_text(hjust = 0.5, face = "bold"))
+
+ggsave("output/09_compare_cluster_output/compare_venn_stages_output_dnup.pdf", plot = compare_venn, width = 8, height = 6, useDingbats = FALSE)
+
 
 #retrieve entrez id for each significant result list for GO
 entrez_onset <- bitr(unique(rownames(sig_results_onset)), fromType="SYMBOL", toType="ENTREZID", OrgDb=org.Hs.eg.db)$ENTREZID
@@ -38,26 +51,17 @@ entrez_drastic <- bitr(unique(rownames(sig_results_drastic)), fromType="SYMBOL",
 
 #build comparison for compareCluster
 list_for_comparison <- list("Early Onset" = entrez_onset, "Later Progression" = entrez_progression)
-# list_for_comparison_2 <- list("Early Onset" = entrez_onset, "Late vs None" = entrez_drastic, "Later Progression" = entrez_progression)
+list_for_comparison_2 <- list("Early Onset" = entrez_onset, "Late vs None" = entrez_drastic, "Later Progression" = entrez_progression)
 
 #run compareCluster
-comparedgo <- compareCluster(geneCluster = list_for_comparison, 
+comparedgo <- compareCluster(geneCluster = list_for_comparison_2, 
                               fun = "enrichGO", 
                               OrgDb = org.Hs.eg.db, 
                               ont = "BP", 
                               pAdjustMethod = "BH")
 
 compare_stages_cluster <- enrichplot::dotplot(comparedgo)
-ggsave("output/08_compare_cluster_output/compare_stages_ora.pdf", plot = compare_stages_cluster, width = 6, height = 6, useDingbats = FALSE)
-
-#visualize DEG overlap
-compare_venn <- ggVennDiagram(list_for_comparison, label_alpha = 0, set_color = "black") + 
-  scale_fill_gradient(low = "#F4FAFE", high = "#FF8849") +
-  labs(title = "Upregulated DEGs in SjD Groups, p.adj < 0.05") +
-  scale_x_continuous(expand = expansion(mult = 0.3))+
-  theme(plot.title = element_text(hjust = 0.5, face = "bold"))
-
-ggsave("output/08_compare_cluster_output/compare_venn_stages_output_up.pdf", plot = compare_venn, width = 8, height = 6, useDingbats = FALSE)
+ggsave("output/09_compare_cluster_output/compare_stages_ora_up.pdf", plot = compare_stages_cluster, width = 6, height = 6, useDingbats = FALSE)
 
 sig_results_onset <- subset(results_onset, adj.P.Val < 0.05)
 sig_results_onset <- subset(sig_results_onset, logFC < 0)
@@ -77,14 +81,13 @@ compare_venn <- ggVennDiagram(list_for_comparison, label_alpha = 0, set_color = 
   scale_x_continuous(expand = expansion(mult = 0.3))+
   theme(plot.title = element_text(hjust = 0.5, face = "bold"))
 
-ggsave("output/08_compare_cluster_output/compare_venn_stages_output_dn.pdf", plot = compare_venn, width = 8, height = 6, useDingbats = FALSE)
+ggsave("output/09_compare_cluster_output/compare_venn_stages_output_dn.pdf", plot = compare_venn, width = 8, height = 6, useDingbats = FALSE)
 
-venn_obj <- Venn(list_for_comparison_2)
+venn_obj <- Venn(list_venn)
 region_data <- process_region_data(venn_obj)
 print(region_data$name)
 early_onset_only <- region_data$item[region_data$name == "Early Onset"][[1]]
-early_symbols <- bitr(early_onset_only, fromType="ENTREZID", toType="SYMBOL", OrgDb=org.Hs.eg.db)
-print(early_symbols)
+print(early_onset_only)
 
 # Cross species comparison ------------------------------------------------
 
@@ -111,7 +114,7 @@ compared_species_go <- compareCluster(geneCluster = cross_species_list,
 cross_species_cluster <- enrichplot::dotplot(compared_species_go) + 
   labs(title = "Conserved Biological Processes: Human SjD vs Mouse Model") +
   theme(plot.title = element_text(hjust = 0.5, face = "bold"), axis.text.x = element_text(size = 11), axis.text.y = element_text(size=9))
-ggsave("output/08_compare_cluster_output/cross_species_ora.pdf", plot = cross_species_cluster, width = 8, height = 6, useDingbats = FALSE)
+ggsave("output/09_compare_cluster_output/cross_species_ora.pdf", plot = cross_species_cluster, width = 8, height = 6, useDingbats = FALSE)
 
 cross_species_venn <- ggVennDiagram(cross_species_list, 
               label_alpha = 0,    
@@ -121,7 +124,7 @@ cross_species_venn <- ggVennDiagram(cross_species_list,
               scale_x_continuous(expand = expansion(mult = 0.3))+
               theme(plot.title = element_text(hjust = 0.5, face = "bold"))
 
-ggsave("output/08_compare_cluster_output/cross_species_venn.pdf", plot = cross_species_venn, width = 8, height = 6, useDingbats = FALSE)
+ggsave("output/09_compare_cluster_output/cross_species_venn.pdf", plot = cross_species_venn, width = 8, height = 6, useDingbats = FALSE)
 
 unique_early <- setdiff(list_for_comparison[["Early Onset"]], list_for_comparison[["Later Progression"]])
 

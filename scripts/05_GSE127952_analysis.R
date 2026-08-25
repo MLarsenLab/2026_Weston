@@ -1,20 +1,11 @@
 # -------------------------------------------------------------------------
-#Title: Analysis of agilent Microarray data
+#Title: Analysis of agilent GSE127952 Microarray data
 #Author: Oliver Kim, REU Student in the Larsen Lab
-#Date: 7/16/26
+#Date: 8/24/26
 #R version: 4.5.1
 #Description: Program that loads in human agilent microarray cel files from GEO, normalizes,
 #             performs prefiltering, differential expression analysis, GSEA, leading edge analysis
 #             and ORA with various graphical representations
-#Input files: 
-#Output files: 
-
-#output/03_agilent_output/agilent_gsea_ridgeplot.pdf
-#output/03_agilent_output/agilent_gsea_dotplot.pdf
-#output/03_agilent_output/agilent_gsea_fullgseaplot.pdf
-#output/03_agilent_output/agilent_fr_leadingedge_graph.pdf
-#output/03_agilent_output/agilent_pca.pdf
-#output/03_agilent_output/agilent_clustered_heatmap.pdf
 
 #Resources consulted:
 #Refine.bio (https://alexslemonade.github.io/refinebio-examples/02-microarray/differential-expression_microarray_01_2-groups.html)
@@ -22,12 +13,6 @@
 #https://www.youtube.com/watch?v=sMY3uPrppSc, https://rpubs.com/freddymm/678706
 #Gemini 3.1, and https://yulab-smu.top/biomedical-knowledge-mining-book/enrichplot.html were employed in 
 #helping draft, test, and debug this program. 
-
-#All code has been assessed for quality, modified and cleaned up to minimize redundancies, 
-#and verified for performance by myself, with informative comments included on what each component
-#of the script does and why it was included
-
-
 
 # load in and clean data --------------------------------------------------
 
@@ -184,19 +169,19 @@ paste(pathways, collapse = "; ")})
 
 
 #visualize the hallmark enriched pathways by gene ratio using dotplot function
-agilent_gsea_dotplot <- enrichplot::dotplot(gsea_res, showCategory = length(all_gene_symbols)) + 
+GSE127952_gsea_dotplot <- enrichplot::dotplot(gsea_res, showCategory = length(all_gene_symbols)) + 
   labs(x = "Gene Ratio", y = "Hallmark Gene Sets", title = "(Chiorini) Hallmark Enriched Pathways in SjD (n=8) vs NonSjD (n=6) MSG RNA, arranged by Gene Ratio") +
   theme(axis.text.y = element_text(size = 6), axis.text.x = element_text(size = 8), 
         title = element_text(size = 8), plot.title.position = "plot", plot.title = element_text(hjust = 0.5, face = "bold"))
 
-ggsave("output/03_agilent_output/agilent_gsea_dotplot.pdf", plot = agilent_gsea_dotplot, width = 8, height = 6, useDingbats = FALSE)
+ggsave("output/05_GSE127952_output/GSE127952_gsea_dotplot.pdf", plot = GSE127952_gsea_dotplot, width = 8, height = 6, useDingbats = FALSE)
 
 #visualize the hallmark enriched pathways by LogFC using ridgeplot function
-agilent_gsea_ridgeplot <- ridgeplot(gsea_res) + labs(x = "LogFC", title = "(Chiorini) Hallmark Enriched Pathways in SjD (n=8) vs. nonSjD (n=6) MSG RNA, arranged by LogFC") + 
+GSE127952_gsea_ridgeplot <- ridgeplot(gsea_res) + labs(x = "LogFC", title = "(Chiorini) Hallmark Enriched Pathways in SjD (n=8) vs. nonSjD (n=6) MSG RNA, arranged by LogFC") + 
   theme(axis.text.y = element_text(size=6), axis.text.x = element_text(size = 8), 
   title = element_text(size=8), plot.title.position = "plot", plot.title = element_text(hjust=0.5, face = "bold"))
 
-ggsave("output/03_agilent_output/agilent_gsea_ridgeplot.pdf", plot = agilent_gsea_ridgeplot, width = 8, height = 6, useDingbats = FALSE)
+ggsave("output/05_GSE127952_output/GSE127952_gsea_ridgeplot.pdf", plot = GSE127952_gsea_ridgeplot, width = 8, height = 6, useDingbats = FALSE)
 
 #visualize the GSEA plots of all enriched hallmark pathways using GSEAplot2
 full_gsea_plot <- gseaplot2(gsea_res, geneSetID=(1:(length(all_gene_symbols))), 
@@ -206,7 +191,7 @@ full_gsea_plot <- gseaplot2(gsea_res, geneSetID=(1:(length(all_gene_symbols))),
 #one in particular. Theme() doesn't work on the full one
 full_gsea_plot[[1]] <- full_gsea_plot[[1]] + theme(legend.position = "right", legend.text = element_text(size=5))
 
-ggsave("output/03_agilent_output/agilent_gsea_fullgseaplot.pdf", plot = full_gsea_plot, width = 8, height = 6, useDingbats = FALSE)
+ggsave("output/05_GSE127952_output/GSE127952_gsea_fullgseaplot.pdf", plot = full_gsea_plot, width = 8, height = 6, useDingbats = FALSE)
 
 
 # leading edge -> plotting ------------------------------------------------
@@ -249,7 +234,7 @@ fr_graph <- ggraph(cnet_graph, layout = "fr") + geom_edge_link(alpha = 0.4, colo
     color = "Node Type",
     size = "Node Type")
 
-ggsave("output/03_agilent_output/agilent_fr_leadingedge_graph.pdf", plot = fr_graph, width = 8, height = 6, useDingbats = FALSE)
+ggsave("output/05_GSE127952_output/GSE127952_fr_leadingedge_graph.pdf", plot = fr_graph, width = 8, height = 6, useDingbats = FALSE)
 
 # principle component analysis --------------------------------------------
 
@@ -286,7 +271,7 @@ pca_plot <- ggplot(pca_df, aes(x = PC1, y = PC2, color = Group)) + geom_point(si
     x = paste0("PC1: ", round(var_explained[1]*100, 1), "% variance"),
     y = paste0("PC2: ", round(var_explained[2]*100, 1), "% variance"))
 
-ggsave("output/03_agilent_output/agilent_pca.pdf", plot = pca_plot, width = 8, height = 6, useDingbats = FALSE)
+ggsave("output/05_GSE127952_output/GSE127952_pca.pdf", plot = pca_plot, width = 8, height = 6, useDingbats = FALSE)
 
 
 # clustered heatmap with dendogram ----------------------------------------
@@ -300,10 +285,10 @@ gene_variance <- apply(exprs(anno_final), 1, var)
 top_genes_heatmap <- exprs(anno_final)[order(gene_variance, decreasing = TRUE)[1:1000], ]
 
 #Create the heatmap with this filtered, manageable dataset
-agilentheatmap <- pheatmap(top_genes_heatmap, scale = "row", clustering_method = "ward.D2", main = "(Chiorini) Clustered Heatmap (Top 1000 Variable Genes)",
+GSE127952heatmap <- pheatmap(top_genes_heatmap, scale = "row", clustering_method = "ward.D2", main = "(Chiorini) Clustered Heatmap (Top 1000 Variable Genes)",
          show_rownames = FALSE)
 
-ggsave("output/03_agilent_output/agilent_clustered_heatmap.pdf", plot = agilentheatmap, width = 8, height = 6, useDingbats = FALSE)
+ggsave("output/05_GSE127952_output/GSE127952_clustered_heatmap.pdf", plot = GSE127952heatmap, width = 8, height = 6, useDingbats = FALSE)
 
 
 # old code ----------------------------------------------------------------

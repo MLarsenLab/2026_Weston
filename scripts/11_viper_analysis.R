@@ -1,31 +1,20 @@
 # -------------------------------------------------------------------------
-#Title: Analysis of microarray data using VIPER a
-#Author: Oliver Kim, REU Student in the Larsen Lab
-#Date: 8/24/26
+#Title: Analysis of microarray data using VIPER 
+#Author: Oliver Kim
 #R version: 4.5.1
-#Description: 
+# Dependencies ------------------------------------------------------------
 
-#Input files: 
-#Output files: 
-#Resources consulted:
+source("scripts/00_libraries.R")
+expr_batchcorrected <- readRDS("data_intermediate/06_expr_batchcorrected")
+condition <- readRDS("data_intermediate/06_condition_vector.rds")
 
 # script ------------------------------------------------------------------
 
-
-source("scripts/00_libraries.R")
-
-# net <- readr::read_csv("https://zenodo.org/records/8192729/files/CollecTRI_regulons.csv") %>%
-#   dplyr::rename(mor = weight) %>%
-#   dplyr::select(source, target, mor)
-# 
-# # Save locally for future offline use
-# saveRDS(net, "collectri_human.rds")
-
-# #build the network using doRothEa
-# data(dorothea_hs, package = "dorothea")
-
-# #filter by confidence levels
-# network <- dorothea_hs %>% filter(confidence %in% c("A", "B", "C"))
+#Load in the CollecTRI regulons
+net <- readr::read_csv("https://zenodo.org/records/8192729/files/CollecTRI_regulons.csv") %>%
+  dplyr::rename(mor = weight) %>%
+  dplyr::select(source, target, mor)
+saveRDS(net, "collectri_human.rds")
 
 #run VIPER using decoupleR
 viper_result <- decoupleR::run_viper(mat = expr_batchcorrected,
@@ -90,6 +79,7 @@ heat1 <- pheatmap(sorted_matrix_nolate,
                   filename = "output/11_viper_output/tf_up_onset.pdf",
                   width = 8,
                   height = 6)
+
 #early downregulated tfs
 
 sorted_sig_early <- sig_tfs_early[order(sig_tfs_early$logFC), ]
@@ -139,6 +129,7 @@ heat3 <- pheatmap(sorted_matrix_nonon,
                   filename = "output/11_viper_output/tf_up_prog.pdf",
                   width = 8,
                   height = 6)
+
 #late downregulated tfs
 
 sorted_sig_late <- sig_tfs_late[order(sig_tfs_late$logFC), ]
@@ -190,7 +181,7 @@ ggsave("output/11_viper_output/overactive_venn.pdf", width = 8, height = 6, useD
 
 ggVennDiagram(compare_viper_dn, label_alpha = 0, set_color = "black") + 
   scale_fill_gradient(low = "#F4FAFE", high = "#FF8849") +
-  labs(title = "Underactive TFs in SjD Groups") +
+  labs(title = "Underactive TFs in SjD Groups, p.adj < 0.05") +
   scale_x_continuous(expand = expansion(mult = 0.3))+
   theme(plot.title = element_text(hjust = 0.5, face = "bold"))
 ggsave("output/11_viper_output/underactive_venn.pdf", width = 8, height = 6, useDingbats = FALSE)
@@ -205,7 +196,6 @@ ggVennDiagram(compare_viper_earlydnlateup, label_alpha = 0, set_color = "black")
   labs(title = "TFs down in Lower vs Non and up in Higher vs Lower, p.adj < 0.05") +
   scale_x_continuous(expand = expansion(mult = 0.3))+
   theme(plot.title = element_text(hjust = 0.5, face = "bold"))
-
 
 ggVennDiagram(compare_viper_up_all, label_alpha = 0, set_color = "black") + 
   scale_fill_gradient(low = "#F4FAFE", high = "#FF8849") +
@@ -256,7 +246,6 @@ violin_stat1 <- ggplot(tf_for_violin, aes(x = condition, y = viper_activity_scor
   ) + labs(title = "Stat1") + theme(plot.title = element_text(size = 40, hjust = 0.5, face = "bold"), 
                                     plot.title.position = "plot")
 ggsave("output/11_viper_output/violin_stat1.pdf", plot = violin_stat1, width = 6, height = 6, useDingbats = FALSE)
-
 
 #Violin plot for irf1
 p_early <- tf_result_early["IRF1", "adj.P.Val"]

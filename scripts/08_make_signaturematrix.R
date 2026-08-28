@@ -1,21 +1,18 @@
 # -------------------------------------------------------------------------
 #Title: Preparation of a minor salivary gland signature matrix for cibersortx
-#Author: Oliver Kim, REU Student in the Larsen Lab
-#Date: 8/24/26
+#Author: Oliver Kim
 #R version: 4.5.1
 #Description: Loads in an MSG scRNAseq h5ad file from the Oral and Craniofacial cell atlas
 #             and preprocesses it for CIBERSORTx 'Create a Signature Matrix' upload
-#Input files:
-#data/processed/salivaryscrna.h5ad
-#Output files: 
-#utput/07_sig_matrix_output/msg_reference_matrix_template.txt
-#Resources consulted:
-#CIBERSORTx website guidelines, Gemini 3.1 was employed in helping draft, test, and debug this program. 
+
+# Dependencies ------------------------------------------------------------
+source("scripts/00_libraries.R")
+
+#Downloaded file in data/processed folder from Minor Salivary Gland Atlas 
+#https://cellxgene.cziscience.com/collections/065ad318-59fd-4f8c-b4b1-66caa7665409
+#Place in folder titled: "data/processed/salivaryscrna.h5ad"
 
 # script ------------------------------------------------------------------
-
-
-source("scripts/00_libraries.R")
 
 #read the h5ad file directly using anndata
 adata <- read_h5ad("data/processed/salivaryscrna.h5ad")
@@ -27,7 +24,7 @@ raw_mat <- expm1(adata$X)
 expr_matrix <- Matrix::t(raw_mat)
 expr_matrix <- as(expr_matrix, "CsparseMatrix") 
 
-# 2. Check DIMENSIONS instead of names (because names are currently NULL)
+#Check DIMENSIONS instead of names (because names are currently NULL)
 stopifnot(nrow(adata$var) == nrow(expr_matrix))
 stopifnot(nrow(adata$obs) == ncol(expr_matrix))
 
@@ -129,21 +126,3 @@ stopifnot(all(table(cell_types_clean) > 0))
 #save to a table, no row names so as to not duplicate gene symbol column
 write.table(final_df_clean, file = "output/08_sig_matrix_output/ref_matrix.txt", 
             sep = "\t", quote = FALSE, row.names = FALSE)
-
-# old code ----------------------------------------------------------------
-
-
-# 
-# #Extract the log-normalized expression matrix and transpose it
-# #Usually, cibersort takes the raw data, but it can correct it itself. Trying to extract raw data created a nonfunction matrix.
-# expr_matrix <- Matrix::t(adata$X)
-# rownames(expr_matrix) <- rownames(adata$var)
-# 
-# # The cell names are stored in the row names of the 'obs' data frame
-# colnames(expr_matrix) <- rownames(adata$obs)
-# 
-# #Pull the cell metadata (this includes your cell_type column)
-# meta_data <- as.data.frame(adata$obs)
-# 
-# #Create a clean Seurat object directly from the matrix and metadata
-# seu <- CreateSeuratObject(counts = expr_matrix, meta.data = meta_data)

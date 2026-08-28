@@ -1,19 +1,14 @@
 # -------------------------------------------------------------------------
 #Title: Visualizing the signature matrix
-#Author: Oliver Kim, REU Student in the Larsen Lab
-#Date: 8/24/26
+#Author: Oliver Kim
 #R version: 4.5.1
-#Description: Program that visualizes a signature matrix table using pheatmap
-#Input files: 
-#Output files: 
-#Resources consulted:
-
-# script ------------------------------------------------------------------
-
+# Dependencies ------------------------------------------------------------
 
 source("scripts/00_libraries.R")
-
+#Downloaded Signature Matrix
 sig_matrix <- read.delim("data/processed/LinearizedSigMatrix.txt")
+
+# script ------------------------------------------------------------------
 
 rownames(sig_matrix) <- sig_matrix$NAME
 

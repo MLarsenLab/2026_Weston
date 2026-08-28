@@ -1,5 +1,16 @@
-
+# -------------------------------------------------------------------------
+#Title: Analysis of SjD and nonSjD Microarray Data
+#Author: Oliver Kim
+#R version: 4.5.1
 #Contains all libraries for all scripts in the project
+
+#Resources consulted for drafting, testing, and debugging all scripts:
+#Refine.bio (https://alexslemonade.github.io/refinebio-examples/02-microarray/differential-expression_microarray_01_2-groups.html)
+#https://alexslemonade.github.io/refinebio-examples/02-microarray/pathway-analysis_microarray_02_gsea.html,
+#https://www.youtube.com/watch?v=sMY3uPrppSc, https://rpubs.com/freddymm/678706, https://pubmed.ncbi.nlm.nih.gov/36033512/
+#Gemini 3.1 Pro, and https://yulab-smu.top/biomedical-knowledge-mining-book/enrichplot.html
+
+# Libraries ---------------------------------------------------------------
 
 #Tidyverse data manipulation
 library(tidyverse) 

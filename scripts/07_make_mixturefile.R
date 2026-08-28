@@ -1,18 +1,15 @@
 # -------------------------------------------------------------------------
 #Title: Mixture file preparation
-#Author: Oliver Kim, REU Student in the Larsen Lab
-#Date: 8/24/26
+#Author: Oliver Kim
 #R version: 4.5.1
-#Description: 
-#Resources consulted:
-
-#All code has been assessed for quality, modified and cleaned up to minimize redundancies, 
-#and verified for performance by myself, with informative comments included on what each component
-#of the script does and why it was included
-
-# script ------------------------------------------------------------------
+# Dependencies ------------------------------------------------------------
 
 source("scripts/00_libraries.R")
+
+#Batch-corrected merged dataset expr_ dataframe
+expr_batchcorrected <- readRDS("data_intermediate/06_expr_batchcorrected")
+
+# script ------------------------------------------------------------------
 
 #Create the matrix
 cibersort_matrix <- expr_batchcorrected

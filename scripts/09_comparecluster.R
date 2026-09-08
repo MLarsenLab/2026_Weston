@@ -1,7 +1,6 @@
 # -------------------------------------------------------------------------
 #Title: Comparison of ORA results across disease stages 
 #Author: Oliver Kim
-#R version: 4.5.1
 # Dependencies ------------------------------------------------------------
 source("scripts/00_libraries.R")
 
@@ -97,6 +96,9 @@ ggsave("output/09_compare_cluster_output/compare_venn_both_dn.pdf", plot = compa
 entrez_LowervsNon_up <- bitr(unique(rownames(sig_results_LowervsNon_up)), fromType="SYMBOL", toType="ENTREZID", OrgDb=org.Hs.eg.db)$ENTREZID
 entrez_LowervsNon_dn <- bitr(unique(rownames(sig_results_LowervsNon_dn)), fromType="SYMBOL", toType="ENTREZID", OrgDb=org.Hs.eg.db)$ENTREZID
 
+saveRDS(entrez_LowervsNon_up, file = "data_intermediate/09_entrez_lownon_up.rds")
+saveRDS(entrez_LowervsNon_dn, file = "data_intermediate/09_entrez_lownon_dn.rds")
+
 entrez_HighervsLower_up <- bitr(unique(rownames(sig_results_HighervsLower_up)), fromType="SYMBOL", toType="ENTREZID", OrgDb=org.Hs.eg.db)$ENTREZID
 entrez_HighervsLower_dn <- bitr(unique(rownames(sig_results_HighervsLower_dn)), fromType="SYMBOL", toType="ENTREZID", OrgDb=org.Hs.eg.db)$ENTREZID
 
@@ -110,7 +112,7 @@ list_comparecluster_both_dn <- list("Lower vs Non" = entrez_LowervsNon_dn,
                                    "Higher vs Lower" = entrez_HighervsLower_dn)
 list_comparecluster_all_up <- list("Lower vs Non" = entrez_LowervsNon_up, 
                               "Higher vs Lower" = entrez_HighervsLower_up, 
-                              "higher vs Non" = entrez_HighervsNon_up)
+                              "Higher vs Non" = entrez_HighervsNon_up)
 list_comparecluster_all_dn <- list("Lower vs Non" = entrez_LowervsNon_dn, 
                                    "Higher vs Lower" = entrez_HighervsLower_dn, 
                                    "Higher vs Non" = entrez_HighervsNon_dn)

@@ -1,9 +1,6 @@
 # -------------------------------------------------------------------------
 #Title: miRNA anticorrelation pair analysis
 #Author: Oliver Kim (Final Version) and Kennedi Weston (Draft)
-#R version: 4.5.1
-#Description: 
-
 # Dependencies ------------------------------------------------------------
 #Included the project source instead of the library calls and installs
 source("scripts/00_libraries.R")

@@ -1,10 +1,6 @@
 # -------------------------------------------------------------------------
 #Title: Analysis of merged SjD vs Non_SjD Microarray dataset
 #Author: Oliver Kim
-#R version: 4.5.1
-#Description: Program that takes in processed SjD dataset dataframes from scripts prior, merges them, and performs
-#             downstream processing such as batch correction, differential expression analysis, and plotting
-
 # Dependencies ------------------------------------------------------------
 
 source("scripts/00_libraries.R")

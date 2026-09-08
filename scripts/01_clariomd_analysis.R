@@ -1,11 +1,6 @@
 # -------------------------------------------------------------------------
 #Title: Analysis of SjD and nonSjD ClariomD Novel Microarray data
 #Author: Oliver Kim
-#R version: 4.5.1
-#Description: Program that loads in human clariomd microarray cel files, normalizes,
-#             performs prefiltering, differential expression analysis, GSEA, leading edge analysis
-#             and ORA with various graphical representations
-
 # Load in and normalize ------------------------------------------------------------
 
 source("scripts/00_libraries.R")

@@ -1,10 +1,6 @@
 # -------------------------------------------------------------------------
 #Title: Preparation of a minor salivary gland signature matrix for cibersortx
 #Author: Oliver Kim
-#R version: 4.5.1
-#Description: Loads in an MSG scRNAseq h5ad file from the Oral and Craniofacial cell atlas
-#             and preprocesses it for CIBERSORTx 'Create a Signature Matrix' upload
-
 # Dependencies ------------------------------------------------------------
 source("scripts/00_libraries.R")
 

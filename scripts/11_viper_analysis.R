@@ -1,7 +1,6 @@
 # -------------------------------------------------------------------------
 #Title: Analysis of microarray data using VIPER 
 #Author: Oliver Kim
-#R version: 4.5.1
 # Dependencies ------------------------------------------------------------
 
 source("scripts/00_libraries.R")

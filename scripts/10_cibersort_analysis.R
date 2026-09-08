@@ -1,7 +1,6 @@
 # -------------------------------------------------------------------------
 #Title: Perform downstream analysis on CIBERSORTx output results
 #Author: Oliver Kim
-#R version: 4.5.1
 # Dependencies ------------------------------------------------------------
 
 #Downloaded files from CIBERSORTx (results of both lm22 and custom matrices)

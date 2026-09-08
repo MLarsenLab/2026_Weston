@@ -1,8 +1,9 @@
 # -------------------------------------------------------------------------
 #Title: Analysis of SjD and nonSjD Microarray Data
 #Author: Oliver Kim
-#R version: 4.5.1
+#R version (for all scripts): 4.5.1
 #Contains all libraries for all scripts in the project
+#Installs are loaded into renv
 
 #Resources consulted for drafting, testing, and debugging all scripts:
 #Refine.bio (https://alexslemonade.github.io/refinebio-examples/02-microarray/differential-expression_microarray_01_2-groups.html)

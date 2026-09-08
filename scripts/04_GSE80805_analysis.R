@@ -1,11 +1,6 @@
 # -------------------------------------------------------------------------
 #Title: Analysis of GEO SjD and nonSjD HGU219 Microarray data
 #Author: Oliver Kim
-#R version: 4.5.1
-#Description: Program that loads in human gse80805 microarray cel files, normalizes,
-#             performs prefiltering, differential expression analysis, GSEA, leading edge analysis
-#             and ORA with various graphical representations
-
 # Load in and clean data-------------------------------------------------------------------------
 
 source("scripts/00_libraries.R")

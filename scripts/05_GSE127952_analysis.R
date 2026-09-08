@@ -1,11 +1,6 @@
 # -------------------------------------------------------------------------
 #Title: Analysis of agilent GSE127952 Microarray data
 #Author: Oliver Kim
-#R version: 4.5.1
-#Description: Program that loads in human agilent microarray cel files from GEO, normalizes,
-#             performs prefiltering, differential expression analysis, GSEA, leading edge analysis
-#             and ORA with various graphical representations
-
 # load in and clean data --------------------------------------------------
 
 source("scripts/00_libraries.R")

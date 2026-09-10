@@ -62,6 +62,9 @@ inter_up_mir <- get_multimir(
 raw_data <- inter_up_mir@data
 summary_df <- inter_up_mir@summary
 
+write.csv(raw_data, "output/13_miRNA_output/upmiRNA_dnmiRNA_multimir_raw.csv", row.names = FALSE)
+write.csv(summary_df, "output/13_miRNA_output/upmiRNA_dnmiRNA_multimir_summary.csv", row.names = FALSE)
+
 negative_pairs <- raw_data %>%
   filter(tolower(support_type) == "negative") %>%
   dplyr::select(mature_mirna_id, target_symbol) %>%
@@ -84,6 +87,9 @@ inter_down_mir <- get_multimir(
 raw_data <- inter_down_mir@data
 summary_df <- inter_down_mir@summary
 
+write.csv(raw_data, "output/13_miRNA_output/dnmiRNA_upmiRNA_multimir_raw.csv", row.names = FALSE)
+write.csv(summary_df, "output/13_miRNA_output/dnmiRNA_upmiRNA_multimir_summary.csv", row.names = FALSE)
+
 negative_pairs <- raw_data %>%
   filter(tolower(support_type) == "negative") %>%
   dplyr::select(mature_mirna_id, target_symbol) %>%
@@ -98,6 +104,8 @@ clean_summary_dn <- summary_df %>%
 #list 1
 go_enrich_mRNAup_miRNAdn <- enrichGO(gene = clean_summary_dn$target_entrez, OrgDb = org.Hs.eg.db, ont = "BP", pAdjustMethod = "BH",
                       pvalueCutoff  = 0.05, qvalueCutoff  = 0.05, readable = TRUE)
+write.csv(go_enrich_mRNAup_miRNAdn@result, "output/13_miRNA_output/go_enrich_mRNAup_miRNAdn.csv", row.names = FALSE)
+
 oraplot <- enrichplot::dotplot(go_enrich_mRNAup_miRNAdn) + theme(axis.text.y = element_text(size = 10))
 ggsave("output/13_miRNA_output/upmRNA_dnmiRNA_ora_dotplot.pdf", plot = oraplot, width = 6, height = 6, useDingbats = FALSE)
 
@@ -108,6 +116,8 @@ ggsave("output/13_miRNA_output/upmRNA_dnmiRNA_ora_cnetplot.pdf", plot = cnet, wi
 #list 2
 go_enrich_mRNAdn_miRNAup <- enrichGO(gene = clean_summary_up$target_entrez, OrgDb = org.Hs.eg.db, ont = "BP", pAdjustMethod = "BH",
                       pvalueCutoff  = 0.05, qvalueCutoff  = 0.05, readable = TRUE)
+write.csv(go_enrich_mRNAdn_miRNAup@result, "output/13_miRNA_output/go_enrich_mRNAdn_miRNAup.csv", row.names = FALSE)
+
 oraplot <- enrichplot::dotplot(go_enrich_mRNAdn_miRNAup) + theme(axis.text.y = element_text(size = 10))
 ggsave("output/13_miRNA_output/dnmRNA_upmiRNA_ora_dotplot.pdf", plot = oraplot, width = 6, height = 6, useDingbats = FALSE)
 

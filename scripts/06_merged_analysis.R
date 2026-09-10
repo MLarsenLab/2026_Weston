@@ -67,7 +67,7 @@ batch <- c(rep("clariomd", ncol(expr_clariom_sub)),
            rep("gse80805", ncol(expr_gse80805_sub)),
            rep("gse127952", ncol(expr_gse127952_sub)))
 
-#the ordering of the vector simply follows the order of the merged2 matrix
+#the ordering of the vector simply follows the order of the merged matrix
 condition <- c(rep("Non_SjD", 6), 
                rep("Lower_Severity", 6), 
                rep("Non_SjD", 5), 
@@ -301,40 +301,40 @@ gene_freq_broad_df$pathways <- sapply(gene_freq_broad_df$SYMBOL, function(gene){
 #Make GSEA results into dotplots
 
 #visualize the hallmark enriched pathways by gene ratio using dotplot function
-merged2_LowervsNon_gsea_dotplot <- enrichplot::dotplot(gsea_res_LowervsNon, showCategory = nrow(gsea_res_LowervsNon@result)) + 
+merged_LowervsNon_gsea_dotplot <- enrichplot::dotplot(gsea_res_LowervsNon, showCategory = nrow(gsea_res_LowervsNon@result)) + 
   labs(x = "Gene Ratio", y = "Hallmark Gene Sets") + theme(axis.text.y = element_text(size = 6), axis.text.x = element_text(size = 8))
-ggsave("output/06_merged_output/merged2_LowervsNon_gsea_dotplot.pdf", plot = merged2_LowervsNon_gsea_dotplot, width = 8, height = 6, useDingbats = FALSE)
+ggsave("output/06_merged_output/merged_LowervsNon_gsea_dotplot.pdf", plot = merged_LowervsNon_gsea_dotplot, width = 8, height = 6, useDingbats = FALSE)
 
-merged2_HighervsLower_gsea_dotplot <- enrichplot::dotplot(gsea_res_HighervsLower, showCategory =  nrow(gsea_res_HighervsLower@result)) + 
+merged_HighervsLower_gsea_dotplot <- enrichplot::dotplot(gsea_res_HighervsLower, showCategory =  nrow(gsea_res_HighervsLower@result)) + 
   labs(x = "Gene Ratio", y = "Hallmark Gene Sets") + theme(axis.text.y = element_text(size = 6), axis.text.x = element_text(size = 8))
-ggsave("output/06_merged_output/merged2_HighervsLower_gsea_dotplot.pdf", plot = merged2_HighervsLower_gsea_dotplot, width = 8, height = 6, useDingbats = FALSE)
+ggsave("output/06_merged_output/merged_HighervsLower_gsea_dotplot.pdf", plot = merged_HighervsLower_gsea_dotplot, width = 8, height = 6, useDingbats = FALSE)
 
-merged2_HighervsNon_gsea_dotplot <- enrichplot::dotplot(gsea_res_HighervsNon, showCategory =  nrow(gsea_res_HighervsNon@result)) + 
+merged_HighervsNon_gsea_dotplot <- enrichplot::dotplot(gsea_res_HighervsNon, showCategory =  nrow(gsea_res_HighervsNon@result)) + 
   labs(x = "Gene Ratio", y = "Hallmark Gene Sets") + theme(axis.text.y = element_text(size = 6), axis.text.x = element_text(size = 8))
-ggsave("output/06_merged_output/merged2_HighervsNon_gsea_dotplot.pdf", plot = merged2_HighervsNon_gsea_dotplot, width = 8, height = 6, useDingbats = FALSE)
+ggsave("output/06_merged_output/merged_HighervsNon_gsea_dotplot.pdf", plot = merged_HighervsNon_gsea_dotplot, width = 8, height = 6, useDingbats = FALSE)
 
-merged2_broad_gsea_dotplot <- enrichplot::dotplot(gsea_res_broad, showCategory =  nrow(gsea_res_broad@result)) + 
+merged_broad_gsea_dotplot <- enrichplot::dotplot(gsea_res_broad, showCategory =  nrow(gsea_res_broad@result)) + 
   labs(x = "Gene Ratio", y = "Hallmark Gene Sets") + theme(axis.text.y = element_text(size = 6), axis.text.x = element_text(size = 8))
-ggsave("output/06_merged_output/merged2_broad_gsea_dotplot.pdf", plot = merged2_broad_gsea_dotplot, width = 8, height = 6, useDingbats = FALSE)
+ggsave("output/06_merged_output/merged_broad_gsea_dotplot.pdf", plot = merged_broad_gsea_dotplot, width = 8, height = 6, useDingbats = FALSE)
 
 #Make GSEA results into ridgeplots
 
 #visualize the hallmark enriched pathways by LogFC using ridgeplot function
-merged2_LowervsNon_gsea_ridgeplot <- ridgeplot(gsea_res_LowervsNon) + 
+merged_LowervsNon_gsea_ridgeplot <- ridgeplot(gsea_res_LowervsNon) + 
   labs(x = "LogFC", y = "Hallmark Gene Sets") + theme(axis.text.y = element_text(size = 6), axis.text.x = element_text(size = 8))
-ggsave("output/06_merged_output/merged2_LowervsNon_gsea_ridgeplot.pdf", plot = merged2_LowervsNon_gsea_ridgeplot, width = 8, height = 6, useDingbats = FALSE)
+ggsave("output/06_merged_output/merged_LowervsNon_gsea_ridgeplot.pdf", plot = merged_LowervsNon_gsea_ridgeplot, width = 8, height = 6, useDingbats = FALSE)
 
-merged2_HighervsLower_gsea_ridgeplot <- ridgeplot(gsea_res_HighervsLower) + 
+merged_HighervsLower_gsea_ridgeplot <- ridgeplot(gsea_res_HighervsLower) + 
   labs(x = "LogFC", y = "Hallmark Gene Sets") + theme(axis.text.y = element_text(size = 6), axis.text.x = element_text(size = 8))
-ggsave("output/06_merged_output/merged2_HighervsLower_gsea_ridgeplot.pdf", plot = merged2_HighervsLower_gsea_ridgeplot, width = 8, height = 6, useDingbats = FALSE)
+ggsave("output/06_merged_output/merged_HighervsLower_gsea_ridgeplot.pdf", plot = merged_HighervsLower_gsea_ridgeplot, width = 8, height = 6, useDingbats = FALSE)
 
-merged2_HighervsNon_gsea_ridgeplot <- ridgeplot(gsea_res_HighervsNon) + 
+merged_HighervsNon_gsea_ridgeplot <- ridgeplot(gsea_res_HighervsNon) + 
   labs(x = "LogFC", y = "Hallmark Gene Sets") + theme(axis.text.y = element_text(size = 6), axis.text.x = element_text(size = 8))
-ggsave("output/06_merged_output/merged2_HighervsNon_gsea_ridgeplot.pdf", plot = merged2_HighervsNon_gsea_ridgeplot, width = 8, height = 6, useDingbats = FALSE)
+ggsave("output/06_merged_output/merged_HighervsNon_gsea_ridgeplot.pdf", plot = merged_HighervsNon_gsea_ridgeplot, width = 8, height = 6, useDingbats = FALSE)
 
-merged2_broad_gsea_ridgeplot <- ridgeplot(gsea_res_broad) + 
+merged_broad_gsea_ridgeplot <- ridgeplot(gsea_res_broad) + 
   labs(x = "LogFC", y = "Hallmark Gene Sets") + theme(axis.text.y = element_text(size = 6), axis.text.x = element_text(size = 8))
-ggsave("output/06_merged_output/merged2_broad_gsea_ridgeplot.pdf", plot = merged2_broad_gsea_ridgeplot, width = 8, height = 6, useDingbats = FALSE)
+ggsave("output/06_merged_output/merged_broad_gsea_ridgeplot.pdf", plot = merged_broad_gsea_ridgeplot, width = 8, height = 6, useDingbats = FALSE)
 
 # Batch Correction and PCA ------------------------------------------------
 
@@ -349,7 +349,7 @@ pca_data_before <- data.frame(
 )
 pcaplot1 <- ggplot(pca_data_before, aes(x = PC1, y = PC2, color = Platform, shape = Condition)) + geom_point(size = 3) +
   theme_minimal() + labs(x = paste0("PC1: ", round(percent_var[1]*100, 1), "% variance"), y = paste0("PC2: ", round(percent_var[2]*100, 1), "% variance"))
-ggsave("output/06_merged_output/merged2_pca_beforecorrect.pdf", plot = pcaplot1, width = 8, height = 6, useDingbats = FALSE)
+ggsave("output/06_merged_output/merged_pca_beforecorrect.pdf", plot = pcaplot1, width = 8, height = 6, useDingbats = FALSE)
 
 
 #set the mod for batch correction (biological condition to preserve, set as broader condition)
@@ -369,7 +369,7 @@ pca_data_after <- data.frame(
 )
 pcaplot2 <- ggplot(pca_data_after, aes(x = PC1, y = PC2, color = Platform, shape = Condition)) + geom_point(size = 3) +
   theme_minimal() + labs(x = paste0("PC1: ", round(percent_var[1]*100, 1), "% variance"), y = paste0("PC2: ", round(percent_var[2]*100, 1), "% variance"))
-ggsave("output/06_merged_output/merged2_pca_aftercorrect.pdf", plot = pcaplot2, width = 8, height = 6, useDingbats = FALSE)
+ggsave("output/06_merged_output/merged_pca_aftercorrect.pdf", plot = pcaplot2, width = 8, height = 6, useDingbats = FALSE)
 
 saveRDS(expr_batchcorrected, "data_intermediate/06_expr_batchcorrected")
 
@@ -409,19 +409,19 @@ top_genes_heatmap <- expr_batchcorrected[order(gene_variance, decreasing = TRUE)
 anno_data <- data.frame(Condition = condition, Focus_Score = focus_scores, Tarpley_Score = tarpley_scores, row.names = colnames(top_genes_heatmap))
 
 #create the heatmap with this filtered, manageable dataset
-merged2heatmap <- pheatmap(top_genes_heatmap, 
+mergedheatmap <- pheatmap(top_genes_heatmap, 
                            scale = "row", 
                            clustering_method = "ward.D2", 
                            show_rownames = FALSE, 
                            annotation_col = anno_data,
                            annotation_colors = anno_colors_full,
-                           filename = "output/06_merged_output/merged2_clustered_heatmap.pdf",
+                           filename = "output/06_merged_output/merged_clustered_heatmap.pdf",
                            width = 10,
                            height = 6)
 
 # DEG Heatmaps ------------------------------------------------------------
 
-#Broad upreguHigherd genes
+#Broad upregulated genes
 
 #filter and sort degs
 sorted_by_fc <- results_SjDvsNon[order(-results_SjDvsNon$logFC), ]
@@ -443,7 +443,7 @@ degheatmap <- pheatmap(sortedtopheatmap,
                        show_rownames = TRUE,
                        annotation_col = anno_data,
                        annotation_colors = anno_colors_broad,
-                       filename = "output/06_merged_output/merged2_degup_heatmap.pdf",
+                       filename = "output/06_merged_output/merged_degup_heatmap.pdf",
                        width = 10,
                        height = 6)
 
@@ -468,7 +468,7 @@ degheatmap <- pheatmap(sortedtopheatmap,
                        show_rownames = TRUE,
                        annotation_col = anno_data,
                        annotation_colors = anno_colors_broad,
-                       filename = "output/06_merged_output/merged2_degdn_heatmap.pdf",
+                       filename = "output/06_merged_output/merged_degdn_heatmap.pdf",
                        width = 10,
                        height = 6)
 
@@ -652,13 +652,16 @@ sig_entrez_up <- bitr(unique(rownames(sig_up)), fromType = "SYMBOL", toType = "E
 ora_go <- enrichGO(gene = sig_entrez_up, OrgDb = org.Hs.eg.db, ont = "BP", pAdjustMethod = "BH",
                    pvalueCutoff  = 0.05, qvalueCutoff  = 0.05, readable = TRUE)
 
+
+write.csv(ora_go@result, "output/06_merged_output/merged_ora_HighervsLowerup_result.csv", row.names = FALSE)
+
 oraplot <- enrichplot::dotplot(ora_go, showCategory = 15) + theme(axis.text.y = element_text(size = 10))
-ggsave("output/06_merged_output/merged2_ora_HighervsLowerup_dotplot.pdf", plot = oraplot, width = 6, height = 6, useDingbats = FALSE)
+ggsave("output/06_merged_output/merged_ora_HighervsLowerup_dotplot.pdf", plot = oraplot, width = 6, height = 6, useDingbats = FALSE)
 
 #make cnet plot
 edox <- setReadable(ora_go, 'org.Hs.eg.db', 'ENTREZID')
 connectplot <- cnetplot(edox, foldChange=geneList)
-ggsave("output/06_merged_output/merged2_cnetplot_HighervsLowerup.pdf", plot = connectplot, width = 12, height = 6, useDingbats = FALSE)
+ggsave("output/06_merged_output/merged_cnetplot_HighervsLowerup.pdf", plot = connectplot, width = 12, height = 6, useDingbats = FALSE)
 
 #HighervsLower downregulated
 
@@ -668,12 +671,14 @@ sig_entrez_dn <- bitr(unique(rownames(sig_dn)), fromType = "SYMBOL", toType = "E
 ora_go <- enrichGO(gene = sig_entrez_dn, OrgDb = org.Hs.eg.db, ont = "BP", pAdjustMethod = "BH",
                    pvalueCutoff  = 0.05, qvalueCutoff  = 0.05, readable = TRUE)
 
+write.csv(ora_go@result, "output/06_merged_output/merged_ora_HighervsLowerdn_result.csv", row.names = FALSE)
+
 oraplot <- enrichplot::dotplot(ora_go, showCategory = 15) + theme(axis.text.y = element_text(size = 10))
-ggsave("output/06_merged_output/merged2_ora_HighervsLowerdn_dotplot.pdf", plot = oraplot, width = 6, height = 6, useDingbats = FALSE)
+ggsave("output/06_merged_output/merged_ora_HighervsLowerdn_dotplot.pdf", plot = oraplot, width = 6, height = 6, useDingbats = FALSE)
 
 edox <- setReadable(ora_go, 'org.Hs.eg.db', 'ENTREZID')
 connectplot <- cnetplot(edox, foldChange=geneList)
-ggsave("output/06_merged_output/merged2_cnetplot_HighervsLowerdn.pdf", plot = connectplot, width = 12, height = 6, useDingbats = FALSE)
+ggsave("output/06_merged_output/merged_cnetplot_HighervsLowerdn.pdf", plot = connectplot, width = 12, height = 6, useDingbats = FALSE)
 
 #LowervsNon upregulated
 
@@ -689,12 +694,14 @@ sig_entrez_up <- bitr(unique(rownames(sig_up)), fromType = "SYMBOL", toType = "E
 ora_go <- enrichGO(gene = sig_entrez_up, OrgDb = org.Hs.eg.db, ont = "BP", pAdjustMethod = "BH",
                    pvalueCutoff  = 0.05, qvalueCutoff  = 0.05, readable = TRUE)
 
+write.csv(ora_go@result, "output/06_merged_output/merged_ora_LowervsNonup_result.csv", row.names = FALSE)
+
 oraplot <- enrichplot::dotplot(ora_go, showCategory = 15) + theme(axis.text.y = element_text(size = 10))
-ggsave("output/06_merged_output/merged2_ora_LowervsNonup_dotplot.pdf", plot = oraplot, width = 6, height = 6, useDingbats = FALSE)
+ggsave("output/06_merged_output/merged_ora_LowervsNonup_dotplot.pdf", plot = oraplot, width = 6, height = 6, useDingbats = FALSE)
 
 edox <- setReadable(ora_go, 'org.Hs.eg.db', 'ENTREZID')
 connectplot <- cnetplot(edox, foldChange=geneList)
-ggsave("output/06_merged_output/merged2_cnetplot_LowervsNonup.pdf", plot = connectplot, width = 12, height = 6, useDingbats = FALSE)
+ggsave("output/06_merged_output/merged_cnetplot_LowervsNonup.pdf", plot = connectplot, width = 12, height = 6, useDingbats = FALSE)
 
 #LowervsNon downregulated
 
@@ -705,13 +712,15 @@ sig_entrez_dn <- bitr(unique(rownames(sig_dn)), fromType = "SYMBOL", toType = "E
 ora_go <- enrichGO(gene = sig_entrez_dn, OrgDb = org.Hs.eg.db, ont = "BP", pAdjustMethod = "BH",
                    pvalueCutoff  = 0.05, qvalueCutoff  = 0.05, readable = TRUE)
 
+write.csv(ora_go@result, "output/06_merged_output/merged_ora_LowervsNondn_result.csv", row.names = FALSE)
+
 oraplot <- enrichplot::dotplot(ora_go, showCategory = 15) + theme(axis.text.y = element_text(size = 10))
-ggsave("output/06_merged_output/merged2_ora_LowervsNondn_dotplot.pdf", plot = oraplot, width = 6, height = 6, useDingbats = FALSE)
+ggsave("output/06_merged_output/merged_ora_LowervsNondn_dotplot.pdf", plot = oraplot, width = 6, height = 6, useDingbats = FALSE)
 
 # CNET commented out as ORA LowervsNon dn is empty, throws error
 # edox <- setReadable(ora_go, 'org.Hs.eg.db', 'ENTREZID')
 # connectplot <- cnetplot(edox, foldChange=geneList)
-# ggsave("output/06_merged_output/merged2_cnetplot_LowervsNondn.pdf", plot = connectplot, width = 12, height = 6, useDingbats = FALSE)
+# ggsave("output/06_merged_output/merged_cnetplot_LowervsNondn.pdf", plot = connectplot, width = 12, height = 6, useDingbats = FALSE)
 
 #broad upregulated 
 
@@ -727,12 +736,14 @@ sig_entrez_up <- bitr(unique(rownames(sig_up)), fromType = "SYMBOL", toType = "E
 ora_go <- enrichGO(gene = sig_entrez_up, OrgDb = org.Hs.eg.db, ont = "BP", pAdjustMethod = "BH",
                    pvalueCutoff  = 0.05, qvalueCutoff  = 0.05, readable = TRUE)
 
+write.csv(ora_go@result, "output/06_merged_output/merged_ora_broadup_result.csv", row.names = FALSE)
+
 oraplot <- enrichplot::dotplot(ora_go, showCategory = 15) + theme(axis.text.y = element_text(size = 10))
-ggsave("output/06_merged_output/merged2_ora_broadup_dotplot.pdf", plot = oraplot, width = 6, height = 6, useDingbats = FALSE)
+ggsave("output/06_merged_output/merged_ora_broadup_dotplot.pdf", plot = oraplot, width = 6, height = 6, useDingbats = FALSE)
 
 edox <- setReadable(ora_go, 'org.Hs.eg.db', 'ENTREZID')
 connectplot <- cnetplot(edox, foldChange=geneList)
-ggsave("output/06_merged_output/merged2_cnetplot_broadup.pdf", plot = connectplot, width = 12, height = 6, useDingbats = FALSE)
+ggsave("output/06_merged_output/merged_cnetplot_broadup.pdf", plot = connectplot, width = 12, height = 6, useDingbats = FALSE)
 
 #broad downregulated 
 sig_dn = subset(significant_results2, logFC < 0)
@@ -741,12 +752,15 @@ sig_entrez_dn <- bitr(unique(rownames(sig_dn)), fromType = "SYMBOL", toType = "E
 ora_go <- enrichGO(gene = sig_entrez_dn, OrgDb = org.Hs.eg.db, ont = "BP", pAdjustMethod = "BH",
                    pvalueCutoff  = 0.05, qvalueCutoff  = 0.05, readable = TRUE)
 
-oraplot <- enrichplot::dotplot(ora_go, showCategory = 15) + theme(axis.text.y = element_text(size = 10))
-ggsave("output/06_merged_output/merged2_ora_broaddn_dotplot.pdf", plot = oraplot, width = 6, height = 6, useDingbats = FALSE)
+write.csv(ora_go@result, "output/06_merged_output/merged_ora_broaddn_result.csv", row.names = FALSE)
 
+oraplot <- enrichplot::dotplot(ora_go, showCategory = 15) + theme(axis.text.y = element_text(size = 10))
+ggsave("output/06_merged_output/merged_ora_broaddn_dotplot.pdf", plot = oraplot, width = 6, height = 6, useDingbats = FALSE)
+
+#Commented out as it throws error due to empty ora object
 # edox <- setReadable(ora_go, 'org.Hs.eg.db', 'ENTREZID')
 # connectplot <- cnetplot(edox, foldChange=geneList)
-# ggsave("output/06_merged_output/merged2_cnetplot_broaddn.pdf", plot = connectplot, width = 12, height = 6, useDingbats = FALSE)
+# ggsave("output/06_merged_output/merged_cnetplot_broaddn.pdf", plot = connectplot, width = 12, height = 6, useDingbats = FALSE)
 
 #HighervsNon downregulated 
 sorted_by_fc <- results_HighervsNon[order(results_HighervsNon$logFC), ]
@@ -761,12 +775,14 @@ sig_entrez_dn <- bitr(unique(rownames(sig_dn)), fromType = "SYMBOL", toType = "E
 ora_go <- enrichGO(gene = sig_entrez_dn, OrgDb = org.Hs.eg.db, ont = "BP", pAdjustMethod = "BH",
                    pvalueCutoff  = 0.05, qvalueCutoff  = 0.05, readable = TRUE)
 
+write.csv(ora_go@result, "output/06_merged_output/merged_ora_HighervsNondn_result.csv", row.names = FALSE)
+
 oraplot <- enrichplot::dotplot(ora_go, showCategory = 15) + theme(axis.text.y = element_text(size = 10))
-ggsave("output/06_merged_output/merged2_ora_HighervsNondn_dotplot.pdf", plot = oraplot, width = 6, height = 6, useDingbats = FALSE)
+ggsave("output/06_merged_output/merged_ora_HighervsNondn_dotplot.pdf", plot = oraplot, width = 6, height = 6, useDingbats = FALSE)
 
 edox <- setReadable(ora_go, 'org.Hs.eg.db', 'ENTREZID')
 connectplot <- cnetplot(edox, foldChange=geneList)
-ggsave("output/06_merged_output/merged2_cnetplot_HighervsNondn.pdf", plot = connectplot, width = 12, height = 6, useDingbats = FALSE)
+ggsave("output/06_merged_output/merged_cnetplot_HighervsNondn.pdf", plot = connectplot, width = 12, height = 6, useDingbats = FALSE)
 
 
 
@@ -776,12 +792,14 @@ sig_entrez_up <- bitr(unique(rownames(sig_up)), fromType = "SYMBOL", toType = "E
 ora_go <- enrichGO(gene = sig_entrez_up, OrgDb = org.Hs.eg.db, ont = "BP", pAdjustMethod = "BH",
                    pvalueCutoff  = 0.05, qvalueCutoff  = 0.05, readable = TRUE)
 
+write.csv(ora_go@result, "output/06_merged_output/merged_ora_HighervsNonup_result.csv", row.names = FALSE)
+
 oraplot <- enrichplot::dotplot(ora_go, showCategory = 15) + theme(axis.text.y = element_text(size = 10))
-ggsave("output/06_merged_output/merged2_ora_HighervsNonup_dotplot.pdf", plot = oraplot, width = 6, height = 6, useDingbats = FALSE)
+ggsave("output/06_merged_output/merged_ora_HighervsNonup_dotplot.pdf", plot = oraplot, width = 6, height = 6, useDingbats = FALSE)
 
 edox <- setReadable(ora_go, 'org.Hs.eg.db', 'ENTREZID')
 connectplot <- cnetplot(edox, foldChange=geneList)
-ggsave("output/06_merged_output/merged2_cnetplot_HighervsNonup.pdf", plot = connectplot, width = 12, height = 6, useDingbats = FALSE)
+ggsave("output/06_merged_output/merged_cnetplot_HighervsNonup.pdf", plot = connectplot, width = 12, height = 6, useDingbats = FALSE)
 
 
 # Violin plots (Would be better served by a looping function but currently still in flux) ------------------------------------------------------------
@@ -1127,89 +1145,4 @@ violin_MSMB <- ggplot(top_deg_ordered, aes(x = condition, y = expression)) + geo
   )+ labs(title = "Msmb") + theme(plot.title = element_text(size = 40, hjust = 0.5, face = "bold"), 
                                         plot.title.position = "plot")
 ggsave("output/06_merged_output/violin_MSMB.pdf", plot = violin_MSMB, width = 6, height = 6, useDingbats = FALSE)
-
-# Export results for CIBERSORTx -------------------------------------------
-
-#Create the matrix and replace probe IDs with Gene Symbols
-cibersort_matrix <- expr_batchcorrected
-cibersort_linear <- 2^cibersort_matrix
-clean_symbols <- rownames(cibersort_linear)
-clean_symbols <- gsub("['\"]", "", clean_symbols)
-rownames(cibersort_linear) <- clean_symbols
-
-write.table(cibersort_linear, file = "output/06_merged_output/merged2_mixture_combat.txt", sep = "\t", quote = FALSE, row.names = TRUE, col.names = NA)                          
-
-
-expr_Non_SjD <- expr_batchcorrected[, condition == "Non_SjD", drop = FALSE]
-cibersort_matrix_Non_SjD <- expr_Non_SjD
-cibersort_linear_Non_SjD <- 2^cibersort_matrix_Non_SjD
-clean_symbols <- rownames(cibersort_linear_Non_SjD)
-clean_symbols <- gsub("['\"]", "", clean_symbols)
-rownames(cibersort_linear_Non_SjD) <- clean_symbols
-
-write.table(cibersort_linear_Non_SjD, file = "output/06_merged_output/Non_SjD_merged2_mixture.txt", sep = "\t", quote = FALSE, row.names = TRUE, col.names = NA)                          
-
-
-expr_sjd <- expr_batchcorrected[, condition == "SjD", drop = FALSE]
-cibersort_matrix_sjd <- expr_sjd
-cibersort_linear_sjd <- 2^cibersort_matrix_sjd
-clean_symbols <- rownames(cibersort_linear_sjd)
-clean_symbols <- gsub("['\"]", "", clean_symbols)
-rownames(cibersort_linear_sjd) <- clean_symbols
-
-write.table(cibersort_linear_sjd, file = "output/06_merged_output/sjd_merged2_mixture.txt", sep = "\t", quote = FALSE, row.names = TRUE, col.names = NA)   
-
-
-
-
-# Alternative visualizations--------------------
-
-#Description: Visualizes Leading Edge Analysis by CNET, AI was implemented to optimize the plot
-
-#Constructs the list of edges for the connected graph
-edge_list <- gene_freq_merged2_broad
-
-#Filter for genes that are included in 4 or more hallmark pathways
-edge_list <- filter(edge_list, pathway_count >= 4)
-
-#Keep only the columns needed for the network
-edge_list <- dplyr::select(edge_list, SYMBOL, pathways)
-
-#Split the semicolon-separated pathways into multiple rows
-edge_list <- separate_rows(edge_list, pathways, sep = ";\\s*")
-
-#Format as an edge list connecting genes to pathways
-edge_list <- dplyr::select(edge_list, from = pathways, to = SYMBOL)
-
-#Create an igraph object from the edge list
-cnet_graph_obj <- graph_from_data_frame(edge_list, directed = FALSE)
-
-#Add a node attribute to distinguish between Pathways and Genes
-#This allows us to color and size them differently in the plot (AI, don't know this package well)
-V(cnet_graph_obj)$type <- ifelse(V(cnet_graph_obj)$name %in% edge_list$from, "Pathway", "Gene")
-
-#Fruchterman-Reingold (fr)
-fr_graph <- ggraph(cnet_graph_obj, layout = "fr") + geom_edge_link(alpha = 0.4, color = "gray50") +
-  geom_node_point(aes(color = type, size = type)) +
-  geom_node_text(aes(label = name), repel = TRUE, box.padding = 0.5, size = 2, max.overlaps = 15) +
-  scale_color_manual(values = c("Pathway" = "#B8860B", "Gene" = "#808080")) +
-  scale_size_manual(values = c("Pathway" = 5, "Gene" = 3)) +
-  theme_void() +
-  labs(title = "Gene-Pathway Concept Network (cnet) for GSEA Leading Edge, n=12",
-       subtitle = "Core-enriched genes associated with 4 or more hallmark pathways",
-       color = "Node Type",
-       size = "Node Type")
-
-ggsave("output/06_merged_output/merged2_fr_leadingedge_graph.pdf", plot = fr_graph, width = 8, height = 6, useDingbats = FALSE)
-
-#visualize the GSEA plots of all enriched hallmark pathways using GSEAplot2
-full_gsea_plot <- gseaplot2(gsea_res, geneSetID=(1:(length(all_gene_symbols))), 
-                            base_size = 9, title = "Overlayed GSEA Plots of Enriched Hallmark Pathways")
-
-#since GSEAplot2 is 3 plots stitched together, fixing the legend requires modifying
-#one in particular. Theme() doesn't work on the full one
-full_gsea_plot[[1]] <- full_gsea_plot[[1]] + theme(legend.position = "right", 
-                                                   legend.text = element_text(size = 5))
-
-ggsave("output/06_merged_output/merged2_gsea_fullgseaplot.pdf", plot = full_gsea_plot, width = 8, height = 6, useDingbats = FALSE)
 

@@ -7,7 +7,7 @@ source("scripts/00_libraries.R")
 
 #Results files from each limma comparison of the merged datasets
 results_LowervsNon <- readRDS("data_intermediate/06_results_LowervsNon.rds")
-entrez_HighervsLower_up <- readRDS("data_intermediate/09_entrez_lownon_up.rds")
+entrez_LowervsNon_up <- readRDS("data_intermediate/09_entrez_lownon_up.rds")
 entrez_LowervsNon_dn <- readRDS("data_intermediate/09_entrez_lownon_dn.rds")
 
 # Integrate miRNAs with early comparison mRNA -----------------------------

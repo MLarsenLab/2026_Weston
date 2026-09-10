@@ -5,7 +5,7 @@
 #Included the project source instead of the library calls and installs
 source("scripts/00_libraries.R")
 
-#Results files from each limma comparison of the merged datasets
+#Results files from limma comparison and entrez IDs already pulled for cluster compare venn analysis
 results_LowervsNon <- readRDS("data_intermediate/06_results_LowervsNon.rds")
 entrez_LowervsNon_up <- readRDS("data_intermediate/09_entrez_lownon_up.rds")
 entrez_LowervsNon_dn <- readRDS("data_intermediate/09_entrez_lownon_dn.rds")

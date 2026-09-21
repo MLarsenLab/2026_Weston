@@ -167,7 +167,7 @@ volcano_broad <- ggplot(data = results_SjDvsNon, aes(x = logFC, y = -log10(adj.P
   scale_color_manual(values = c("Up" = "red", "Down" = "blue", "Not Significant" = "lightgrey")) +
   theme_minimal() 
 
-ggsave("output/06_merged_output/volcano_broad.pdf", plot = volcano_broad, width = 8, height = 6, useDingbats = FALSE)
+ggsave("output/06_merged_output/volcano_broad.png", plot = volcano_broad, dpi = 600, width = 8, height = 6)
 
 sum(results_SjDvsNon$Expression == "Up", na.rm = TRUE)
 sum(results_SjDvsNon$Expression == "Down", na.rm = TRUE)
@@ -187,7 +187,7 @@ volcano_LowervsNon <- ggplot(data = results_LowervsNon, aes(x = logFC, y = -log1
   scale_color_manual(values = c("Up" = "red", "Down" = "blue", "Not Significant" = "lightgrey")) +
   theme_minimal() 
 
-ggsave("output/06_merged_output/volcano_LowervsNon.pdf", plot = volcano_LowervsNon, width = 8, height = 6, useDingbats = FALSE)
+ggsave("output/06_merged_output/volcano_LowervsNon.png", plot = volcano_LowervsNon, dpi = 600, width = 8, height = 6)
 
 sum(results_LowervsNon$Expression == "Up", na.rm = TRUE)
 sum(results_LowervsNon$Expression == "Down", na.rm = TRUE)
@@ -207,7 +207,7 @@ volcano_HighervsLower <- ggplot(data = results_HighervsLower, aes(x = logFC, y =
   scale_color_manual(values = c("Up" = "red", "Down" = "blue", "Not Significant" = "lightgrey")) +
   theme_minimal() 
 
-ggsave("output/06_merged_output/volcano_HighervsLower.pdf", plot = volcano_HighervsLower, width = 8, height = 6, useDingbats = FALSE)
+ggsave("output/06_merged_output/volcano_HighervsLower.png", plot = volcano_HighervsLower, dpi = 600, width = 8, height = 6)
 
 sum(results_HighervsLower$Expression == "Up", na.rm = TRUE)
 sum(results_HighervsLower$Expression == "Down", na.rm = TRUE)
@@ -227,7 +227,7 @@ volcano_HighervsNon <- ggplot(data = results_HighervsNon, aes(x = logFC, y = -lo
   scale_color_manual(values = c("Up" = "red", "Down" = "blue", "Not Significant" = "lightgrey")) +
   theme_minimal() 
 
-ggsave("output/06_merged_output/volcano_HighervsNon.pdf", plot = volcano_HighervsNon, width = 8, height = 6, useDingbats = FALSE)
+ggsave("output/06_merged_output/volcano_HighervsNon.png", plot = volcano_HighervsNon, dpi = 600, width = 8, height = 6)
 
 sum(results_HighervsNon$Expression == "Up", na.rm = TRUE)
 sum(results_HighervsNon$Expression == "Down", na.rm = TRUE)
@@ -256,6 +256,9 @@ gsea_res_LowervsNon <- GSEA(geneList = ranked_genes_LowervsNon, TERM2GENE = m_t2
 gsea_res_HighervsLower <- GSEA(geneList = ranked_genes_HighervsLower, TERM2GENE = m_t2g, eps = 0)
 gsea_res_HighervsNon <- GSEA(geneList = ranked_genes_HighervsNon, TERM2GENE = m_t2g, eps = 0)
 gsea_res_broad <- GSEA(geneList = ranked_genes_broad, TERM2GENE = m_t2g, eps = 0)
+
+write.csv(gsea_res_LowervsNon@result, "output/06_merged_output/GSEAresult_LowervsNon.csv", row.names = FALSE)
+write.csv(gsea_res_HighervsLower@result, "output/06_merged_output/GSEAresult_HighervsLower.csv", row.names = FALSE)
 
 # leading edges -----------------------------------------------------------
 
@@ -303,38 +306,38 @@ gene_freq_broad_df$pathways <- sapply(gene_freq_broad_df$SYMBOL, function(gene){
 #visualize the hallmark enriched pathways by gene ratio using dotplot function
 merged_LowervsNon_gsea_dotplot <- enrichplot::dotplot(gsea_res_LowervsNon, showCategory = nrow(gsea_res_LowervsNon@result)) + 
   labs(x = "Gene Ratio", y = "Hallmark Gene Sets") + theme(axis.text.y = element_text(size = 6), axis.text.x = element_text(size = 8))
-ggsave("output/06_merged_output/merged_LowervsNon_gsea_dotplot.pdf", plot = merged_LowervsNon_gsea_dotplot, width = 8, height = 6, useDingbats = FALSE)
+ggsave("output/06_merged_output/merged_LowervsNon_gsea_dotplot.png", plot = merged_LowervsNon_gsea_dotplot, dpi = 600, width = 8, height = 6)
 
 merged_HighervsLower_gsea_dotplot <- enrichplot::dotplot(gsea_res_HighervsLower, showCategory =  nrow(gsea_res_HighervsLower@result)) + 
   labs(x = "Gene Ratio", y = "Hallmark Gene Sets") + theme(axis.text.y = element_text(size = 6), axis.text.x = element_text(size = 8))
-ggsave("output/06_merged_output/merged_HighervsLower_gsea_dotplot.pdf", plot = merged_HighervsLower_gsea_dotplot, width = 8, height = 6, useDingbats = FALSE)
+ggsave("output/06_merged_output/merged_HighervsLower_gsea_dotplot.png", plot = merged_HighervsLower_gsea_dotplot, dpi = 600,  width = 8, height = 6)
 
 merged_HighervsNon_gsea_dotplot <- enrichplot::dotplot(gsea_res_HighervsNon, showCategory =  nrow(gsea_res_HighervsNon@result)) + 
   labs(x = "Gene Ratio", y = "Hallmark Gene Sets") + theme(axis.text.y = element_text(size = 6), axis.text.x = element_text(size = 8))
-ggsave("output/06_merged_output/merged_HighervsNon_gsea_dotplot.pdf", plot = merged_HighervsNon_gsea_dotplot, width = 8, height = 6, useDingbats = FALSE)
+ggsave("output/06_merged_output/merged_HighervsNon_gsea_dotplot.png", plot = merged_HighervsNon_gsea_dotplot, dpi = 600, width = 8, height = 6)
 
 merged_broad_gsea_dotplot <- enrichplot::dotplot(gsea_res_broad, showCategory =  nrow(gsea_res_broad@result)) + 
   labs(x = "Gene Ratio", y = "Hallmark Gene Sets") + theme(axis.text.y = element_text(size = 6), axis.text.x = element_text(size = 8))
-ggsave("output/06_merged_output/merged_broad_gsea_dotplot.pdf", plot = merged_broad_gsea_dotplot, width = 8, height = 6, useDingbats = FALSE)
+ggsave("output/06_merged_output/merged_broad_gsea_dotplot.png", plot = merged_broad_gsea_dotplot, dpi = 600, width = 8, height = 6)
 
 #Make GSEA results into ridgeplots
 
 #visualize the hallmark enriched pathways by LogFC using ridgeplot function
 merged_LowervsNon_gsea_ridgeplot <- ridgeplot(gsea_res_LowervsNon) + 
   labs(x = "LogFC", y = "Hallmark Gene Sets") + theme(axis.text.y = element_text(size = 6), axis.text.x = element_text(size = 8))
-ggsave("output/06_merged_output/merged_LowervsNon_gsea_ridgeplot.pdf", plot = merged_LowervsNon_gsea_ridgeplot, width = 8, height = 6, useDingbats = FALSE)
+ggsave("output/06_merged_output/merged_LowervsNon_gsea_ridgeplot.png", plot = merged_LowervsNon_gsea_ridgeplot, dpi = 600, width = 8, height = 6)
 
 merged_HighervsLower_gsea_ridgeplot <- ridgeplot(gsea_res_HighervsLower) + 
   labs(x = "LogFC", y = "Hallmark Gene Sets") + theme(axis.text.y = element_text(size = 6), axis.text.x = element_text(size = 8))
-ggsave("output/06_merged_output/merged_HighervsLower_gsea_ridgeplot.pdf", plot = merged_HighervsLower_gsea_ridgeplot, width = 8, height = 6, useDingbats = FALSE)
+ggsave("output/06_merged_output/merged_HighervsLower_gsea_ridgeplot.png", plot = merged_HighervsLower_gsea_ridgeplot, dpi = 600, width = 8, height = 6)
 
 merged_HighervsNon_gsea_ridgeplot <- ridgeplot(gsea_res_HighervsNon) + 
   labs(x = "LogFC", y = "Hallmark Gene Sets") + theme(axis.text.y = element_text(size = 6), axis.text.x = element_text(size = 8))
-ggsave("output/06_merged_output/merged_HighervsNon_gsea_ridgeplot.pdf", plot = merged_HighervsNon_gsea_ridgeplot, width = 8, height = 6, useDingbats = FALSE)
+ggsave("output/06_merged_output/merged_HighervsNon_gsea_ridgeplot.png", plot = merged_HighervsNon_gsea_ridgeplot, dpi = 600, width = 8, height = 6)
 
 merged_broad_gsea_ridgeplot <- ridgeplot(gsea_res_broad) + 
   labs(x = "LogFC", y = "Hallmark Gene Sets") + theme(axis.text.y = element_text(size = 6), axis.text.x = element_text(size = 8))
-ggsave("output/06_merged_output/merged_broad_gsea_ridgeplot.pdf", plot = merged_broad_gsea_ridgeplot, width = 8, height = 6, useDingbats = FALSE)
+ggsave("output/06_merged_output/merged_broad_gsea_ridgeplot.png", plot = merged_broad_gsea_ridgeplot, dpi = 600, width = 8, height = 6)
 
 # Batch Correction and PCA ------------------------------------------------
 
@@ -349,7 +352,7 @@ pca_data_before <- data.frame(
 )
 pcaplot1 <- ggplot(pca_data_before, aes(x = PC1, y = PC2, color = Platform, shape = Condition)) + geom_point(size = 3) +
   theme_minimal() + labs(x = paste0("PC1: ", round(percent_var[1]*100, 1), "% variance"), y = paste0("PC2: ", round(percent_var[2]*100, 1), "% variance"))
-ggsave("output/06_merged_output/merged_pca_beforecorrect.pdf", plot = pcaplot1, width = 8, height = 6, useDingbats = FALSE)
+ggsave("output/06_merged_output/merged_pca_beforecorrect.png", plot = pcaplot1, dpi = 600, width = 8, height = 6)
 
 
 #set the mod for batch correction (biological condition to preserve, set as broader condition)
@@ -369,7 +372,7 @@ pca_data_after <- data.frame(
 )
 pcaplot2 <- ggplot(pca_data_after, aes(x = PC1, y = PC2, color = Platform, shape = Condition)) + geom_point(size = 3) +
   theme_minimal() + labs(x = paste0("PC1: ", round(percent_var[1]*100, 1), "% variance"), y = paste0("PC2: ", round(percent_var[2]*100, 1), "% variance"))
-ggsave("output/06_merged_output/merged_pca_aftercorrect.pdf", plot = pcaplot2, width = 8, height = 6, useDingbats = FALSE)
+ggsave("output/06_merged_output/merged_pca_aftercorrect.png", plot = pcaplot2, dpi = 600, width = 8, height = 6)
 
 saveRDS(expr_batchcorrected, "data_intermediate/06_expr_batchcorrected")
 
@@ -378,16 +381,16 @@ saveRDS(expr_batchcorrected, "data_intermediate/06_expr_batchcorrected")
 focus_scores <- c("0", "0", "0", "0", "0", "0", #Healthy ClariomD 
                   "1-1.5", "2.2", "1.97", "2", "1.2", "1.5", #SjD ClariomD
                   NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, #The 2012 paper
-                  "<=2", "<=2", "<=2", "<=2", "<=2", "<=2", "<=2", "<=2", #Chiorini sjd
-                  "0", "0", "0", "0", "0", "0", #Chiorini healthy
                   NA, NA, NA, NA, NA, NA, NA, NA, #japan igg study
-                  NA, NA, NA, NA)  #japan small study
+                  NA, NA, NA, NA,#japan small study
+                  "<=2", "<=2", "<=2", "<=2", "<=2", "<=2", "<=2", "<=2", #Chiorini sjd
+                  "0", "0", "0", "0", "0", "0")  
 
 tarpley_scores <- c(NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, #our data
-                    "0", "0", "0", "0", "0", "1", "1", "1", "1", "1", "2", "2", "2", "3-4", "3-4", #Mout
-                    NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, #chiorini
+                    "0", "0", "0", "0", "0", "1", "1", "1", "1", "1", "2", "2", "3-4", "3-4", "2", #Mout
                     NA, NA, NA, NA, NA, NA, NA, NA, #japan igg study
-                    NA, NA, NA, NA) #japan small study
+                    NA, NA, NA, NA,#japan small study
+                    NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA) #chiorini
 
 # Unsupervised Clustering Heatmap -----------------------------------------
 
@@ -409,15 +412,20 @@ top_genes_heatmap <- expr_batchcorrected[order(gene_variance, decreasing = TRUE)
 anno_data <- data.frame(Condition = condition, Focus_Score = focus_scores, Tarpley_Score = tarpley_scores, row.names = colnames(top_genes_heatmap))
 
 #create the heatmap with this filtered, manageable dataset
+png(filename = "output/06_merged_output/merged_clustered_heatmap.png", 
+    width = 10, 
+    height = 6, 
+    units = "in", 
+    res = 600) 
+
 mergedheatmap <- pheatmap(top_genes_heatmap, 
                            scale = "row", 
                            clustering_method = "ward.D2", 
                            show_rownames = FALSE, 
                            annotation_col = anno_data,
-                           annotation_colors = anno_colors_full,
-                           filename = "output/06_merged_output/merged_clustered_heatmap.pdf",
-                           width = 10,
-                           height = 6)
+                           annotation_colors = anno_colors_full)
+
+dev.off()
 
 # DEG Heatmaps ------------------------------------------------------------
 
@@ -435,6 +443,12 @@ top_genes_heatmap <- expr_batchcorrected[top_deg_symbols, ]
 sortedtopheatmap <- top_genes_heatmap[, order(broader_condition == "SjD")]
 anno_data = data.frame(Condition = broader_condition, row.names = colnames(top_genes_heatmap))
 
+png(file = "output/06_merged_output/merged_degup_heatmap.png", 
+    width = 10, 
+    height = 6, 
+    units = "in", 
+    res = 600)
+
 degheatmap <- pheatmap(sortedtopheatmap, 
                        scale = "row", 
                        clustering_method = "ward.D2", 
@@ -442,10 +456,8 @@ degheatmap <- pheatmap(sortedtopheatmap,
                        cluster_rows = TRUE,
                        show_rownames = TRUE,
                        annotation_col = anno_data,
-                       annotation_colors = anno_colors_broad,
-                       filename = "output/06_merged_output/merged_degup_heatmap.pdf",
-                       width = 10,
-                       height = 6)
+                       annotation_colors = anno_colors_broad)
+dev.off()
 
 #Broad downregulated genes
 
@@ -460,6 +472,13 @@ anno_data = data.frame(Condition = broader_condition, row.names = colnames(top_g
 
 #order comparison
 sortedtopheatmap <- top_genes_heatmap[, order(broader_condition == "SjD")]
+
+png(file = "output/06_merged_output/merged_degdn_heatmap.png", 
+    width = 10, 
+    height = 6, 
+    units = "in", 
+    res = 600)
+
 degheatmap <- pheatmap(sortedtopheatmap, 
                        scale = "row", 
                        clustering_method = "ward.D2", 
@@ -467,11 +486,8 @@ degheatmap <- pheatmap(sortedtopheatmap,
                        cluster_rows = TRUE,
                        show_rownames = TRUE,
                        annotation_col = anno_data,
-                       annotation_colors = anno_colors_broad,
-                       filename = "output/06_merged_output/merged_degdn_heatmap.pdf",
-                       width = 10,
-                       height = 6)
-
+                       annotation_colors = anno_colors_broad)
+dev.off()
 #LowervsNon downregulated genes
 
 #filter and sort degs
@@ -487,6 +503,12 @@ top_genes_heatmap_noHigher <- top_genes_heatmap[, condition != "Higher_Severity"
 sortedtopheatmap <- top_genes_heatmap_noHigher[, order(condition_noHigher == "Lower_Severity")]
 anno_data <- data.frame(Condition = condition_noHigher, row.names = colnames(top_genes_heatmap_noHigher))
 
+png(file = "output/06_merged_output/dn_LowervsNon_heatmap.png", 
+    width = 8, 
+    height = 6, 
+    units = "in", 
+    res = 600)
+
 degheatmap_LowervsNondn <- pheatmap(sortedtopheatmap, 
                        scale = "row", 
                        clustering_method = "ward.D2", 
@@ -495,10 +517,9 @@ degheatmap_LowervsNondn <- pheatmap(sortedtopheatmap,
                        show_rownames = TRUE,
                        show_colnames = FALSE,
                        annotation_col = anno_data,
-                       annotation_colors = anno_colors_noHigher,
-                       filename = "output/06_merged_output/dn_LowervsNon_heatmap.pdf",
-                       width = 8,
-                       height = 6)
+                       annotation_colors = anno_colors_noHigher)
+
+dev.off()
 
 #LowervsNon upregulated genes 
 
@@ -512,6 +533,12 @@ top_genes_heatmap_noHigher <- top_genes_heatmap[, condition != "Higher_Severity"
 sortedtopheatmap <- top_genes_heatmap_noHigher[, order(condition_noHigher == "Lower_Severity")]
 anno_data <- data.frame(Condition = condition_noHigher, row.names = colnames(top_genes_heatmap_noHigher))
 
+png(file = "output/06_merged_output/up_LowervsNon_heatmap.png", 
+    width = 8, 
+    height = 6, 
+    units = "in", 
+    res = 600)
+
 degheatmap_LowervsNonup <- pheatmap(sortedtopheatmap, 
                                scale = "row", 
                                clustering_method = "ward.D2", 
@@ -520,11 +547,8 @@ degheatmap_LowervsNonup <- pheatmap(sortedtopheatmap,
                                show_rownames = TRUE,
                                show_colnames = FALSE,
                                annotation_col = anno_data,
-                               annotation_colors = anno_colors_noHigher,
-                               filename = "output/06_merged_output/up_LowervsNon_heatmap.pdf",
-                               width = 8,
-                               height = 6)
-
+                               annotation_colors = anno_colors_noHigher)
+dev.off()
 #HighervsLower downregulated genes
 
 sorted_by_fc <- results_HighervsLower[order(results_HighervsLower$logFC), ]
@@ -537,6 +561,12 @@ top_genes_heatmap_noNon <- top_genes_heatmap[, condition != "Non_SjD"]
 sortedtopheatmap <- top_genes_heatmap_noNon[, order(condition_noNon == "Higher_Severity")]
 anno_data <- data.frame(Condition = condition_noNon, row.names = colnames(top_genes_heatmap_noNon))
 
+png(file = "output/06_merged_output/dn_HighervsLower_heatmap.png", 
+    width = 8, 
+    height = 6, 
+    units = "in", 
+    res = 600)
+
 degheatmap_HighervsLowerdn <- pheatmap(sortedtopheatmap, 
                                scale = "row", 
                                clustering_method = "ward.D2", 
@@ -545,11 +575,8 @@ degheatmap_HighervsLowerdn <- pheatmap(sortedtopheatmap,
                                show_rownames = TRUE,
                               show_colnames = FALSE,
                                annotation_col = anno_data,
-                              annotation_colors = anno_colors_noNon,
-                               filename = "output/06_merged_output/dn_HighervsLower_heatmap.pdf",
-                               width = 8,
-                               height = 6)
-
+                              annotation_colors = anno_colors_noNon)
+dev.off()
 #HighervsLower upregulated genes
 
 sorted_by_fc <- results_HighervsLower[order(-results_HighervsLower$logFC), ]
@@ -562,6 +589,12 @@ top_genes_heatmap_noNon <- top_genes_heatmap[, condition != "Non_SjD"]
 sortedtopheatmap <- top_genes_heatmap_noNon[, order(condition_noNon == "Higher_Severity")]
 anno_data <- data.frame(Condition = condition_noNon, row.names = colnames(top_genes_heatmap_noNon))
 
+png(file = "output/06_merged_output/up_HighervsLower_heatmap.png", 
+    width = 8, 
+    height = 6, 
+    units = "in", 
+    res = 600)
+
 degheatmap_HighervsLowerup <- pheatmap(sortedtopheatmap, 
                               scale = "row", 
                               clustering_method = "ward.D2", 
@@ -570,11 +603,9 @@ degheatmap_HighervsLowerup <- pheatmap(sortedtopheatmap,
                               show_rownames = TRUE,
                               show_colnames = FALSE,
                               annotation_col = anno_data,
-                              annotation_colors = anno_colors_noNon,
-                              filename = "output/06_merged_output/up_HighervsLower_heatmap.pdf",
-                              width = 8,
-                              height = 6)
+                              annotation_colors = anno_colors_noNon)
 
+dev.off()
 #HighervsNon downregulated genes
 
 #filter and sort degs
@@ -591,6 +622,12 @@ sortedtopheatmap <- top_genes_heatmap_noHigher[, order(condition_noLower == "Hig
 
 anno_col <- data.frame(Condition = condition_noLower, row.names = colnames(top_genes_heatmap_noHigher))
 
+png(file = "output/06_merged_output/dn_HighervsNon_heatmap.png", 
+    width = 8, 
+    height = 6, 
+    units = "in", 
+    res = 600)
+
 degheatmap_HighervsNondn <- pheatmap(sortedtopheatmap, 
                                scale = "row", 
                                clustering_method = "ward.D2", 
@@ -599,10 +636,9 @@ degheatmap_HighervsNondn <- pheatmap(sortedtopheatmap,
                                show_rownames = TRUE,
                                show_colnames = FALSE,
                                annotation_col = anno_col,
-                               annotation_colors = anno_colors_noLower,
-                               filename = "output/06_merged_output/dn_HighervsNon_heatmap.pdf",
-                               width = 8,
-                               height = 6)
+                               annotation_colors = anno_colors_noLower)
+
+dev.off()
 
 #HighervsNon upregulated genes 
 
@@ -616,6 +652,12 @@ top_genes_heatmap_noHigher <- top_genes_heatmap[, condition != "Lower_Severity"]
 sortedtopheatmap <- top_genes_heatmap_noHigher[, order(condition_noLower == "Higher_Severity")]
 anno_data <- data.frame(Condition = condition_noLower, row.names = colnames(top_genes_heatmap_noHigher))
 
+png(file = "output/06_merged_output/up_HighervsNon_heatmap.png", 
+    width = 8, 
+    height = 6, 
+    units = "in", 
+    res = 600)
+
 degheatmap_HighervsNonup <- pheatmap(sortedtopheatmap, 
                                scale = "row", 
                                clustering_method = "ward.D2", 
@@ -624,11 +666,8 @@ degheatmap_HighervsNonup <- pheatmap(sortedtopheatmap,
                                show_rownames = TRUE,
                                show_colnames = FALSE,
                                annotation_col = anno_data,
-                               annotation_colors = anno_colors_noLower,
-                               filename = "output/06_merged_output/up_HighervsNon_heatmap.pdf",
-                               width = 8,
-                               height = 6)
-
+                               annotation_colors = anno_colors_noLower)
+dev.off()
 
 
 # Over representation Analysis ---------------------------------------------
@@ -656,12 +695,12 @@ ora_go <- enrichGO(gene = sig_entrez_up, OrgDb = org.Hs.eg.db, ont = "BP", pAdju
 write.csv(ora_go@result, "output/06_merged_output/merged_ora_HighervsLowerup_result.csv", row.names = FALSE)
 
 oraplot <- enrichplot::dotplot(ora_go, showCategory = 15) + theme(axis.text.y = element_text(size = 10))
-ggsave("output/06_merged_output/merged_ora_HighervsLowerup_dotplot.pdf", plot = oraplot, width = 6, height = 6, useDingbats = FALSE)
+ggsave("output/06_merged_output/merged_ora_HighervsLowerup_dotplot.png", plot = oraplot, dpi = 600, width = 6, height = 6)
 
 #make cnet plot
 edox <- setReadable(ora_go, 'org.Hs.eg.db', 'ENTREZID')
 connectplot <- cnetplot(edox, foldChange=geneList)
-ggsave("output/06_merged_output/merged_cnetplot_HighervsLowerup.pdf", plot = connectplot, width = 12, height = 6, useDingbats = FALSE)
+ggsave("output/06_merged_output/merged_cnetplot_HighervsLowerup.png", plot = connectplot, dpi = 600, width = 12, height = 6)
 
 #HighervsLower downregulated
 
@@ -674,11 +713,11 @@ ora_go <- enrichGO(gene = sig_entrez_dn, OrgDb = org.Hs.eg.db, ont = "BP", pAdju
 write.csv(ora_go@result, "output/06_merged_output/merged_ora_HighervsLowerdn_result.csv", row.names = FALSE)
 
 oraplot <- enrichplot::dotplot(ora_go, showCategory = 15) + theme(axis.text.y = element_text(size = 10))
-ggsave("output/06_merged_output/merged_ora_HighervsLowerdn_dotplot.pdf", plot = oraplot, width = 6, height = 6, useDingbats = FALSE)
+ggsave("output/06_merged_output/merged_ora_HighervsLowerdn_dotplot.png", plot = oraplot, dpi = 600, width = 6, height = 6)
 
 edox <- setReadable(ora_go, 'org.Hs.eg.db', 'ENTREZID')
 connectplot <- cnetplot(edox, foldChange=geneList)
-ggsave("output/06_merged_output/merged_cnetplot_HighervsLowerdn.pdf", plot = connectplot, width = 12, height = 6, useDingbats = FALSE)
+ggsave("output/06_merged_output/merged_cnetplot_HighervsLowerdn.png", plot = connectplot, dpi = 600, width = 12, height = 6)
 
 #LowervsNon upregulated
 
@@ -697,11 +736,11 @@ ora_go <- enrichGO(gene = sig_entrez_up, OrgDb = org.Hs.eg.db, ont = "BP", pAdju
 write.csv(ora_go@result, "output/06_merged_output/merged_ora_LowervsNonup_result.csv", row.names = FALSE)
 
 oraplot <- enrichplot::dotplot(ora_go, showCategory = 15) + theme(axis.text.y = element_text(size = 10))
-ggsave("output/06_merged_output/merged_ora_LowervsNonup_dotplot.pdf", plot = oraplot, width = 6, height = 6, useDingbats = FALSE)
+ggsave("output/06_merged_output/merged_ora_LowervsNonup_dotplot.png", plot = oraplot, dpi = 600, width = 6, height = 6)
 
 edox <- setReadable(ora_go, 'org.Hs.eg.db', 'ENTREZID')
 connectplot <- cnetplot(edox, foldChange=geneList)
-ggsave("output/06_merged_output/merged_cnetplot_LowervsNonup.pdf", plot = connectplot, width = 12, height = 6, useDingbats = FALSE)
+ggsave("output/06_merged_output/merged_cnetplot_LowervsNonup.png", plot = connectplot, dpi = 600, width = 12, height = 6)
 
 #LowervsNon downregulated
 
@@ -715,12 +754,12 @@ ora_go <- enrichGO(gene = sig_entrez_dn, OrgDb = org.Hs.eg.db, ont = "BP", pAdju
 write.csv(ora_go@result, "output/06_merged_output/merged_ora_LowervsNondn_result.csv", row.names = FALSE)
 
 oraplot <- enrichplot::dotplot(ora_go, showCategory = 15) + theme(axis.text.y = element_text(size = 10))
-ggsave("output/06_merged_output/merged_ora_LowervsNondn_dotplot.pdf", plot = oraplot, width = 6, height = 6, useDingbats = FALSE)
+ggsave("output/06_merged_output/merged_ora_LowervsNondn_dotplot.png", plot = oraplot, dpi = 600, width = 6, height = 6)
 
 # CNET commented out as ORA LowervsNon dn is empty, throws error
 # edox <- setReadable(ora_go, 'org.Hs.eg.db', 'ENTREZID')
 # connectplot <- cnetplot(edox, foldChange=geneList)
-# ggsave("output/06_merged_output/merged_cnetplot_LowervsNondn.pdf", plot = connectplot, width = 12, height = 6, useDingbats = FALSE)
+# ggsave("output/06_merged_output/merged_cnetplot_LowervsNondn.png", plot = connectplot, dpi = 600, width = 12, height = 6)
 
 #broad upregulated 
 
@@ -739,11 +778,11 @@ ora_go <- enrichGO(gene = sig_entrez_up, OrgDb = org.Hs.eg.db, ont = "BP", pAdju
 write.csv(ora_go@result, "output/06_merged_output/merged_ora_broadup_result.csv", row.names = FALSE)
 
 oraplot <- enrichplot::dotplot(ora_go, showCategory = 15) + theme(axis.text.y = element_text(size = 10))
-ggsave("output/06_merged_output/merged_ora_broadup_dotplot.pdf", plot = oraplot, width = 6, height = 6, useDingbats = FALSE)
+ggsave("output/06_merged_output/merged_ora_broadup_dotplot.png", plot = oraplot, dpi = 600, width = 6, height = 6)
 
 edox <- setReadable(ora_go, 'org.Hs.eg.db', 'ENTREZID')
 connectplot <- cnetplot(edox, foldChange=geneList)
-ggsave("output/06_merged_output/merged_cnetplot_broadup.pdf", plot = connectplot, width = 12, height = 6, useDingbats = FALSE)
+ggsave("output/06_merged_output/merged_cnetplot_broadup.png", plot = connectplot, dpi = 600, width = 12, height = 6)
 
 #broad downregulated 
 sig_dn = subset(significant_results2, logFC < 0)
@@ -755,12 +794,12 @@ ora_go <- enrichGO(gene = sig_entrez_dn, OrgDb = org.Hs.eg.db, ont = "BP", pAdju
 write.csv(ora_go@result, "output/06_merged_output/merged_ora_broaddn_result.csv", row.names = FALSE)
 
 oraplot <- enrichplot::dotplot(ora_go, showCategory = 15) + theme(axis.text.y = element_text(size = 10))
-ggsave("output/06_merged_output/merged_ora_broaddn_dotplot.pdf", plot = oraplot, width = 6, height = 6, useDingbats = FALSE)
+ggsave("output/06_merged_output/merged_ora_broaddn_dotplot.png", plot = oraplot, dpi = 600, width = 6, height = 6)
 
 #Commented out as it throws error due to empty ora object
 # edox <- setReadable(ora_go, 'org.Hs.eg.db', 'ENTREZID')
 # connectplot <- cnetplot(edox, foldChange=geneList)
-# ggsave("output/06_merged_output/merged_cnetplot_broaddn.pdf", plot = connectplot, width = 12, height = 6, useDingbats = FALSE)
+# ggsave("output/06_merged_output/merged_cnetplot_broaddn.png", plot = connectplot, dpi = 600, width = 12, height = 6)
 
 #HighervsNon downregulated 
 sorted_by_fc <- results_HighervsNon[order(results_HighervsNon$logFC), ]
@@ -778,11 +817,11 @@ ora_go <- enrichGO(gene = sig_entrez_dn, OrgDb = org.Hs.eg.db, ont = "BP", pAdju
 write.csv(ora_go@result, "output/06_merged_output/merged_ora_HighervsNondn_result.csv", row.names = FALSE)
 
 oraplot <- enrichplot::dotplot(ora_go, showCategory = 15) + theme(axis.text.y = element_text(size = 10))
-ggsave("output/06_merged_output/merged_ora_HighervsNondn_dotplot.pdf", plot = oraplot, width = 6, height = 6, useDingbats = FALSE)
+ggsave("output/06_merged_output/merged_ora_HighervsNondn_dotplot.png", plot = oraplot, dpi = 600, width = 6, height = 6)
 
 edox <- setReadable(ora_go, 'org.Hs.eg.db', 'ENTREZID')
 connectplot <- cnetplot(edox, foldChange=geneList)
-ggsave("output/06_merged_output/merged_cnetplot_HighervsNondn.pdf", plot = connectplot, width = 12, height = 6, useDingbats = FALSE)
+ggsave("output/06_merged_output/merged_cnetplot_HighervsNondn.png", plot = connectplot, dpi = 600, width = 12, height = 6)
 
 
 
@@ -795,11 +834,11 @@ ora_go <- enrichGO(gene = sig_entrez_up, OrgDb = org.Hs.eg.db, ont = "BP", pAdju
 write.csv(ora_go@result, "output/06_merged_output/merged_ora_HighervsNonup_result.csv", row.names = FALSE)
 
 oraplot <- enrichplot::dotplot(ora_go, showCategory = 15) + theme(axis.text.y = element_text(size = 10))
-ggsave("output/06_merged_output/merged_ora_HighervsNonup_dotplot.pdf", plot = oraplot, width = 6, height = 6, useDingbats = FALSE)
+ggsave("output/06_merged_output/merged_ora_HighervsNonup_dotplot.png", plot = oraplot, dpi = 600, width = 6, height = 6)
 
 edox <- setReadable(ora_go, 'org.Hs.eg.db', 'ENTREZID')
 connectplot <- cnetplot(edox, foldChange=geneList)
-ggsave("output/06_merged_output/merged_cnetplot_HighervsNonup.pdf", plot = connectplot, width = 12, height = 6, useDingbats = FALSE)
+ggsave("output/06_merged_output/merged_cnetplot_HighervsNonup.png", plot = connectplot, dpi = 600, width = 12, height = 6)
 
 
 # Violin plots (Would be better served by a looping function but currently still in flux) ------------------------------------------------------------
@@ -832,7 +871,7 @@ violin_CXCL9 <- ggplot(top_deg_ordered, aes(x = condition, y = expression)) + ge
     step.increase = 0.1
   )+ labs(title = "Cxcl9") + theme(plot.title = element_text(size = 40, hjust = 0.5, face = "bold"), 
                                   plot.title.position = "plot")
-ggsave("output/06_merged_output/violin_Cxcl9.pdf", plot = violin_CXCL9, width = 6, height = 6, useDingbats = FALSE)
+ggsave("output/06_merged_output/violin_Cxcl9.png", plot = violin_CXCL9, dpi = 600, width = 6, height = 6)
 
 
 #IFI44L
@@ -861,7 +900,7 @@ violin_IFI44L <- ggplot(top_deg_ordered, aes(x = condition, y = expression)) + g
     step.increase = 0.1
   )+ labs(title = "Ifi44l") + theme(plot.title = element_text(size = 40, hjust = 0.5, face = "bold"), 
                                    plot.title.position = "plot")
-ggsave("output/06_merged_output/violin_Ifi44l.pdf", plot = violin_IFI44L, width = 6, height = 6, useDingbats = FALSE)
+ggsave("output/06_merged_output/violin_Ifi44l.png", plot = violin_IFI44L, dpi = 600, width = 6, height = 6)
 
 #IFI44
 p_LowervsNon <- results_LowervsNon["IFI44", "adj.P.Val"]
@@ -889,7 +928,7 @@ violin_IFI44 <- ggplot(top_deg_ordered, aes(x = condition, y = expression)) + ge
     step.increase = 0.1
   )+ labs(title = "Ifi44") + theme(plot.title = element_text(size = 40, hjust = 0.5, face = "bold"), 
                                     plot.title.position = "plot")
-ggsave("output/06_merged_output/violin_Ifi44.pdf", plot = violin_IFI44, width = 6, height = 6, useDingbats = FALSE)
+ggsave("output/06_merged_output/violin_Ifi44.png", plot = violin_IFI44, dpi = 600, width = 6, height = 6)
 
 #CCL18
 p_LowervsNon <- results_LowervsNon["CCL18", "adj.P.Val"]
@@ -917,7 +956,7 @@ violin_CCL18 <- ggplot(top_deg_ordered, aes(x = condition, y = expression)) + ge
     step.increase = 0.1
   )+ labs(title = "Ccl18") + theme(plot.title = element_text(size = 40, hjust = 0.5, face = "bold"), 
                                     plot.title.position = "plot")
-ggsave("output/06_merged_output/violin_ccl18.pdf", plot = violin_CCL18, width = 6, height = 6, useDingbats = FALSE)
+ggsave("output/06_merged_output/violin_ccl18.png", plot = violin_CCL18, dpi = 600, width = 6, height = 6)
 
 
 #IGSF6
@@ -946,7 +985,7 @@ violin_IGSF6 <- ggplot(top_deg_ordered, aes(x = condition, y = expression)) + ge
     step.increase = 0.1
   )+ labs(title = "Igsf6") + theme(plot.title = element_text(size = 40, hjust = 0.5, face = "bold"), 
                                     plot.title.position = "plot")
-ggsave("output/06_merged_output/violin_IGSF6.pdf", plot = violin_IGSF6, width = 6, height = 6, useDingbats = FALSE)
+ggsave("output/06_merged_output/violin_IGSF6.png", plot = violin_IGSF6, dpi = 600, width = 6, height = 6)
 
 #ADAMDEC1
 p_LowervsNon <- results_LowervsNon["ADAMDEC1", "adj.P.Val"]
@@ -974,7 +1013,7 @@ violin_ADAMDEC1 <- ggplot(top_deg_ordered, aes(x = condition, y = expression)) +
     step.increase = 0.1
   )+ labs(title = "Adamdec1") + theme(plot.title = element_text(size = 40, hjust = 0.5, face = "bold"), 
                                   plot.title.position = "plot")
-ggsave("output/06_merged_output/violin_ADAMDEC1.pdf", plot = violin_ADAMDEC1, width = 6, height = 6, useDingbats = FALSE)
+ggsave("output/06_merged_output/violin_ADAMDEC1.png", plot = violin_ADAMDEC1, dpi = 600, width = 6, height = 6)
 
 #DOWN TFs
 
@@ -1004,7 +1043,7 @@ violin_KLK1 <- ggplot(top_deg_ordered, aes(x = condition, y = expression)) + geo
     step.increase = 0.1
   )+ labs(title = "Klk1") + theme(plot.title = element_text(size = 40, hjust = 0.5, face = "bold"), 
                                   plot.title.position = "plot")
-ggsave("output/06_merged_output/violin_KLK1.pdf", plot = violin_KLK1, width = 6, height = 6, useDingbats = FALSE)
+ggsave("output/06_merged_output/violin_KLK1.png", plot = violin_KLK1, dpi = 600, width = 6, height = 6)
 
 #Calml5
 p_LowervsNon <- results_LowervsNon["CALML5", "adj.P.Val"]
@@ -1032,7 +1071,7 @@ violin_CALML5 <- ggplot(top_deg_ordered, aes(x = condition, y = expression)) + g
     step.increase = 0.1
   )+ labs(title = "Calml5") + theme(plot.title = element_text(size = 40, hjust = 0.5, face = "bold"), 
                                   plot.title.position = "plot")
-ggsave("output/06_merged_output/violin_CALML5.pdf", plot = violin_CALML5, width = 6, height = 6, useDingbats = FALSE)
+ggsave("output/06_merged_output/violin_CALML5.png", plot = violin_CALML5, dpi = 600, width = 6, height = 6)
 
 #METRN
 p_LowervsNon <- results_LowervsNon["METRN", "adj.P.Val"]
@@ -1060,7 +1099,7 @@ violin_METRN <- ggplot(top_deg_ordered, aes(x = condition, y = expression)) + ge
     step.increase = 0.1
   )+ labs(title = "Metrn") + theme(plot.title = element_text(size = 40, hjust = 0.5, face = "bold"), 
                                       plot.title.position = "plot")
-ggsave("output/06_merged_output/violin_METRN.pdf", plot = violin_METRN, width = 6, height = 6, useDingbats = FALSE)
+ggsave("output/06_merged_output/violin_METRN.png", plot = violin_METRN, dpi = 600, width = 6, height = 6)
 
 #ITLN1
 p_LowervsNon <- results_LowervsNon["ITLN1", "adj.P.Val"]
@@ -1088,7 +1127,7 @@ violin_ITLN1 <- ggplot(top_deg_ordered, aes(x = condition, y = expression)) + ge
     step.increase = 0.1
   )+ labs(title = "Itln1") + theme(plot.title = element_text(size = 40, hjust = 0.5, face = "bold"), 
                                     plot.title.position = "plot")
-ggsave("output/06_merged_output/violin_ITLN1.pdf", plot = violin_ITLN1, width = 6, height = 6, useDingbats = FALSE)
+ggsave("output/06_merged_output/violin_ITLN1.png", plot = violin_ITLN1, dpi = 600, width = 6, height = 6)
 
 #TAC1
 p_LowervsNon <- results_LowervsNon["TAC1", "adj.P.Val"]
@@ -1116,7 +1155,7 @@ violin_TAC1 <- ggplot(top_deg_ordered, aes(x = condition, y = expression)) + geo
     step.increase = 0.1
   )+ labs(title = "Tac1") + theme(plot.title = element_text(size = 40, hjust = 0.5, face = "bold"), 
                                   plot.title.position = "plot")
-ggsave("output/06_merged_output/violin_TAC1.pdf", plot = violin_TAC1, width = 6, height = 6, useDingbats = FALSE)
+ggsave("output/06_merged_output/violin_TAC1.png", plot = violin_TAC1, dpi = 600, width = 6, height = 6)
 
 #MSMB
 p_LowervsNon <- results_LowervsNon["MSMB", "adj.P.Val"]
@@ -1144,5 +1183,5 @@ violin_MSMB <- ggplot(top_deg_ordered, aes(x = condition, y = expression)) + geo
     step.increase = 0.1
   )+ labs(title = "Msmb") + theme(plot.title = element_text(size = 40, hjust = 0.5, face = "bold"), 
                                         plot.title.position = "plot")
-ggsave("output/06_merged_output/violin_MSMB.pdf", plot = violin_MSMB, width = 6, height = 6, useDingbats = FALSE)
+ggsave("output/06_merged_output/violin_MSMB.png", plot = violin_MSMB, dpi = 600, width = 6, height = 6)
 

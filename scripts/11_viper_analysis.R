@@ -72,6 +72,12 @@ matrix_noHigher <- heatmap_matrix[, condition != "Higher_Severity"]
 sorted_matrix_noHigher <- matrix_noHigher[, order(condition_noHigher == "Lower_Severity", condition_noHigher == "Non_SjD")]
 heatmap_anno <- data.frame(Condition = condition_noHigher, row.names = colnames(matrix_noHigher))
 
+png(file = "output/11_viper_output/tf_up_onset.png", 
+    width = 8, 
+    height = 6, 
+    units = "in", 
+    res = 600)
+
 heat1 <- pheatmap(sorted_matrix_noHigher, 
                   scale = "row", 
                   clustering_method = "ward.D2", 
@@ -80,10 +86,9 @@ heat1 <- pheatmap(sorted_matrix_noHigher,
                   annotation_col = heatmap_anno, 
                   show_colnames = FALSE,
                   show_rownames = TRUE,
-                  annotation_colors = anno_colors_noHigher,
-                  filename = "output/11_viper_output/tf_up_onset.pdf",
-                  width = 8,
-                  height = 6)
+                  annotation_colors = anno_colors_noHigher)
+
+dev.off()
 
 #LowervsNon downregulated tfs
 
@@ -96,6 +101,12 @@ matrix_noHigher <- heatmap_matrix[, condition != "Higher_Severity"]
 sorted_matrix_noHigher <- matrix_noHigher[, order(condition_noHigher == "Lower_Severity", condition_noHigher == "Non_SjD")]
 heatmap_anno <- data.frame(Condition = condition_noHigher, row.names = colnames(matrix_noHigher))
 
+png(file = "output/11_viper_output/tf_dn_onset.png", 
+    width = 8, 
+    height = 6, 
+    units = "in", 
+    res = 600)
+
 heat2 <- pheatmap(sorted_matrix_noHigher, 
                   scale = "row", 
                   clustering_method = "ward.D2", 
@@ -104,10 +115,9 @@ heat2 <- pheatmap(sorted_matrix_noHigher,
                   annotation_col = heatmap_anno, 
                   show_colnames = FALSE,
                   show_rownames = TRUE,
-                  annotation_colors = anno_colors_noHigher,
-                  filename = "output/11_viper_output/tf_dn_onset.pdf",
-                  width = 8,
-                  height = 6)
+                  annotation_colors = anno_colors_noHigher)
+
+dev.off()
 # HighervsLower results ------------------------------------------------------------
 
 #HighervsLower upregulated tfs
@@ -122,6 +132,12 @@ matrix_nonon <- heatmap_matrix[, condition != "Non_SjD"]
 sorted_matrix_nonon <- matrix_nonon[, order(condition_nonon == "Higher_Severity", condition_nonon == "Lower_Severity")]
 heatmap_anno <- data.frame(Condition = condition_nonon, row.names = colnames(matrix_nonon))
 
+png(file = "output/11_viper_output/tf_up_prog.png", 
+    width = 8, 
+    height = 6, 
+    units = "in", 
+    res = 600)
+
 heat3 <- pheatmap(sorted_matrix_nonon, 
                   scale = "row", 
                   clustering_method = "ward.D2", 
@@ -130,10 +146,9 @@ heat3 <- pheatmap(sorted_matrix_nonon,
                   annotation_col = heatmap_anno, 
                   show_colnames = FALSE,
                   show_rownames = TRUE,
-                  annotation_colors = anno_colors_nonon,
-                  filename = "output/11_viper_output/tf_up_prog.pdf",
-                  width = 8,
-                  height = 6)
+                  annotation_colors = anno_colors_nonon)
+
+dev.off()
 
 #HighervsLower downregulated tfs
 
@@ -146,6 +161,12 @@ matrix_nonon <- heatmap_matrix[, condition != "Non_SjD"]
 sorted_matrix_nonon <- matrix_nonon[, order(condition_nonon == "Higher_Severity", condition_nonon == "Lower_Severity")]
 heatmap_anno <- data.frame(Condition = condition_nonon, row.names = colnames(matrix_nonon))
 
+png(file = "output/11_viper_output/tf_dn_prog.png", 
+    width = 8, 
+    height = 6, 
+    units = "in", 
+    res = 600)
+
 heat4 <- pheatmap(sorted_matrix_nonon, 
                   scale = "row", 
                   clustering_method = "ward.D2", 
@@ -154,10 +175,9 @@ heat4 <- pheatmap(sorted_matrix_nonon,
                   annotation_col = heatmap_anno, 
                   show_colnames = FALSE,
                   show_rownames = TRUE,
-                  annotation_colors = anno_colors_nonon,
-                  filename = "output/11_viper_output/tf_dn_prog.pdf",
-                  width = 8,
-                  height = 6)
+                  annotation_colors = anno_colors_nonon)
+
+dev.off()
 
 # comparison --------------------------------------------------------------
 sig_tfs_HighervsNon <- subset(tf_result_HighervsNon, adj.P.Val < 0.05)
@@ -182,14 +202,14 @@ ggVennDiagram(compare_viper_up, label_alpha = 0, set_color = "black") +
   labs(title = "Overactive TFs in SjD Groups") +
   scale_x_continuous(expand = expansion(mult = 0.3))+
   theme(plot.title = element_text(hjust = 0.5, face = "bold"))
-ggsave("output/11_viper_output/overactive_venn.pdf", width = 8, height = 6, useDingbats = FALSE)
+ggsave("output/11_viper_output/overactive_venn.png", dpi = 600, width = 8, height = 6)
 
 ggVennDiagram(compare_viper_dn, label_alpha = 0, set_color = "black") + 
   scale_fill_gradient(low = "#F4FAFE", high = "#FF8849") +
   labs(title = "Underactive TFs in SjD Groups, p.adj < 0.05") +
   scale_x_continuous(expand = expansion(mult = 0.3))+
   theme(plot.title = element_text(hjust = 0.5, face = "bold"))
-ggsave("output/11_viper_output/underactive_venn.pdf", width = 8, height = 6, useDingbats = FALSE)
+ggsave("output/11_viper_output/underactive_venn.png", dpi = 600, width = 8, height = 6)
 
 ggVennDiagram(compare_viper_LowerupHigherdn, label_alpha = 0, set_color = "black") + 
   scale_fill_gradient(low = "#F4FAFE", high = "#FF8849") +
@@ -247,7 +267,7 @@ violin_stat1 <- ggplot(tf_for_violin, aes(x = condition, y = viper_activity_scor
     step.increase = 0.1
   ) + labs(title = "Stat1") + theme(plot.title = element_text(size = 40, hjust = 0.5, face = "bold"), 
                                     plot.title.position = "plot")
-ggsave("output/11_viper_output/violin_stat1.pdf", plot = violin_stat1, width = 6, height = 6, useDingbats = FALSE)
+ggsave("output/11_viper_output/violin_stat1.png", plot = violin_stat1, dpi = 600, width = 6, height = 6)
 
 #Violin plot for irf1
 p_LowervsNon <- tf_result_LowervsNon["IRF1", "adj.P.Val"]
@@ -275,7 +295,7 @@ violin_irf1 <- ggplot(tf_for_violin, aes(x = condition, y = viper_activity_score
     step.increase = 0.1
   )+ labs(title = "Irf1") + theme(plot.title = element_text(size = 40, hjust = 0.5, face = "bold"), 
                                    plot.title.position = "plot")
-ggsave("output/11_viper_output/violin_irf1.pdf", plot = violin_irf1, width = 6, height = 6, useDingbats = FALSE)
+ggsave("output/11_viper_output/violin_irf1.png", plot = violin_irf1, dpi = 600, width = 6, height = 6)
 
 
 #Violin plot for IRF2
@@ -304,7 +324,7 @@ violin_irf2 <- ggplot(tf_for_violin, aes(x = condition, y = viper_activity_score
     step.increase = 0.1
   )+ labs(title = "Irf2") + theme(plot.title = element_text(size = 40, hjust = 0.5, face = "bold"), 
                                    plot.title.position = "plot")
-ggsave("output/11_viper_output/violin_irf2.pdf", plot = violin_irf2, width = 6, height = 6, useDingbats = FALSE)
+ggsave("output/11_viper_output/violin_irf2.png", plot = violin_irf2, dpi = 600, width = 6, height = 6)
 
 #Violin plot for RFXAP
 p_LowervsNon <- tf_result_LowervsNon["RFXAP", "adj.P.Val"]
@@ -332,7 +352,7 @@ violin_RFXAP <- ggplot(tf_for_violin, aes(x = condition, y = viper_activity_scor
     step.increase = 0.1
   )+ labs(title = "Rfxap") + theme(plot.title = element_text(size = 40, hjust = 0.5, face = "bold"), 
                                    plot.title.position = "plot")
-ggsave("output/11_viper_output/violin_RFXAP.pdf", plot = violin_RFXAP, width = 6, height = 6, useDingbats = FALSE)
+ggsave("output/11_viper_output/violin_RFXAP.png", plot = violin_RFXAP, dpi = 600, width = 6, height = 6)
 
 
 
@@ -362,7 +382,7 @@ violin_SPI1 <- ggplot(tf_for_violin, aes(x = condition, y = viper_activity_score
     step.increase = 0.1
   )+ labs(title = "Spi1") + theme(plot.title = element_text(size = 40, hjust = 0.5, face = "bold"), 
                                    plot.title.position = "plot")
-ggsave("output/11_viper_output/violin_SPI1.pdf", plot = violin_SPI1, width = 6, height = 6, useDingbats = FALSE)
+ggsave("output/11_viper_output/violin_SPI1.png", plot = violin_SPI1, dpi = 600, width = 6, height = 6)
 
 #Violin plot for NFKB
 p_LowervsNon <- tf_result_LowervsNon["NFKB", "adj.P.Val"]
@@ -390,7 +410,7 @@ violin_NFKB <- ggplot(tf_for_violin, aes(x = condition, y = viper_activity_score
     step.increase = 0.1
   )+ labs(title = "Nfkb") + theme(plot.title = element_text(size = 40, hjust = 0.5, face = "bold"), 
                                    plot.title.position = "plot")
-ggsave("output/11_viper_output/violin_NFKB.pdf", plot = violin_NFKB, width = 6, height = 6, useDingbats = FALSE)
+ggsave("output/11_viper_output/violin_NFKB.png", plot = violin_NFKB, dpi = 600, width = 6, height = 6)
 
 #DOWN PLOTS
 
@@ -420,7 +440,7 @@ violin_SP1 <- ggplot(tf_for_violin, aes(x = condition, y = viper_activity_score)
     step.increase = 0.1
   )+ labs(title = "Sp1") + theme(plot.title = element_text(size = 40, hjust = 0.5, face = "bold"), 
                                   plot.title.position = "plot")
-ggsave("output/11_viper_output/violin_SP1.pdf", plot = violin_SP1, width = 6, height = 6, useDingbats = FALSE)
+ggsave("output/11_viper_output/violin_SP1.png", plot = violin_SP1, dpi = 600, width = 6, height = 6)
 
 #Violin plot for PPARA
 p_LowervsNon <- tf_result_LowervsNon["PPARA", "adj.P.Val"]
@@ -448,7 +468,7 @@ violin_PPARA <- ggplot(tf_for_violin, aes(x = condition, y = viper_activity_scor
     step.increase = 0.1
   )+ labs(title = "Ppara") + theme(plot.title = element_text(size = 40, hjust = 0.5, face = "bold"), 
                                   plot.title.position = "plot")
-ggsave("output/11_viper_output/violin_PPARA.pdf", plot = violin_PPARA, width = 6, height = 6, useDingbats = FALSE)
+ggsave("output/11_viper_output/violin_PPARA.png", plot = violin_PPARA, dpi = 600, width = 6, height = 6)
 
 #Violin plot for NFIA
 p_LowervsNon <- tf_result_LowervsNon["NFIA", "adj.P.Val"]
@@ -476,7 +496,7 @@ violin_NFIA <- ggplot(tf_for_violin, aes(x = condition, y = viper_activity_score
     step.increase = 0.1
   )+ labs(title = "Nfia") + theme(plot.title = element_text(size = 40, hjust = 0.5, face = "bold"), 
                                   plot.title.position = "plot")
-ggsave("output/11_viper_output/violin_NFIA.pdf", plot = violin_NFIA, width = 6, height = 6, useDingbats = FALSE)
+ggsave("output/11_viper_output/violin_NFIA.png", plot = violin_NFIA, dpi = 600, width = 6, height = 6)
 
 #Violin plot for CREM
 p_LowervsNon <- tf_result_LowervsNon["CREM", "adj.P.Val"]
@@ -504,7 +524,7 @@ violin_CREM <- ggplot(tf_for_violin, aes(x = condition, y = viper_activity_score
     step.increase = 0.1
   )+ labs(title = "Crem") + theme(plot.title = element_text(size = 40, hjust = 0.5, face = "bold"), 
                                   plot.title.position = "plot")
-ggsave("output/11_viper_output/violin_CREM.pdf", plot = violin_CREM, width = 6, height = 6, useDingbats = FALSE)
+ggsave("output/11_viper_output/violin_CREM.png", plot = violin_CREM, dpi = 600, width = 6, height = 6)
 
 #Violin plot for ATF4
 p_LowervsNon <- tf_result_LowervsNon["ATF4", "adj.P.Val"]
@@ -532,7 +552,7 @@ violin_ATF4 <- ggplot(tf_for_violin, aes(x = condition, y = viper_activity_score
     step.increase = 0.1
   )+ labs(title = "Atf4") + theme(plot.title = element_text(size = 40, hjust = 0.5, face = "bold"), 
                                   plot.title.position = "plot")
-ggsave("output/11_viper_output/violin_ATF4.pdf", plot = violin_ATF4, width = 6, height = 6, useDingbats = FALSE)
+ggsave("output/11_viper_output/violin_ATF4.png", plot = violin_ATF4, dpi = 600, width = 6, height = 6)
 
 
 #Violin plot for MYOCD
@@ -561,7 +581,7 @@ violin_MYOCD <- ggplot(tf_for_violin, aes(x = condition, y = viper_activity_scor
     step.increase = 0.1
   )+ labs(title = "Myocd") + theme(plot.title = element_text(size = 40, hjust = 0.5, face = "bold"), 
                                   plot.title.position = "plot")
-ggsave("output/11_viper_output/violin_MYOCD.pdf", plot = violin_MYOCD, width = 6, height = 6, useDingbats = FALSE)
+ggsave("output/11_viper_output/violin_MYOCD.png", plot = violin_MYOCD, dpi = 600, width = 6, height = 6)
 
 
 # volcano plots -----------------------------------------------------------
@@ -580,7 +600,7 @@ volcano_tf_LowervsNon <- ggplot(data = tf_result_LowervsNon, aes(x = logFC, y = 
   geom_hline(yintercept = -log10(0.05), col = "gray", linetype = 'dashed') +
   scale_color_manual(values = c("Up" = "red", "Down" = "blue", "Not Significant" = "lightgrey")) +
   theme_minimal() 
-ggsave("output/11_viper_output/volcano_LowervsNon.pdf", plot = volcano_tf_LowervsNon, width = 8, height = 6, useDingbats = FALSE)
+ggsave("output/11_viper_output/volcano_LowervsNon.png", plot = volcano_tf_LowervsNon, dpi = 600, width = 8, height = 6)
 
 #Higher_Severity volcano plot
 tf_result_HighervsLower <- tf_result_HighervsLower %>% 
@@ -596,7 +616,7 @@ volcano_tf_HighervsLower <- ggplot(data = tf_result_HighervsLower, aes(x = logFC
   geom_hline(yintercept = -log10(0.05), col = "gray", linetype = 'dashed') +
   scale_color_manual(values = c("Up" = "red", "Down" = "blue", "Not Significant" = "lightgrey")) +
   theme_minimal() 
-ggsave("output/11_viper_output/volcano_HighervsLower.pdf", plot = volcano_tf_HighervsLower, width = 8, height = 6, useDingbats = FALSE)
+ggsave("output/11_viper_output/volcano_HighervsLower.png", plot = volcano_tf_HighervsLower, dpi = 600, width = 8, height = 6)
 
 
 

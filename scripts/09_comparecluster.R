@@ -53,28 +53,28 @@ compare_venn_all_up <- ggVennDiagram(list_venn_all_up, label_alpha = 0, set_colo
   labs(title = "Upregulated DEGs in SjD Groups") +
   scale_x_continuous(expand = expansion(mult = 0.3))+
   theme(plot.title = element_text(hjust = 0.5, face = "bold"))
-ggsave("output/09_compare_cluster_output/compare_venn_all_up.pdf", plot = compare_venn_all_up, width = 8, height = 6, useDingbats = FALSE)
+ggsave("output/09_compare_cluster_output/compare_venn_all_up.png", plot = compare_venn_all_up, dpi = 600, width = 8, height = 6)
 
 compare_venn_all_dn <- ggVennDiagram(list_venn_all_dn, label_alpha = 0, set_color = "black") + 
   scale_fill_gradient(low = "#F4FAFE", high = "#FF8849") +
   labs(title = "Downregulated DEGs in SjD Groups") +
   scale_x_continuous(expand = expansion(mult = 0.3))+
   theme(plot.title = element_text(hjust = 0.5, face = "bold"))
-ggsave("output/09_compare_cluster_output/compare_venn_all_dn.pdf", plot = compare_venn_all_dn, width = 8, height = 6, useDingbats = FALSE)
+ggsave("output/09_compare_cluster_output/compare_venn_all_dn.png", plot = compare_venn_all_dn, dpi = 600, width = 8, height = 6)
 
 compare_venn_both_up <- ggVennDiagram(list_venn_both_up, label_alpha = 0, set_color = "black") + 
   scale_fill_gradient(low = "#F4FAFE", high = "#FF8849") +
   labs(title = "Upregulated DEGs in SjD Groups") +
   scale_x_continuous(expand = expansion(mult = 0.3))+
   theme(plot.title = element_text(hjust = 0.5, face = "bold"))
-ggsave("output/09_compare_cluster_output/compare_venn_both_up.pdf", plot = compare_venn_both_up, width = 8, height = 6, useDingbats = FALSE)
+ggsave("output/09_compare_cluster_output/compare_venn_both_up.png", plot = compare_venn_both_up, dpi = 600, width = 8, height = 6)
 
 compare_venn_both_dn <- ggVennDiagram(list_venn_both_dn, label_alpha = 0, set_color = "black") + 
   scale_fill_gradient(low = "#F4FAFE", high = "#FF8849") +
   labs(title = "Downregulated DEGs in SjD Groups") +
   scale_x_continuous(expand = expansion(mult = 0.3))+
   theme(plot.title = element_text(hjust = 0.5, face = "bold"))
-ggsave("output/09_compare_cluster_output/compare_venn_both_dn.pdf", plot = compare_venn_both_dn, width = 8, height = 6, useDingbats = FALSE)
+ggsave("output/09_compare_cluster_output/compare_venn_both_dn.png", plot = compare_venn_both_dn, dpi = 600, width = 8, height = 6)
 
 # venn_obj <- Venn(list_venn_both)
 # region_data <- process_region_data(venn_obj)
@@ -144,23 +144,23 @@ comparedgo_both_dn <- compareCluster(geneCluster = list_comparecluster_both_dn,
 comparedgo_dot_all_up <- enrichplot::dotplot(comparedgo_all_up) + 
                           theme(axis.text.x = element_text(size = 8), 
                                 axis.text.y = element_text(size = 10))
-ggsave("output/09_compare_cluster_output/comparedgo_dot_all_up.pdf", 
-       plot = comparedgo_dot_all_up, width = 6, height = 6, useDingbats = FALSE)
+ggsave("output/09_compare_cluster_output/comparedgo_dot_all_up.png", 
+       plot = comparedgo_dot_all_up, dpi = 600, width = 6, height = 6)
 
 comparedgo_dot_all_dn <- enrichplot::dotplot(comparedgo_all_dn) + 
   theme(axis.text.x = element_text(size = 8), 
         axis.text.y = element_text(size = 10))
-ggsave("output/09_compare_cluster_output/comparedgo_dot_all_dn.pdf", 
-       plot = comparedgo_dot_all_dn, width = 6, height = 6, useDingbats = FALSE)
+ggsave("output/09_compare_cluster_output/comparedgo_dot_all_dn.png", 
+       plot = comparedgo_dot_all_dn, dpi = 600, width = 6, height = 6)
 
 comparedgo_dot_both_up <- enrichplot::dotplot(comparedgo_both_up) + 
   theme(axis.text.x = element_text(size = 8), 
         axis.text.y = element_text(size = 10))
-ggsave("output/09_compare_cluster_output/comparedgo_dot_both_up.pdf", 
-       plot = comparedgo_dot_both_up, width = 6, height = 6, useDingbats = FALSE)
+ggsave("output/09_compare_cluster_output/comparedgo_dot_both_up.png", 
+       plot = comparedgo_dot_both_up, dpi = 600, width = 6, height = 6)
 
 comparedgo_dot_both_dn <- enrichplot::dotplot(comparedgo_both_dn) + 
   theme(axis.text.x = element_text(size = 8), 
         axis.text.y = element_text(size = 10))
-ggsave("output/09_compare_cluster_output/comparedgo_dot_both_dn.pdf", 
-       plot = comparedgo_dot_both_dn, width = 6, height = 6, useDingbats = FALSE)
+ggsave("output/09_compare_cluster_output/comparedgo_dot_both_dn.png", 
+       plot = comparedgo_dot_both_dn, dpi = 600, width = 6, height = 6)

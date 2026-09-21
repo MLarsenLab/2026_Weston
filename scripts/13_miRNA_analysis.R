@@ -107,11 +107,11 @@ go_enrich_mRNAup_miRNAdn <- enrichGO(gene = clean_summary_dn$target_entrez, OrgD
 write.csv(go_enrich_mRNAup_miRNAdn@result, "output/13_miRNA_output/go_enrich_mRNAup_miRNAdn.csv", row.names = FALSE)
 
 oraplot <- enrichplot::dotplot(go_enrich_mRNAup_miRNAdn) + theme(axis.text.y = element_text(size = 10))
-ggsave("output/13_miRNA_output/upmRNA_dnmiRNA_ora_dotplot.pdf", plot = oraplot, width = 6, height = 6, useDingbats = FALSE)
+ggsave("output/13_miRNA_output/upmRNA_dnmiRNA_ora_dotplot.png", plot = oraplot, dpi = 600, width = 6, height = 6)
 
 edox <- setReadable(go_enrich_mRNAup_miRNAdn, 'org.Hs.eg.db', 'ENTREZID')
 cnet <- cnetplot(edox, foldChange=geneList)
-ggsave("output/13_miRNA_output/upmRNA_dnmiRNA_ora_cnetplot.pdf", plot = cnet, width = 8, height = 6, useDingbats = FALSE)
+ggsave("output/13_miRNA_output/upmRNA_dnmiRNA_ora_cnetplot.png", plot = cnet, dpi = 600, width = 8, height = 6)
 
 #list 2
 go_enrich_mRNAdn_miRNAup <- enrichGO(gene = clean_summary_up$target_entrez, OrgDb = org.Hs.eg.db, ont = "BP", pAdjustMethod = "BH",
@@ -119,12 +119,12 @@ go_enrich_mRNAdn_miRNAup <- enrichGO(gene = clean_summary_up$target_entrez, OrgD
 write.csv(go_enrich_mRNAdn_miRNAup@result, "output/13_miRNA_output/go_enrich_mRNAdn_miRNAup.csv", row.names = FALSE)
 
 oraplot <- enrichplot::dotplot(go_enrich_mRNAdn_miRNAup) + theme(axis.text.y = element_text(size = 10))
-ggsave("output/13_miRNA_output/dnmRNA_upmiRNA_ora_dotplot.pdf", plot = oraplot, width = 6, height = 6, useDingbats = FALSE)
+ggsave("output/13_miRNA_output/dnmRNA_upmiRNA_ora_dotplot.png", plot = oraplot, dpi = 600, width = 6, height = 6)
 
 
 edox <- setReadable(go_enrich_mRNAdn_miRNAup, 'org.Hs.eg.db', 'ENTREZID')
 cnet <- cnetplot(edox, foldChange=geneList)
-ggsave("output/13_miRNA_output/dnmRNA_upmiRNA_ora_cnetplot.pdf", plot = cnet, width = 8, height = 6, useDingbats = FALSE)
+ggsave("output/13_miRNA_output/dnmRNA_upmiRNA_ora_cnetplot.png", plot = cnet, dpi = 600, width = 8, height = 6)
 
 #perform clusterCompare
 #build comparison for compareCluster
@@ -140,7 +140,7 @@ comparedgo_up <- compareCluster(geneCluster = list_for_comparison_up,
 clusterplot_up <- enrichplot::dotplot(comparedgo_up) + 
   theme(axis.text.x = element_text(size = 8), 
         axis.text.y = element_text(size = 10))
-ggsave("output/13_miRNA_output/clusterplot_up.pdf", plot = clusterplot_up, width = 6, height = 6, useDingbats = FALSE)
+ggsave("output/13_miRNA_output/clusterplot_up.png", plot = clusterplot_up, dpi = 600, width = 6, height = 6)
 
 comparedgo_dn <- compareCluster(geneCluster = list_for_comparison_dn, 
                                 fun = "enrichGO", 
@@ -150,7 +150,7 @@ comparedgo_dn <- compareCluster(geneCluster = list_for_comparison_dn,
 clusterplot_dn <- enrichplot::dotplot(comparedgo_dn) + 
   theme(axis.text.x = element_text(size = 8), 
         axis.text.y = element_text(size = 10))
-ggsave("output/13_miRNA_output/clusterplot_dn.pdf", plot = clusterplot_dn, width = 6, height = 6, useDingbats = FALSE)
+ggsave("output/13_miRNA_output/clusterplot_dn.png", plot = clusterplot_dn, dpi = 600, width = 6, height = 6)
 
 # Create miRNA hub CNET plots ---------------------------------------------
 
@@ -167,7 +167,7 @@ mir_res <- enricher(gene = targets,
                     qvalueCutoff = 1,      # Keep all q-values
                     minGSSize = 1)
 cnet_mir <- cnetplot(mir_res, foldChange = small_paired_vector)
-ggsave("output/13_miRNA_output/cnet_mir_upmRNA.pdf", plot = cnet_mir, width = 8, height = 6, useDingbats = FALSE)
+ggsave("output/13_miRNA_output/cnet_mir_upmRNA.png", plot = cnet_mir, dpi = 600, width = 8, height = 6)
 
 clean_summary_up <- subset(clean_summary_up, clean_summary_up$target_symbol != "NA")
 unique_symbols <- unique(clean_summary_up$target_symbol)
@@ -182,4 +182,4 @@ mir_res <- enricher(gene = targets,
                     qvalueCutoff = 1,      # Keep all q-values
                     minGSSize = 1)
 cnet_mir <- cnetplot(mir_res, foldChange = small_paired_vector)
-ggsave("output/13_miRNA_output/cnet_mir_dnmRNA.pdf", plot = cnet_mir, width = 8, height = 6, useDingbats = FALSE)
+ggsave("output/13_miRNA_output/cnet_mir_dnmRNA.png", plot = cnet_mir, dpi = 600, width = 8, height = 6)

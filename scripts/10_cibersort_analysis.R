@@ -5,12 +5,26 @@
 
 #Downloaded files from CIBERSORTx (results of both lm22 and custom matrices)
 source("scripts/00_libraries.R")
-condition <- readRDS("data_intermediate/06_condition_vector.rds")
 
 ciberdata_lm22 <- read.csv("data/processed/Finalmix_lm22.csv")
 ciberdata_msg <- read.csv("data/processed/Final_msg.csv")
 # script ------------------------------------------------------------------
-
+#cibersort was run on old ordering of samples
+condition <- c(rep("Non_SjD", 6), 
+               rep("Lower_Severity", 6), 
+               rep("Non_SjD", 5), 
+               rep("Lower_Severity", 7),
+               rep("Higher_Severity", 3),
+               rep("Lower_Severity", 7), 
+               rep("Higher_Severity", 1),
+               rep("Non_SjD", 6),
+               rep("Lower_Severity", 1),
+               rep("Higher_Severity", 1),
+               rep("Lower_Severity", 3),
+               rep("Non_SjD", 3),
+               rep("Lower_Severity", 1),
+               rep("Higher_Severity", 1),
+               rep("Non_SjD", 2))
 #factorize the condition vector so that the columns are ordered within themselves
 condition_vec = factor(condition, levels = c("Non_SjD", "Lower_Severity", "Higher_Severity"))
 
@@ -35,6 +49,7 @@ clean_data_msg <- ciberdata_msg %>% dplyr::select(-P.value, -Correlation, -RMSE)
 stat_results_lm22 <- clean_data_lm22 %>%
   group_by(Cell_Type) %>%
   wilcox_test(Fraction ~ Condition) %>%
+  ungroup() %>%
   adjust_pvalue(method = "fdr") %>%
   add_significance("p.adj") %>%
   add_xy_position(x = "Cell_Type", step.increase = 0.05)
@@ -42,6 +57,7 @@ stat_results_lm22 <- clean_data_lm22 %>%
 stat_results_msg <- clean_data_msg %>%
   group_by(Cell_Type) %>%
   wilcox_test(Fraction ~ Condition) %>%
+  ungroup() %>%
   adjust_pvalue(method = "fdr") %>%
   add_significance("p.adj") %>%
   add_xy_position(x = "Cell_Type", step.increase = 0.05)
@@ -54,7 +70,7 @@ clean_names <- c("acinar cell", "adult skeletal muscle myoblast", "B cell", "blo
                   "natural killer cell", "neutrophil", "plasma cell", "salivary gland glandular cell")
 
 #make stacked barchart for each sample
-sorted_bar <- clean_data[order(clean_data$Condition), ]
+sorted_bar <- clean_data_msg[order(clean_data_msg$Condition), ]
 sorted_bar$Mixture <- factor(sorted_bar$Mixture, levels = unique(sorted_bar$Mixture))
 
 #Extract one row per sample with x and y coordinates for the tile
@@ -72,10 +88,10 @@ stacked_bar <- ggplot(sorted_bar, aes(x = Mixture, y = Fraction, fill = Cell_Typ
     inherit.aes = FALSE
   ) +
   scale_fill_manual(values = anno_colors_full) +
-  labs(y = "Relative Fraction", x = "Sample", title = "CIBERSORTx Deconvoluted Cell Fractions per Sample") +
+  labs(y = "Relative Fraction", x = "Sample") +
   theme(axis.text.x = element_text(angle = 90, hjust = 1))
 
-ggsave("output/10_cibersort_analysis_output/stacked_barplot_cibersort.pdf", plot = stacked_bar, width = 8, height = 6, useDingbats = FALSE)
+ggsave("output/10_cibersort_analysis_output/stacked_barplot_cibersort.png", plot = stacked_bar, dpi = 600, width = 8, height = 6)
 
 #Make boxplots representing each dataset
 
@@ -87,7 +103,7 @@ boxplot_lm22 <- ggboxplot(clean_data_lm22, x = "Cell_Type", y = "Fraction", colo
     plot.margin = margin(t = 5, r = 5, b = 15, l = 40, unit = "pt")
    ) + scale_color_manual(values = c("Non_SjD" = "#3182bd", "Lower_Severity" = "#fd8d3c", "Higher_Severity" = "#bd0026"))
 
-ggsave("output/10_cibersort_analysis_output/ciber_boxplot_lm22.pdf", plot = boxplot_lm22, width = 8, height = 6, useDingbats = FALSE)
+ggsave("output/10_cibersort_analysis_output/ciber_boxplot_lm22.png", plot = boxplot_lm22, dpi = 600, width = 8, height = 6)
 
 boxplot_msg <- ggboxplot(clean_data_msg, x = "Cell_Type", y = "Fraction", color = "Condition", add = "jitter") + 
   labs(y = "Relative Fraction", x = "MSG Cell Cluster") + scale_x_discrete(labels = clean_names) +
@@ -97,4 +113,4 @@ boxplot_msg <- ggboxplot(clean_data_msg, x = "Cell_Type", y = "Fraction", color 
     plot.margin = margin(t = 5, r = 5, b = 15, l = 40, unit = "pt")
   ) + scale_color_manual(values = c("Non_SjD" = "#3182bd", "Lower_Severity" = "#fd8d3c", "Higher_Severity" = "#bd0026"))
 
-ggsave("output/10_cibersort_analysis_output/ciber_boxplot_msg.pdf", plot = boxplot1, width = 8, height = 6, useDingbats = FALSE)
+ggsave("output/10_cibersort_analysis_output/ciber_boxplot_msg.png", plot = boxplot_msg, dpi = 600, width = 8, height = 6)

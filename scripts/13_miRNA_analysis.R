@@ -128,8 +128,8 @@ ggsave("output/13_miRNA_output/dnmRNA_upmiRNA_ora_cnetplot.png", plot = cnet, dp
 
 #perform clusterCompare
 #build comparison for compareCluster
-list_for_comparison_up <- list("Lower vs Non" = entrez_LowervsNon_up, "MiRNA Subset" = unique(clean_summary_up$target_entrez))
-list_for_comparison_dn <- list("Lower vs Non" = entrez_LowervsNon_dn, "MiRNA Subset" = unique(clean_summary_dn$target_entrez))
+list_for_comparison_up <- list("Lower vs Non" = entrez_LowervsNon_up, "MiRNA Subset" = unique(clean_summary_dn$target_entrez))
+list_for_comparison_dn <- list("Lower vs Non" = entrez_LowervsNon_dn, "MiRNA Subset" = unique(clean_summary_up$target_entrez))
 
 #run compareCluster to contrast up DEGs and candidate miRNA-regulated DEG subset
 comparedgo_up <- compareCluster(geneCluster = list_for_comparison_up, 

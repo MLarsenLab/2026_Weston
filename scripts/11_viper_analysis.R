@@ -72,7 +72,7 @@ matrix_noHigher <- heatmap_matrix[, condition != "Higher_Severity"]
 sorted_matrix_noHigher <- matrix_noHigher[, order(condition_noHigher == "Lower_Severity", condition_noHigher == "Non_SjD")]
 heatmap_anno <- data.frame(Condition = condition_noHigher, row.names = colnames(matrix_noHigher))
 
-png(file = "output/11_viper_output/tf_up_onset.png", 
+png(file = "output/11_viper_output/tf_up_LowervsNon.png", 
     width = 8, 
     height = 6, 
     units = "in", 
@@ -101,7 +101,7 @@ matrix_noHigher <- heatmap_matrix[, condition != "Higher_Severity"]
 sorted_matrix_noHigher <- matrix_noHigher[, order(condition_noHigher == "Lower_Severity", condition_noHigher == "Non_SjD")]
 heatmap_anno <- data.frame(Condition = condition_noHigher, row.names = colnames(matrix_noHigher))
 
-png(file = "output/11_viper_output/tf_dn_onset.png", 
+png(file = "output/11_viper_output/tf_dn_LowervsNon.png", 
     width = 8, 
     height = 6, 
     units = "in", 
@@ -132,7 +132,7 @@ matrix_nonon <- heatmap_matrix[, condition != "Non_SjD"]
 sorted_matrix_nonon <- matrix_nonon[, order(condition_nonon == "Higher_Severity", condition_nonon == "Lower_Severity")]
 heatmap_anno <- data.frame(Condition = condition_nonon, row.names = colnames(matrix_nonon))
 
-png(file = "output/11_viper_output/tf_up_prog.png", 
+png(file = "output/11_viper_output/tf_up_HighervsLower.png", 
     width = 8, 
     height = 6, 
     units = "in", 
@@ -161,7 +161,7 @@ matrix_nonon <- heatmap_matrix[, condition != "Non_SjD"]
 sorted_matrix_nonon <- matrix_nonon[, order(condition_nonon == "Higher_Severity", condition_nonon == "Lower_Severity")]
 heatmap_anno <- data.frame(Condition = condition_nonon, row.names = colnames(matrix_nonon))
 
-png(file = "output/11_viper_output/tf_dn_prog.png", 
+png(file = "output/11_viper_output/tf_dn_HighervsLower.png", 
     width = 8, 
     height = 6, 
     units = "in", 

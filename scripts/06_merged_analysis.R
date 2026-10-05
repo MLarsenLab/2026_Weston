@@ -45,12 +45,12 @@ expr_gse127952_sub <- expr_gse127952[common_genes, ]
 expr_combined <- cbind(expr_clariom_sub, expr_gse23117_sub, expr_gse40568_sub, expr_gse80805_sub, expr_gse127952_sub)
 
 #relabel samples for clean visualization downstream
-sample_names_clean <- c("ClariomD_Healthy1", "ClariomD_Healthy2", "ClariomD_Healthy3", "ClariomD_Healthy4",
+sample_names_clean <- c("ClariomD_Healthy1", "ClariomD_Healthy2", "ClariomD_Healthy3", "ClariomD_Healthy4", 
                         "ClariomD_Healthy5", "ClariomD_Healthy6", "ClariomD_SjD1", "ClariomD_SjD2", 
                         "ClariomD_SjD3", "ClariomD_SjD4", "ClariomD_SjD5", "ClariomD_SjD6", 
-                        "GSM569477", "GSM569473", "GSM569474", "GSM569475", "GSM569476", "GSM569478",
-                        "GSM569479", "GSM569480", "GSM569481", "GSM569482", "GSM569484", "GSM569485",
-                        "GSM569471", "GSM569472", "GSM569483",
+                        "GSM569471", "GSM569472", "GSM569473", "GSM569474", "GSM569475", "GSM569476", 
+                        "GSM569477", "GSM569478", "GSM569479", "GSM569480", "GSM569481", "GSM569482",
+                        "GSM569483", "GSM569484", "GSM569485",
                         "GSM1389608", "GSM1389609", "GSM1389610", "GSM1389611", "GSM1389612","GSM1389618", "GSM1389619", "GSM1389620",
                         "GSM2137747", "GSM2137748","GSM2137749","GSM2137750",
                         "GSM3657186", "GSM3657187", "GSM3657188", "GSM3657189", "GSM3657190", "GSM3657191","GSM3657192", "GSM3657193", 
@@ -68,35 +68,36 @@ batch <- c(rep("clariomd", ncol(expr_clariom_sub)),
            rep("gse127952", ncol(expr_gse127952_sub)))
 
 #the ordering of the vector simply follows the order of the merged matrix
-condition <- c(rep("Non_SjD", 6), 
+condition <- c(rep("Non_SjD", 6), #Our ClariomD Data
                rep("Lower_Severity", 6), 
-               rep("Non_SjD", 5), 
-               rep("Lower_Severity", 7),
-               rep("Higher_Severity", 3),
-               rep("Lower_Severity", 1),
+               rep("Higher_Severity", 2), #GSE23117
+               rep("Non_SjD", 5),
+               rep("Lower_Severity", 5),
+               rep("Higher_Severity", 1),
+               rep("Lower_Severity", 2),
+               rep("Lower_Severity", 1), #GSE40568
                rep("Higher_Severity", 1),
                rep("Lower_Severity", 3),
-               rep("Non_SjD", 3),
-               rep("Lower_Severity", 1),
+               rep("Non_SjD", 3), 
+               rep("Lower_Severity", 1), #GSE80805
                rep("Higher_Severity", 1),
                rep("Non_SjD", 2),
-               rep("Lower_Severity", 7), 
+               rep("Lower_Severity", 7), #GSE127952
                rep("Higher_Severity", 1),
                rep("Non_SjD", 6))
 saveRDS(condition, file = "data_intermediate/06_condition_vector.rds")
 
 #for full scale analysis, the conditions remain the same other than merging the SjD subgroups
-broader_condition <- c(rep("Non_SjD", 6), 
+broader_condition <- c(rep("Non_SjD", 6), #Our ClariomD Data
                        rep("SjD", 6), 
-                       rep("Non_SjD", 5), 
-                       rep("SjD", 7),
-                       rep("SjD", 3),
-                       rep("SjD", 5),
+                       rep("SjD", 2), #GSE23117
+                       rep("Non_SjD", 5),
+                       rep("SjD", 8),
+                       rep("SjD", 5), #GSE40568
                        rep("Non_SjD", 3),
-                       rep("SjD", 2),
+                       rep("SjD", 2), #GSE80805
                        rep("Non_SjD", 2),
-                       rep("SjD", 7), 
-                       rep("SjD", 1),
+                       rep("SjD", 8), #GSE127952
                        rep("Non_SjD", 6))
 saveRDS(broader_condition, file = "data_intermediate/06_broader_condition_vector.rds")
 
@@ -392,17 +393,17 @@ saveRDS(expr_batchcorrected, "data_intermediate/06_expr_batchcorrected")
 
 focus_scores <- c("0", "0", "0", "0", "0", "0", #Healthy ClariomD 
                   "1-1.5", "2.2", "1.97", "2", "1.2", "1.5", #SjD ClariomD
-                  NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, #The 2012 paper
-                  NA, NA, NA, NA, NA, NA, NA, NA, #japan igg study
-                  NA, NA, NA, NA,#japan small study
-                  "<=2", "<=2", "<=2", "<=2", "<=2", "<=2", "<=2", "<=2", #Chiorini sjd
+                  NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, #GSE23117
+                  NA, NA, NA, NA, NA, NA, NA, NA, #GSE40568
+                  NA, NA, NA, NA, #GSE80805
+                  "<=2", "<=2", "<=2", "<=2", "<=2", "<=2", "<=2", "<=2", #GSE127952
                   "0", "0", "0", "0", "0", "0")  
 
 tarpley_scores <- c(NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, #our data
-                    "0", "0", "0", "0", "0", "1", "1", "1", "1", "1", "2", "2", "3-4", "3-4", "2", #Mout
-                    NA, NA, NA, NA, NA, NA, NA, NA, #japan igg study
-                    NA, NA, NA, NA,#japan small study
-                    NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA) #chiorini
+                    "3-4", "3-4", "0","0","0","0","0", "1","1","1","1","1", "2", "2", "2", #GSE23117
+                    NA, NA, NA, NA, NA, NA, NA, NA, #GSE40568
+                    NA, NA, NA, NA,#GSE80805
+                    NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA) #GSE127952
 
 # Unsupervised Clustering Heatmap -----------------------------------------
 

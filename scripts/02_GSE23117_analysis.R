@@ -6,7 +6,7 @@
 source("scripts/00_libraries.R")
 
 #load in .CEL files
-cel_folder <- "data/raw/hgu_data"
+cel_folder <- "data/raw/GSE23117_RAW"
 cel_files <- list.celfiles(cel_folder, full.names = TRUE)
 
 #read in, normalize, and annotate files

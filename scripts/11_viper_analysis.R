@@ -256,18 +256,19 @@ tf_for_violin$condition <- condition
 violin_order <- c("Non_SjD", "Lower_Severity", "Higher_Severity")
 tf_for_violin<- tf_for_violin %>% mutate(condition = factor(condition, levels = violin_order))
 
-y_max <- max(tf_for_violin$viper_activity_score)
+violin_STAT1 <- ggplot(tf_for_violin, aes(x = condition, y = viper_activity_score)) + geom_violin(alpha = 0.5, trim = FALSE) +
+  geom_jitter(width = 0.15, height = 0, size = 2, alpha = 1) + theme_minimal()
 
-violin_stat1 <- ggplot(tf_for_violin, aes(x = condition, y = viper_activity_score)) + geom_violin(alpha = 0.5, trim = FALSE) +
-  geom_jitter(width = 0.15, height = 0, size = 2, alpha = 1) + theme_minimal() +
+violin_STAT1 <- violin_STAT1 +
   stat_pvalue_manual(
     data = limma_res_graph, 
     label = "p.value.signif", 
-    y.position = y_max + 0.2, 
+    y.position = max(layer_data(violin_STAT1, i = 1)$y) + 0.5, 
     step.increase = 0.1
-  ) + labs(title = "Stat1") + theme(plot.title = element_text(size = 40, hjust = 0.5, face = "bold"), 
+  )+ labs(title = "STAT1") + theme(plot.title = element_text(size = 40, hjust = 0.5, face = "bold"), 
                                     plot.title.position = "plot")
-ggsave("output/11_viper_output/violin_stat1.png", plot = violin_stat1, dpi = 600, width = 6, height = 6)
+
+ggsave("output/11_viper_output/violin_stat1.png", plot = violin_STAT1, dpi = 600, width = 6, height = 6)
 
 #Violin plot for irf1
 p_LowervsNon <- tf_result_LowervsNon["IRF1", "adj.P.Val"]
@@ -284,18 +285,18 @@ tf_for_violin$condition <- condition
 violin_order <- c("Non_SjD", "Lower_Severity", "Higher_Severity")
 tf_for_violin<- tf_for_violin %>% mutate(condition = factor(condition, levels = violin_order))
 
-y_max <- max(tf_for_violin$viper_activity_score)
+violin_IRF1 <- ggplot(tf_for_violin, aes(x = condition, y = viper_activity_score)) + geom_violin(alpha = 0.5, trim = FALSE) +
+  geom_jitter(width = 0.15, height = 0, size = 2, alpha = 1) + theme_minimal()
 
-violin_irf1 <- ggplot(tf_for_violin, aes(x = condition, y = viper_activity_score)) + geom_violin(alpha = 0.5, trim = FALSE) +
-  geom_jitter(width = 0.15, height = 0, size = 2, alpha = 1) + theme_minimal() +
+violin_IRF1 <- violin_IRF1 +
   stat_pvalue_manual(
     data = limma_res_graph, 
     label = "p.value.signif", 
-    y.position = y_max + 0.2, 
+    y.position = max(layer_data(violin_IRF1, i = 1)$y) + 0.5, 
     step.increase = 0.1
-  )+ labs(title = "Irf1") + theme(plot.title = element_text(size = 40, hjust = 0.5, face = "bold"), 
+  )+ labs(title = "IRF1") + theme(plot.title = element_text(size = 40, hjust = 0.5, face = "bold"), 
                                    plot.title.position = "plot")
-ggsave("output/11_viper_output/violin_irf1.png", plot = violin_irf1, dpi = 600, width = 6, height = 6)
+ggsave("output/11_viper_output/violin_irf1.png", plot = violin_IRF1, dpi = 600, width = 6, height = 6)
 
 
 #Violin plot for IRF2
@@ -313,18 +314,19 @@ tf_for_violin$condition <- condition
 violin_order <- c("Non_SjD", "Lower_Severity", "Higher_Severity")
 tf_for_violin<- tf_for_violin %>% mutate(condition = factor(condition, levels = violin_order))
 
-y_max <- max(tf_for_violin$viper_activity_score)
+violin_IRF2 <- ggplot(tf_for_violin, aes(x = condition, y = viper_activity_score)) + geom_violin(alpha = 0.5, trim = FALSE) +
+  geom_jitter(width = 0.15, height = 0, size = 2, alpha = 1) + theme_minimal()
 
-violin_irf2 <- ggplot(tf_for_violin, aes(x = condition, y = viper_activity_score)) + geom_violin(alpha = 0.5, trim = FALSE) +
-  geom_jitter(width = 0.15, height = 0, size = 2, alpha = 1) + theme_minimal() +
+violin_IRF2 <- violin_IRF2 +
   stat_pvalue_manual(
     data = limma_res_graph, 
     label = "p.value.signif", 
-    y.position = y_max + 0.2, 
+    y.position = max(layer_data(violin_IRF2, i = 1)$y) + 0.5, 
     step.increase = 0.1
-  )+ labs(title = "Irf2") + theme(plot.title = element_text(size = 40, hjust = 0.5, face = "bold"), 
-                                   plot.title.position = "plot")
-ggsave("output/11_viper_output/violin_irf2.png", plot = violin_irf2, dpi = 600, width = 6, height = 6)
+  )+ labs(title = "IRF2") + theme(plot.title = element_text(size = 40, hjust = 0.5, face = "bold"), 
+                                  plot.title.position = "plot")
+
+ggsave("output/11_viper_output/violin_irf2.png", plot = violin_IRF2, dpi = 600, width = 6, height = 6)
 
 #Violin plot for RFXAP
 p_LowervsNon <- tf_result_LowervsNon["RFXAP", "adj.P.Val"]
@@ -341,19 +343,19 @@ tf_for_violin$condition <- condition
 violin_order <- c("Non_SjD", "Lower_Severity", "Higher_Severity")
 tf_for_violin<- tf_for_violin %>% mutate(condition = factor(condition, levels = violin_order))
 
-y_max <- max(tf_for_violin$viper_activity_score)
-
 violin_RFXAP <- ggplot(tf_for_violin, aes(x = condition, y = viper_activity_score)) + geom_violin(alpha = 0.5, trim = FALSE) +
-  geom_jitter(width = 0.15, height = 0, size = 2, alpha = 1) + theme_minimal() +
+  geom_jitter(width = 0.15, height = 0, size = 2, alpha = 1) + theme_minimal()
+
+violin_RFXAP <- violin_RFXAP +
   stat_pvalue_manual(
     data = limma_res_graph, 
     label = "p.value.signif", 
-    y.position = y_max + 0.2, 
+    y.position = max(layer_data(violin_RFXAP, i = 1)$y) + 0.5, 
     step.increase = 0.1
-  )+ labs(title = "Rfxap") + theme(plot.title = element_text(size = 40, hjust = 0.5, face = "bold"), 
-                                   plot.title.position = "plot")
-ggsave("output/11_viper_output/violin_RFXAP.png", plot = violin_RFXAP, dpi = 600, width = 6, height = 6)
+  )+ labs(title = "RFXAP") + theme(plot.title = element_text(size = 40, hjust = 0.5, face = "bold"), 
+                                  plot.title.position = "plot")
 
+ggsave("output/11_viper_output/violin_RFXAP.png", plot = violin_RFXAP, dpi = 600, width = 6, height = 6)
 
 
 #Violin plot for SPI1
@@ -371,17 +373,18 @@ tf_for_violin$condition <- condition
 violin_order <- c("Non_SjD", "Lower_Severity", "Higher_Severity")
 tf_for_violin<- tf_for_violin %>% mutate(condition = factor(condition, levels = violin_order))
 
-y_max <- max(tf_for_violin$viper_activity_score)
-
 violin_SPI1 <- ggplot(tf_for_violin, aes(x = condition, y = viper_activity_score)) + geom_violin(alpha = 0.5, trim = FALSE) +
-  geom_jitter(width = 0.15, height = 0, size = 2, alpha = 1) + theme_minimal() +
+  geom_jitter(width = 0.15, height = 0, size = 2, alpha = 1) + theme_minimal()
+
+violin_SPI1 <- violin_SPI1 +
   stat_pvalue_manual(
     data = limma_res_graph, 
     label = "p.value.signif", 
-    y.position = y_max + 0.2, 
+    y.position = max(layer_data(violin_SPI1, i = 1)$y) + 0.5, 
     step.increase = 0.1
-  )+ labs(title = "Spi1") + theme(plot.title = element_text(size = 40, hjust = 0.5, face = "bold"), 
-                                   plot.title.position = "plot")
+  )+ labs(title = "SPI1") + theme(plot.title = element_text(size = 40, hjust = 0.5, face = "bold"), 
+                                  plot.title.position = "plot")
+
 ggsave("output/11_viper_output/violin_SPI1.png", plot = violin_SPI1, dpi = 600, width = 6, height = 6)
 
 #Violin plot for NFKB
@@ -402,14 +405,17 @@ tf_for_violin<- tf_for_violin %>% mutate(condition = factor(condition, levels = 
 y_max <- max(tf_for_violin$viper_activity_score)
 
 violin_NFKB <- ggplot(tf_for_violin, aes(x = condition, y = viper_activity_score)) + geom_violin(alpha = 0.5, trim = FALSE) +
-  geom_jitter(width = 0.15, height = 0, size = 2, alpha = 1) + theme_minimal() +
+  geom_jitter(width = 0.15, height = 0, size = 2, alpha = 1) + theme_minimal()
+
+violin_NFKB <- violin_NFKB +
   stat_pvalue_manual(
     data = limma_res_graph, 
     label = "p.value.signif", 
-    y.position = y_max + 0.2, 
+    y.position = max(layer_data(violin_NFKB, i = 1)$y) + 0.5, 
     step.increase = 0.1
-  )+ labs(title = "Nfkb") + theme(plot.title = element_text(size = 40, hjust = 0.5, face = "bold"), 
-                                   plot.title.position = "plot")
+  )+ labs(title = "NFKB") + theme(plot.title = element_text(size = 40, hjust = 0.5, face = "bold"), 
+                                  plot.title.position = "plot")
+
 ggsave("output/11_viper_output/violin_NFKB.png", plot = violin_NFKB, dpi = 600, width = 6, height = 6)
 
 #DOWN PLOTS
@@ -429,17 +435,18 @@ tf_for_violin$condition <- condition
 violin_order <- c("Non_SjD", "Lower_Severity", "Higher_Severity")
 tf_for_violin<- tf_for_violin %>% mutate(condition = factor(condition, levels = violin_order))
 
-y_max <- max(tf_for_violin$viper_activity_score)
-
 violin_SP1 <- ggplot(tf_for_violin, aes(x = condition, y = viper_activity_score)) + geom_violin(alpha = 0.5, trim = FALSE) +
-  geom_jitter(width = 0.15, height = 0, size = 2, alpha = 1) + theme_minimal() +
+  geom_jitter(width = 0.15, height = 0, size = 2, alpha = 1) + theme_minimal()
+
+violin_SP1 <- violin_SP1 +
   stat_pvalue_manual(
     data = limma_res_graph, 
     label = "p.value.signif", 
-    y.position = y_max + 0.2, 
+    y.position = max(layer_data(violin_SP1, i = 1)$y) + 0.5, 
     step.increase = 0.1
-  )+ labs(title = "Sp1") + theme(plot.title = element_text(size = 40, hjust = 0.5, face = "bold"), 
+  )+ labs(title = "SP1") + theme(plot.title = element_text(size = 40, hjust = 0.5, face = "bold"), 
                                   plot.title.position = "plot")
+
 ggsave("output/11_viper_output/violin_SP1.png", plot = violin_SP1, dpi = 600, width = 6, height = 6)
 
 #Violin plot for PPARA
@@ -457,17 +464,18 @@ tf_for_violin$condition <- condition
 violin_order <- c("Non_SjD", "Lower_Severity", "Higher_Severity")
 tf_for_violin<- tf_for_violin %>% mutate(condition = factor(condition, levels = violin_order))
 
-y_max <- max(tf_for_violin$viper_activity_score)
-
 violin_PPARA <- ggplot(tf_for_violin, aes(x = condition, y = viper_activity_score)) + geom_violin(alpha = 0.5, trim = FALSE) +
-  geom_jitter(width = 0.15, height = 0, size = 2, alpha = 1) + theme_minimal() +
+  geom_jitter(width = 0.15, height = 0, size = 2, alpha = 1) + theme_minimal()
+
+violin_PPARA <- violin_PPARA +
   stat_pvalue_manual(
     data = limma_res_graph, 
     label = "p.value.signif", 
-    y.position = y_max + 0.2, 
+    y.position = max(layer_data(violin_PPARA, i = 1)$y) + 0.5, 
     step.increase = 0.1
-  )+ labs(title = "Ppara") + theme(plot.title = element_text(size = 40, hjust = 0.5, face = "bold"), 
+  )+ labs(title = "PPARA") + theme(plot.title = element_text(size = 40, hjust = 0.5, face = "bold"), 
                                   plot.title.position = "plot")
+
 ggsave("output/11_viper_output/violin_PPARA.png", plot = violin_PPARA, dpi = 600, width = 6, height = 6)
 
 #Violin plot for NFIA
@@ -485,17 +493,18 @@ tf_for_violin$condition <- condition
 violin_order <- c("Non_SjD", "Lower_Severity", "Higher_Severity")
 tf_for_violin<- tf_for_violin %>% mutate(condition = factor(condition, levels = violin_order))
 
-y_max <- max(tf_for_violin$viper_activity_score)
-
 violin_NFIA <- ggplot(tf_for_violin, aes(x = condition, y = viper_activity_score)) + geom_violin(alpha = 0.5, trim = FALSE) +
-  geom_jitter(width = 0.15, height = 0, size = 2, alpha = 1) + theme_minimal() +
+  geom_jitter(width = 0.15, height = 0, size = 2, alpha = 1) + theme_minimal()
+
+violin_NFIA <- violin_NFIA +
   stat_pvalue_manual(
     data = limma_res_graph, 
     label = "p.value.signif", 
-    y.position = y_max + 0.2, 
+    y.position = max(layer_data(violin_NFIA, i = 1)$y) + 0.5, 
     step.increase = 0.1
-  )+ labs(title = "Nfia") + theme(plot.title = element_text(size = 40, hjust = 0.5, face = "bold"), 
+  )+ labs(title = "NFIA") + theme(plot.title = element_text(size = 40, hjust = 0.5, face = "bold"), 
                                   plot.title.position = "plot")
+
 ggsave("output/11_viper_output/violin_NFIA.png", plot = violin_NFIA, dpi = 600, width = 6, height = 6)
 
 #Violin plot for CREM
@@ -513,17 +522,18 @@ tf_for_violin$condition <- condition
 violin_order <- c("Non_SjD", "Lower_Severity", "Higher_Severity")
 tf_for_violin<- tf_for_violin %>% mutate(condition = factor(condition, levels = violin_order))
 
-y_max <- max(tf_for_violin$viper_activity_score)
-
 violin_CREM <- ggplot(tf_for_violin, aes(x = condition, y = viper_activity_score)) + geom_violin(alpha = 0.5, trim = FALSE) +
-  geom_jitter(width = 0.15, height = 0, size = 2, alpha = 1) + theme_minimal() +
+  geom_jitter(width = 0.15, height = 0, size = 2, alpha = 1) + theme_minimal()
+
+violin_CREM <- violin_CREM +
   stat_pvalue_manual(
     data = limma_res_graph, 
     label = "p.value.signif", 
-    y.position = y_max + 0.2, 
+    y.position = max(layer_data(violin_CREM, i = 1)$y) + 0.5, 
     step.increase = 0.1
-  )+ labs(title = "Crem") + theme(plot.title = element_text(size = 40, hjust = 0.5, face = "bold"), 
+  )+ labs(title = "CREM") + theme(plot.title = element_text(size = 40, hjust = 0.5, face = "bold"), 
                                   plot.title.position = "plot")
+
 ggsave("output/11_viper_output/violin_CREM.png", plot = violin_CREM, dpi = 600, width = 6, height = 6)
 
 #Violin plot for ATF4
@@ -541,17 +551,18 @@ tf_for_violin$condition <- condition
 violin_order <- c("Non_SjD", "Lower_Severity", "Higher_Severity")
 tf_for_violin<- tf_for_violin %>% mutate(condition = factor(condition, levels = violin_order))
 
-y_max <- max(tf_for_violin$viper_activity_score)
-
 violin_ATF4 <- ggplot(tf_for_violin, aes(x = condition, y = viper_activity_score)) + geom_violin(alpha = 0.5, trim = FALSE) +
-  geom_jitter(width = 0.15, height = 0, size = 2, alpha = 1) + theme_minimal() +
+  geom_jitter(width = 0.15, height = 0, size = 2, alpha = 1) + theme_minimal()
+
+violin_ATF4 <- violin_ATF4 +
   stat_pvalue_manual(
     data = limma_res_graph, 
     label = "p.value.signif", 
-    y.position = y_max + 0.2, 
+    y.position = max(layer_data(violin_ATF4, i = 1)$y) + 0.5, 
     step.increase = 0.1
-  )+ labs(title = "Atf4") + theme(plot.title = element_text(size = 40, hjust = 0.5, face = "bold"), 
+  )+ labs(title = "ATF4") + theme(plot.title = element_text(size = 40, hjust = 0.5, face = "bold"), 
                                   plot.title.position = "plot")
+
 ggsave("output/11_viper_output/violin_ATF4.png", plot = violin_ATF4, dpi = 600, width = 6, height = 6)
 
 
@@ -570,17 +581,18 @@ tf_for_violin$condition <- condition
 violin_order <- c("Non_SjD", "Lower_Severity", "Higher_Severity")
 tf_for_violin<- tf_for_violin %>% mutate(condition = factor(condition, levels = violin_order))
 
-y_max <- max(tf_for_violin$viper_activity_score)
-
 violin_MYOCD <- ggplot(tf_for_violin, aes(x = condition, y = viper_activity_score)) + geom_violin(alpha = 0.5, trim = FALSE) +
-  geom_jitter(width = 0.15, height = 0, size = 2, alpha = 1) + theme_minimal() +
+  geom_jitter(width = 0.15, height = 0, size = 2, alpha = 1) + theme_minimal()
+
+violin_MYOCD <- violin_MYOCD +
   stat_pvalue_manual(
     data = limma_res_graph, 
     label = "p.value.signif", 
-    y.position = y_max + 0.2, 
+    y.position = max(layer_data(violin_MYOCD, i = 1)$y) + 0.5, 
     step.increase = 0.1
-  )+ labs(title = "Myocd") + theme(plot.title = element_text(size = 40, hjust = 0.5, face = "bold"), 
+  )+ labs(title = "MYOCD") + theme(plot.title = element_text(size = 40, hjust = 0.5, face = "bold"), 
                                   plot.title.position = "plot")
+
 ggsave("output/11_viper_output/violin_MYOCD.png", plot = violin_MYOCD, dpi = 600, width = 6, height = 6)
 
 

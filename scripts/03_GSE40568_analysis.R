@@ -6,6 +6,8 @@
 source("scripts/00_libraries.R")
 
 #load in .CEL files
+#IgG4-related disease patient samples were excluded (GSE1389613, GSE1389614, 
+#GSE1389615, GSE1389616, GSE1389617)
 cel_folder <- "data/raw/GSE40568_RAW"
 cel_files <- list.celfiles(cel_folder, full.names = TRUE)
 

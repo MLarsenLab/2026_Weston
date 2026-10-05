@@ -16,22 +16,22 @@ adata <- read_h5ad("data/processed/salivaryscrna.h5ad")
 #extract linearized data
 raw_mat <- expm1(adata$X)
 
-# Transpose and convert explicit sparse matrix format
+#transpose and convert explicit sparse matrix format
 expr_matrix <- Matrix::t(raw_mat)
 expr_matrix <- as(expr_matrix, "CsparseMatrix") 
 
-#Check DIMENSIONS instead of names (because names are currently NULL)
+#check DIMENSIONS instead of names (because names are currently NULL)
 stopifnot(nrow(adata$var) == nrow(expr_matrix))
 stopifnot(nrow(adata$obs) == ncol(expr_matrix))
 
-# 3. Assign the names safely
+#assign names
 rownames(expr_matrix) <- rownames(adata$raw$var)
 colnames(expr_matrix) <- rownames(adata$obs)
 
 meta_data <- as.data.frame(adata$obs)
 rownames(meta_data) <- rownames(adata$obs)
 
-# Create Seurat object with true raw counts
+#create Seurat object with true raw counts
 seu <- CreateSeuratObject(counts = expr_matrix, meta.data = meta_data)
 DefaultAssay(seu) <- "RNA"
 Idents(seu) <- "cell_type"

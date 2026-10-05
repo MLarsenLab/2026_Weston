@@ -235,10 +235,10 @@ sum(results_HighervsNon$Expression == "Down", na.rm = TRUE)
 # Run GSEA ----------------------------------------------------------------
 
 #make lists of all results t statistic and symbol
-ranked_genes_LowervsNon <- setNames(results_LowervsNon$t, results_LowervsNon$SYMBOL)
-ranked_genes_HighervsLower <- setNames(results_HighervsLower$t, results_HighervsLower$SYMBOL)
-ranked_genes_HighervsNon <- setNames(results_HighervsNon$t, results_HighervsNon$SYMBOL)
-ranked_genes_broad <- setNames(results_SjDvsNon$t, results_SjDvsNon$SYMBOL)
+ranked_genes_LowervsNon <- setNames(results_LowervsNon$t, rownames(results_LowervsNon))
+ranked_genes_HighervsLower <- setNames(results_HighervsLower$t, rownames(results_HighervsLower))
+ranked_genes_HighervsNon <- setNames(results_HighervsNon$t, rownames(results_HighervsNon))
+ranked_genes_broad <- setNames(results_SjDvsNon$t, rownames(results_SjDvsNon))
 
 #sort the lists by t statistic
 ranked_genes_LowervsNon <- sort(ranked_genes_LowervsNon, decreasing = TRUE)
@@ -324,19 +324,19 @@ ggsave("output/06_merged_output/merged_broad_gsea_dotplot.png", plot = merged_br
 
 #visualize the hallmark enriched pathways by LogFC using ridgeplot function
 merged_LowervsNon_gsea_ridgeplot <- ridgeplot(gsea_res_LowervsNon) + 
-  labs(x = "LogFC", y = "Hallmark Gene Sets") + theme(axis.text.y = element_text(size = 6), axis.text.x = element_text(size = 8))
+  labs(x = "t-statistic", y = "Hallmark Gene Sets") + theme(axis.text.y = element_text(size = 6), axis.text.x = element_text(size = 8))
 ggsave("output/06_merged_output/merged_LowervsNon_gsea_ridgeplot.png", plot = merged_LowervsNon_gsea_ridgeplot, dpi = 600, width = 8, height = 6)
 
 merged_HighervsLower_gsea_ridgeplot <- ridgeplot(gsea_res_HighervsLower) + 
-  labs(x = "LogFC", y = "Hallmark Gene Sets") + theme(axis.text.y = element_text(size = 6), axis.text.x = element_text(size = 8))
+  labs(x = "t-statistic", y = "Hallmark Gene Sets") + theme(axis.text.y = element_text(size = 6), axis.text.x = element_text(size = 8))
 ggsave("output/06_merged_output/merged_HighervsLower_gsea_ridgeplot.png", plot = merged_HighervsLower_gsea_ridgeplot, dpi = 600, width = 8, height = 6)
 
 merged_HighervsNon_gsea_ridgeplot <- ridgeplot(gsea_res_HighervsNon) + 
-  labs(x = "LogFC", y = "Hallmark Gene Sets") + theme(axis.text.y = element_text(size = 6), axis.text.x = element_text(size = 8))
+  labs(x = "t-statistic", y = "Hallmark Gene Sets") + theme(axis.text.y = element_text(size = 6), axis.text.x = element_text(size = 8))
 ggsave("output/06_merged_output/merged_HighervsNon_gsea_ridgeplot.png", plot = merged_HighervsNon_gsea_ridgeplot, dpi = 600, width = 8, height = 6)
 
 merged_broad_gsea_ridgeplot <- ridgeplot(gsea_res_broad) + 
-  labs(x = "LogFC", y = "Hallmark Gene Sets") + theme(axis.text.y = element_text(size = 6), axis.text.x = element_text(size = 8))
+  labs(x = "t-statistic", y = "Hallmark Gene Sets") + theme(axis.text.y = element_text(size = 6), axis.text.x = element_text(size = 8))
 ggsave("output/06_merged_output/merged_broad_gsea_ridgeplot.png", plot = merged_broad_gsea_ridgeplot, dpi = 600, width = 8, height = 6)
 
 # Batch Correction and PCA ------------------------------------------------
@@ -350,8 +350,17 @@ pca_data_before <- data.frame(
   Platform = batch,      
   Condition = broader_condition   
 )
-pcaplot1 <- ggplot(pca_data_before, aes(x = PC1, y = PC2, color = Platform, shape = Condition)) + geom_point(size = 3) +
-  theme_minimal() + labs(x = paste0("PC1: ", round(percent_var[1]*100, 1), "% variance"), y = paste0("PC2: ", round(percent_var[2]*100, 1), "% variance"))
+
+percent_var <- pca_before$sdev^2 / sum(pca_before$sdev^2) * 100
+
+pcaplot1 <- ggplot(pca_data_before, aes(x = PC1, y = PC2, color = Platform, shape = Condition)) + 
+  geom_point(size = 3) +
+  theme_minimal() + 
+  labs(
+    x = paste0("PC1: ", round(percent_var[1], 1), "% variance"), 
+    y = paste0("PC2: ", round(percent_var[2], 1), "% variance")
+  )
+
 ggsave("output/06_merged_output/merged_pca_beforecorrect.png", plot = pcaplot1, dpi = 600, width = 8, height = 6)
 
 
@@ -363,6 +372,7 @@ expr_batchcorrected <- ComBat(dat = expr_combined, batch = batch, mod = mod, par
 
 #run a pca after batch correction
 pca_after <- prcomp(t(expr_batchcorrected), scale. = TRUE)
+
 pca_data_after <- data.frame(
   Sample = rownames(pca_after$x),
   PC1 = pca_after$x[, 1],
@@ -370,8 +380,10 @@ pca_data_after <- data.frame(
   Platform = batch,      
   Condition = broader_condition   
 )
+percent_var <- pca_after$sdev^2 / sum(pca_after$sdev^2) * 100
+
 pcaplot2 <- ggplot(pca_data_after, aes(x = PC1, y = PC2, color = Platform, shape = Condition)) + geom_point(size = 3) +
-  theme_minimal() + labs(x = paste0("PC1: ", round(percent_var[1]*100, 1), "% variance"), y = paste0("PC2: ", round(percent_var[2]*100, 1), "% variance"))
+  theme_minimal() + labs(x = paste0("PC1: ", round(percent_var[1], 1), "% variance"), y = paste0("PC2: ", round(percent_var[2], 1), "% variance"))
 ggsave("output/06_merged_output/merged_pca_aftercorrect.png", plot = pcaplot2, dpi = 600, width = 8, height = 6)
 
 saveRDS(expr_batchcorrected, "data_intermediate/06_expr_batchcorrected")
@@ -841,9 +853,7 @@ connectplot <- cnetplot(edox, foldChange=geneList)
 ggsave("output/06_merged_output/merged_cnetplot_HighervsNonup.png", plot = connectplot, dpi = 600, width = 12, height = 6)
 
 
-# Violin plots (Would be better served by a looping function but currently still in flux) ------------------------------------------------------------
-
-#For now I will just make the top 3 hits for each per the viper stuff
+# Violin plots ------------------------------------------------------------
 
 #Cxcl9
 p_LowervsNon <- results_LowervsNon["CXCL9", "adj.P.Val"]
@@ -859,17 +869,18 @@ colnames(top_deg)[1] = "expression"
 top_deg$condition <- condition
 violin_order <- c("Non_SjD", "Lower_Severity", "Higher_Severity")
 
-y_max <- max(top_deg$expression)
-
 top_deg_ordered <- top_deg %>% mutate(condition = factor(condition, levels = violin_order))
+
 violin_CXCL9 <- ggplot(top_deg_ordered, aes(x = condition, y = expression)) + geom_violin(alpha = 0.5, trim = FALSE) +
-  geom_jitter(width = 0.15, height = 0, size = 2, alpha = 1) + theme_minimal() +
+  geom_jitter(width = 0.15, height = 0, size = 2, alpha = 1) + theme_minimal()
+
+violin_CXCL9 <- violin_CXCL9 +
   stat_pvalue_manual(
     data = limma_res_graph, 
     label = "p.value.signif", 
-    y.position = y_max + 0.2, 
+    y.position = max(layer_data(violin_CXCL9, i = 1)$y) + 0.5, 
     step.increase = 0.1
-  )+ labs(title = "Cxcl9") + theme(plot.title = element_text(size = 40, hjust = 0.5, face = "bold"), 
+  )+ labs(title = "CXCL9") + theme(plot.title = element_text(size = 40, hjust = 0.5, face = "bold"), 
                                   plot.title.position = "plot")
 ggsave("output/06_merged_output/violin_Cxcl9.png", plot = violin_CXCL9, dpi = 600, width = 6, height = 6)
 
@@ -889,16 +900,16 @@ top_deg$condition <- condition
 violin_order <- c("Non_SjD", "Lower_Severity", "Higher_Severity")
 top_deg_ordered <- top_deg %>% mutate(condition = factor(condition, levels = violin_order))
 
-y_max <- max(top_deg$expression)
-
 violin_IFI44L <- ggplot(top_deg_ordered, aes(x = condition, y = expression)) + geom_violin(alpha = 0.5, trim = FALSE) +
-  geom_jitter(width = 0.15, height = 0, size = 2, alpha = 1) + theme_minimal() +
+  geom_jitter(width = 0.15, height = 0, size = 2, alpha = 1) + theme_minimal()
+
+violin_IFI44L <- violin_IFI44L +
   stat_pvalue_manual(
     data = limma_res_graph, 
     label = "p.value.signif", 
-    y.position = y_max + 0.2, 
+    y.position = max(layer_data(violin_IFI44L, i = 1)$y) + 0.5, 
     step.increase = 0.1
-  )+ labs(title = "Ifi44l") + theme(plot.title = element_text(size = 40, hjust = 0.5, face = "bold"), 
+  )+ labs(title = "IFI44L") + theme(plot.title = element_text(size = 40, hjust = 0.5, face = "bold"), 
                                    plot.title.position = "plot")
 ggsave("output/06_merged_output/violin_Ifi44l.png", plot = violin_IFI44L, dpi = 600, width = 6, height = 6)
 
@@ -917,17 +928,19 @@ top_deg$condition <- condition
 violin_order <- c("Non_SjD", "Lower_Severity", "Higher_Severity")
 top_deg_ordered <- top_deg %>% mutate(condition = factor(condition, levels = violin_order))
 
-y_max <- max(top_deg$expression)
 
 violin_IFI44 <- ggplot(top_deg_ordered, aes(x = condition, y = expression)) + geom_violin(alpha = 0.5, trim = FALSE) +
-  geom_jitter(width = 0.15, height = 0, size = 2, alpha = 1) + theme_minimal() +
+  geom_jitter(width = 0.15, height = 0, size = 2, alpha = 1) + theme_minimal()
+
+violin_IFI44 <- violin_IFI44 +
   stat_pvalue_manual(
     data = limma_res_graph, 
     label = "p.value.signif", 
-    y.position = y_max + 0.2, 
+    y.position = max(layer_data(violin_IFI44, i = 1)$y) + 0.5, 
     step.increase = 0.1
-  )+ labs(title = "Ifi44") + theme(plot.title = element_text(size = 40, hjust = 0.5, face = "bold"), 
+  )+ labs(title = "IFI44") + theme(plot.title = element_text(size = 40, hjust = 0.5, face = "bold"), 
                                     plot.title.position = "plot")
+
 ggsave("output/06_merged_output/violin_Ifi44.png", plot = violin_IFI44, dpi = 600, width = 6, height = 6)
 
 #CCL18
@@ -945,16 +958,17 @@ top_deg$condition <- condition
 violin_order <- c("Non_SjD", "Lower_Severity", "Higher_Severity")
 top_deg_ordered <- top_deg %>% mutate(condition = factor(condition, levels = violin_order))
 
-y_max <- max(top_deg$expression)
 
 violin_CCL18 <- ggplot(top_deg_ordered, aes(x = condition, y = expression)) + geom_violin(alpha = 0.5, trim = FALSE) +
-  geom_jitter(width = 0.15, height = 0, size = 2, alpha = 1) + theme_minimal() +
+  geom_jitter(width = 0.15, height = 0, size = 2, alpha = 1) + theme_minimal()
+
+violin_CCL18 <- violin_CCL18 +
   stat_pvalue_manual(
     data = limma_res_graph, 
     label = "p.value.signif", 
-    y.position = y_max + 0.2, 
+    y.position = max(layer_data(violin_CCL18, i = 1)$y) + 0.5, 
     step.increase = 0.1
-  )+ labs(title = "Ccl18") + theme(plot.title = element_text(size = 40, hjust = 0.5, face = "bold"), 
+  )+ labs(title = "CCL18") + theme(plot.title = element_text(size = 40, hjust = 0.5, face = "bold"), 
                                     plot.title.position = "plot")
 ggsave("output/06_merged_output/violin_ccl18.png", plot = violin_CCL18, dpi = 600, width = 6, height = 6)
 
@@ -974,16 +988,16 @@ top_deg$condition <- condition
 violin_order <- c("Non_SjD", "Lower_Severity", "Higher_Severity")
 top_deg_ordered <- top_deg %>% mutate(condition = factor(condition, levels = violin_order))
 
-y_max <- max(top_deg$expression)
-
 violin_IGSF6 <- ggplot(top_deg_ordered, aes(x = condition, y = expression)) + geom_violin(alpha = 0.5, trim = FALSE) +
-  geom_jitter(width = 0.15, height = 0, size = 2, alpha = 1) + theme_minimal() +
+  geom_jitter(width = 0.15, height = 0, size = 2, alpha = 1) + theme_minimal()
+
+violin_IGSF6 <- violin_IGSF6 +
   stat_pvalue_manual(
     data = limma_res_graph, 
     label = "p.value.signif", 
-    y.position = y_max + 0.2, 
+    y.position = max(layer_data(violin_IGSF6, i = 1)$y) + 0.5, 
     step.increase = 0.1
-  )+ labs(title = "Igsf6") + theme(plot.title = element_text(size = 40, hjust = 0.5, face = "bold"), 
+  )+ labs(title = "IGSF6") + theme(plot.title = element_text(size = 40, hjust = 0.5, face = "bold"), 
                                     plot.title.position = "plot")
 ggsave("output/06_merged_output/violin_IGSF6.png", plot = violin_IGSF6, dpi = 600, width = 6, height = 6)
 
@@ -1002,17 +1016,18 @@ top_deg$condition <- condition
 violin_order <- c("Non_SjD", "Lower_Severity", "Higher_Severity")
 top_deg_ordered <- top_deg %>% mutate(condition = factor(condition, levels = violin_order))
 
-y_max <- max(top_deg$expression)
-
 violin_ADAMDEC1 <- ggplot(top_deg_ordered, aes(x = condition, y = expression)) + geom_violin(alpha = 0.5, trim = FALSE) +
-  geom_jitter(width = 0.15, height = 0, size = 2, alpha = 1) + theme_minimal() +
+  geom_jitter(width = 0.15, height = 0, size = 2, alpha = 1) + theme_minimal()
+
+violin_ADAMDEC1 <- violin_ADAMDEC1 +
   stat_pvalue_manual(
     data = limma_res_graph, 
     label = "p.value.signif", 
-    y.position = y_max + 0.2, 
+    y.position = max(layer_data(violin_ADAMDEC1, i = 1)$y) + 0.5, 
     step.increase = 0.1
-  )+ labs(title = "Adamdec1") + theme(plot.title = element_text(size = 40, hjust = 0.5, face = "bold"), 
-                                  plot.title.position = "plot")
+  )+ labs(title = "ADAMDEC1") + theme(plot.title = element_text(size = 40, hjust = 0.5, face = "bold"), 
+                                   plot.title.position = "plot")
+
 ggsave("output/06_merged_output/violin_ADAMDEC1.png", plot = violin_ADAMDEC1, dpi = 600, width = 6, height = 6)
 
 #DOWN TFs
@@ -1032,17 +1047,17 @@ top_deg$condition <- condition
 violin_order <- c("Non_SjD", "Lower_Severity", "Higher_Severity")
 top_deg_ordered <- top_deg %>% mutate(condition = factor(condition, levels = violin_order))
 
-y_max <- max(top_deg$expression)
-
 violin_KLK1 <- ggplot(top_deg_ordered, aes(x = condition, y = expression)) + geom_violin(alpha = 0.5, trim = FALSE) +
-  geom_jitter(width = 0.15, height = 0, size = 2, alpha = 1) + theme_minimal() +
+  geom_jitter(width = 0.15, height = 0, size = 2, alpha = 1) + theme_minimal()
+
+violin_KLK1 <- violin_KLK1 +
   stat_pvalue_manual(
     data = limma_res_graph, 
     label = "p.value.signif", 
-    y.position = y_max + 0.2, 
+    y.position = max(layer_data(violin_KLK1, i = 1)$y) + 0.5, 
     step.increase = 0.1
-  )+ labs(title = "Klk1") + theme(plot.title = element_text(size = 40, hjust = 0.5, face = "bold"), 
-                                  plot.title.position = "plot")
+  )+ labs(title = "KLK1") + theme(plot.title = element_text(size = 40, hjust = 0.5, face = "bold"), 
+                                      plot.title.position = "plot")
 ggsave("output/06_merged_output/violin_KLK1.png", plot = violin_KLK1, dpi = 600, width = 6, height = 6)
 
 #Calml5
@@ -1060,16 +1075,16 @@ top_deg$condition <- condition
 violin_order <- c("Non_SjD", "Lower_Severity", "Higher_Severity")
 top_deg_ordered <- top_deg %>% mutate(condition = factor(condition, levels = violin_order))
 
-y_max <- max(top_deg$expression)
-
 violin_CALML5 <- ggplot(top_deg_ordered, aes(x = condition, y = expression)) + geom_violin(alpha = 0.5, trim = FALSE) +
-  geom_jitter(width = 0.15, height = 0, size = 2, alpha = 1) + theme_minimal() +
+  geom_jitter(width = 0.15, height = 0, size = 2, alpha = 1) + theme_minimal()
+
+violin_CALML5 <- violin_CALML5 +
   stat_pvalue_manual(
     data = limma_res_graph, 
     label = "p.value.signif", 
-    y.position = y_max + 0.2, 
+    y.position = max(layer_data(violin_CALML5, i = 1)$y) + 0.5, 
     step.increase = 0.1
-  )+ labs(title = "Calml5") + theme(plot.title = element_text(size = 40, hjust = 0.5, face = "bold"), 
+  )+ labs(title = "CALML5") + theme(plot.title = element_text(size = 40, hjust = 0.5, face = "bold"), 
                                   plot.title.position = "plot")
 ggsave("output/06_merged_output/violin_CALML5.png", plot = violin_CALML5, dpi = 600, width = 6, height = 6)
 
@@ -1088,17 +1103,17 @@ top_deg$condition <- condition
 violin_order <- c("Non_SjD", "Lower_Severity", "Higher_Severity")
 top_deg_ordered <- top_deg %>% mutate(condition = factor(condition, levels = violin_order))
 
-y_max <- max(top_deg$expression)
-
 violin_METRN <- ggplot(top_deg_ordered, aes(x = condition, y = expression)) + geom_violin(alpha = 0.5, trim = FALSE) +
-  geom_jitter(width = 0.15, height = 0, size = 2, alpha = 1) + theme_minimal() +
+  geom_jitter(width = 0.15, height = 0, size = 2, alpha = 1) + theme_minimal()
+
+violin_METRN <- violin_METRN +
   stat_pvalue_manual(
     data = limma_res_graph, 
     label = "p.value.signif", 
-    y.position = y_max + 0.2, 
+    y.position = max(layer_data(violin_METRN, i = 1)$y) + 0.5, 
     step.increase = 0.1
-  )+ labs(title = "Metrn") + theme(plot.title = element_text(size = 40, hjust = 0.5, face = "bold"), 
-                                      plot.title.position = "plot")
+  )+ labs(title = "METRN") + theme(plot.title = element_text(size = 40, hjust = 0.5, face = "bold"), 
+                                    plot.title.position = "plot")
 ggsave("output/06_merged_output/violin_METRN.png", plot = violin_METRN, dpi = 600, width = 6, height = 6)
 
 #ITLN1
@@ -1116,17 +1131,18 @@ top_deg$condition <- condition
 violin_order <- c("Non_SjD", "Lower_Severity", "Higher_Severity")
 top_deg_ordered <- top_deg %>% mutate(condition = factor(condition, levels = violin_order))
 
-y_max <- max(top_deg$expression)
-
 violin_ITLN1 <- ggplot(top_deg_ordered, aes(x = condition, y = expression)) + geom_violin(alpha = 0.5, trim = FALSE) +
-  geom_jitter(width = 0.15, height = 0, size = 2, alpha = 1) + theme_minimal() +
+  geom_jitter(width = 0.15, height = 0, size = 2, alpha = 1) + theme_minimal()
+
+violin_ITLN1 <- violin_ITLN1 +
   stat_pvalue_manual(
     data = limma_res_graph, 
     label = "p.value.signif", 
-    y.position = y_max + 0.2, 
+    y.position = max(layer_data(violin_ITLN1, i = 1)$y) + 0.5, 
     step.increase = 0.1
-  )+ labs(title = "Itln1") + theme(plot.title = element_text(size = 40, hjust = 0.5, face = "bold"), 
+  )+ labs(title = "ITLN1") + theme(plot.title = element_text(size = 40, hjust = 0.5, face = "bold"), 
                                     plot.title.position = "plot")
+
 ggsave("output/06_merged_output/violin_ITLN1.png", plot = violin_ITLN1, dpi = 600, width = 6, height = 6)
 
 #TAC1
@@ -1144,17 +1160,18 @@ top_deg$condition <- condition
 violin_order <- c("Non_SjD", "Lower_Severity", "Higher_Severity")
 top_deg_ordered <- top_deg %>% mutate(condition = factor(condition, levels = violin_order))
 
-y_max <- max(top_deg$expression)
-
 violin_TAC1 <- ggplot(top_deg_ordered, aes(x = condition, y = expression)) + geom_violin(alpha = 0.5, trim = FALSE) +
-  geom_jitter(width = 0.15, height = 0, size = 2, alpha = 1) + theme_minimal() +
+  geom_jitter(width = 0.15, height = 0, size = 2, alpha = 1) + theme_minimal()
+
+violin_TAC1 <- violin_TAC1 +
   stat_pvalue_manual(
     data = limma_res_graph, 
     label = "p.value.signif", 
-    y.position = y_max + 0.2, 
+    y.position = max(layer_data(violin_TAC1, i = 1)$y) + 0.5, 
     step.increase = 0.1
-  )+ labs(title = "Tac1") + theme(plot.title = element_text(size = 40, hjust = 0.5, face = "bold"), 
-                                  plot.title.position = "plot")
+  )+ labs(title = "TAC1") + theme(plot.title = element_text(size = 40, hjust = 0.5, face = "bold"), 
+                                    plot.title.position = "plot")
+
 ggsave("output/06_merged_output/violin_TAC1.png", plot = violin_TAC1, dpi = 600, width = 6, height = 6)
 
 #MSMB
@@ -1172,16 +1189,16 @@ top_deg$condition <- condition
 violin_order <- c("Non_SjD", "Lower_Severity", "Higher_Severity")
 top_deg_ordered <- top_deg %>% mutate(condition = factor(condition, levels = violin_order))
 
-y_max <- max(top_deg$expression)
-
 violin_MSMB <- ggplot(top_deg_ordered, aes(x = condition, y = expression)) + geom_violin(alpha = 0.5, trim = FALSE) +
-  geom_jitter(width = 0.15, height = 0, size = 2, alpha = 1) + theme_minimal() +
+  geom_jitter(width = 0.15, height = 0, size = 2, alpha = 1) + theme_minimal()
+
+violin_MSMB <- violin_MSMB +
   stat_pvalue_manual(
     data = limma_res_graph, 
     label = "p.value.signif", 
-    y.position = y_max + 0.2, 
+    y.position = max(layer_data(violin_MSMB, i = 1)$y) + 0.5, 
     step.increase = 0.1
-  )+ labs(title = "Msmb") + theme(plot.title = element_text(size = 40, hjust = 0.5, face = "bold"), 
-                                        plot.title.position = "plot")
+  )+ labs(title = "MSMB") + theme(plot.title = element_text(size = 40, hjust = 0.5, face = "bold"), 
+                                    plot.title.position = "plot")
 ggsave("output/06_merged_output/violin_MSMB.png", plot = violin_MSMB, dpi = 600, width = 6, height = 6)
 

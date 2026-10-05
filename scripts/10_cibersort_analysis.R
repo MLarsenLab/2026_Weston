@@ -6,25 +6,11 @@
 #Downloaded files from CIBERSORTx (results of both lm22 and custom matrices)
 source("scripts/00_libraries.R")
 
-ciberdata_lm22 <- read.csv("data/processed/Finalmix_lm22.csv")
-ciberdata_msg <- read.csv("data/processed/Final_msg.csv")
+ciberdata_lm22 <- read.csv("data/processed/ResultsofLM22sigmatrixCIBERSORT.csv")
+ciberdata_msg <- read.csv("data/processed/ResultsofMSGsigmatrixCIBERSORT.csv")
+condition <- readRDS("data_intermediate/06_condition_vector.rds")
 # script ------------------------------------------------------------------
-#cibersort was run on old ordering of samples
-condition <- c(rep("Non_SjD", 6), 
-               rep("Lower_Severity", 6), 
-               rep("Non_SjD", 5), 
-               rep("Lower_Severity", 7),
-               rep("Higher_Severity", 3),
-               rep("Lower_Severity", 7), 
-               rep("Higher_Severity", 1),
-               rep("Non_SjD", 6),
-               rep("Lower_Severity", 1),
-               rep("Higher_Severity", 1),
-               rep("Lower_Severity", 3),
-               rep("Non_SjD", 3),
-               rep("Lower_Severity", 1),
-               rep("Higher_Severity", 1),
-               rep("Non_SjD", 2))
+
 #factorize the condition vector so that the columns are ordered within themselves
 condition_vec = factor(condition, levels = c("Non_SjD", "Lower_Severity", "Higher_Severity"))
 
@@ -62,22 +48,20 @@ stat_results_msg <- clean_data_msg %>%
   add_significance("p.adj") %>%
   add_xy_position(x = "Cell_Type", step.increase = 0.05)
 
-
 #make cleaned names for cell type categories to improve graphing
 clean_names <- c("acinar cell", "adult skeletal muscle myoblast", "B cell", "blood vessel endothelial cell",
                   "CD4+ helper T cell", "CD8+ alpha beta T cell", "dendritic cell", "endothelial cell of lymphatic vessel",
                  "fibroblast", "ionocyte", "keratinocyte", "macrophage", "mural cell", "myoepithelial cell",
                   "natural killer cell", "neutrophil", "plasma cell", "salivary gland glandular cell")
 
-#make stacked barchart for each sample
-sorted_bar <- clean_data_msg[order(clean_data_msg$Condition), ]
-sorted_bar$Mixture <- factor(sorted_bar$Mixture, levels = unique(sorted_bar$Mixture))
+sample_order <- unique(as.character(clean_data_msg$Mixture))
 
-#Extract one row per sample with x and y coordinates for the tile
+sorted_bar$Mixture <- factor(sorted_bar$Mixture, levels = sample_order)
+
 anno_data <- unique(sorted_bar[, c("Mixture", "Condition")])
-anno_data$y_pos <- -0.05  # Place tile just below the 0 baseline
+anno_data$Mixture <- factor(anno_data$Mixture, levels = sample_order)
+anno_data$y_pos <- -0.025
 
-#Plot with ggnewscale to allow two separate fill scales
 stacked_bar <- ggplot(sorted_bar, aes(x = Mixture, y = Fraction, fill = Cell_Type)) +
   geom_col() +
   new_scale_fill() +
@@ -88,11 +72,16 @@ stacked_bar <- ggplot(sorted_bar, aes(x = Mixture, y = Fraction, fill = Cell_Typ
     inherit.aes = FALSE
   ) +
   scale_fill_manual(values = anno_colors_full) +
+  scale_x_discrete(limits = sample_order) +
+  scale_y_continuous(expand = expansion(mult = c(0, 0.05))) +
   labs(y = "Relative Fraction", x = "Sample") +
-  theme(axis.text.x = element_text(angle = 90, hjust = 1))
+  theme_minimal() +
+  theme(
+    axis.text.x = element_text(angle = 90, hjust = 1, vjust = 0.5),
+    panel.grid.minor.x = element_blank()
+  )
 
 ggsave("output/10_cibersort_analysis_output/stacked_barplot_cibersort.png", plot = stacked_bar, dpi = 600, width = 8, height = 6)
-
 #Make boxplots representing each dataset
 
 boxplot_lm22 <- ggboxplot(clean_data_lm22, x = "Cell_Type", y = "Fraction", color = "Condition", add = "jitter") + 

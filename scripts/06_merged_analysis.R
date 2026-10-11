@@ -399,7 +399,7 @@ focus_scores <- c("0", "0", "0", "0", "0", "0", #Healthy ClariomD
                   "<=2", "<=2", "<=2", "<=2", "<=2", "<=2", "<=2", "<=2", #GSE127952
                   "0", "0", "0", "0", "0", "0")  
 
-tarpley_scores <- c(NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, #our data
+tarpley_scores <- c(NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, #Our ClariomD data
                     "3-4", "3-4", "0","0","0","0","0", "1","1","1","1","1", "2", "2", "2", #GSE23117
                     NA, NA, NA, NA, NA, NA, NA, NA, #GSE40568
                     NA, NA, NA, NA,#GSE80805

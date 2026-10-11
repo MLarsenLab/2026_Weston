@@ -81,7 +81,7 @@ stacked_bar <- ggplot(sorted_bar, aes(x = Mixture, y = Fraction, fill = Cell_Typ
     panel.grid.minor.x = element_blank()
   )
 
-ggsave("output/10_cibersort_analysis_output/stacked_barplot_cibersort.png", plot = stacked_bar, dpi = 600, width = 8, height = 6)
+ggsave("output/10_cibersort_analysis_output/stacked_barplot_cibersort.png", plot = stacked_bar, dpi = 600, width = 10, height = 6)
 #Make boxplots representing each dataset
 
 boxplot_lm22 <- ggboxplot(clean_data_lm22, x = "Cell_Type", y = "Fraction", color = "Condition", add = "jitter") + 

@@ -29,6 +29,7 @@ library(igraph)
 library(ggraph)
 library(enrichplot)
 library(ggnewscale)
+library(dendextend)
 
 #main bioinformatics tools
 library(limma)

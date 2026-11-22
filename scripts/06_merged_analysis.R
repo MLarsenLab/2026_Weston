@@ -419,24 +419,48 @@ condition_noHigher <- condition[!condition %in% c("Higher_Severity")]
 condition_noNon <- condition[!condition %in% c("Non_SjD")]
 condition_noLower <- condition[!condition %in% c("Lower_Severity")]
 
-#calcuHigher variance for each gene and pick the top 1000
+
+# Calculate variance for each gene and pick the top 1000
 gene_variance <- apply(expr_batchcorrected, 1, var)
 top_genes_heatmap <- expr_batchcorrected[order(gene_variance, decreasing = TRUE)[1:1000], ]
-anno_data <- data.frame(Condition = condition, Focus_Score = focus_scores, Tarpley_Score = tarpley_scores, row.names = colnames(top_genes_heatmap))
+anno_data <- data.frame(Condition = condition,
+                        Focus_Score = focus_scores,
+                        Tarpley_Score = tarpley_scores,
+                        row.names = colnames(top_genes_heatmap))
 
-#create the heatmap with this filtered, manageable dataset
-png(filename = "output/06_merged_output/merged_clustered_heatmap.png", 
-    width = 10, 
-    height = 6, 
-    units = "in", 
-    res = 600) 
+#run pheatmap silently to gain the row-scaled, ward.D2 column tree
+tmp_hm <- pheatmap(top_genes_heatmap,
+                   scale = "row",
+                   clustering_method = "ward.D2",
+                   silent = TRUE)
 
-mergedheatmap <- pheatmap(top_genes_heatmap, 
-                           scale = "row", 
-                           clustering_method = "ward.D2", 
-                           show_rownames = FALSE, 
-                           annotation_col = anno_data,
-                           annotation_colors = anno_colors_full)
+#compute the optimal leaf order (Non_SjD left, Higher_Severity right)
+other_levels <- setdiff(unique(as.character(anno_data$Condition)),
+                        c("Non_SjD", "Higher_Severity"))
+cond_order <- factor(anno_data$Condition,
+                     levels = c("Non_SjD", other_levels, "Higher_Severity"))
+
+dend_rot <- reorder(as.dendrogram(tmp_hm$tree_col),
+                    wts = as.numeric(cond_order),
+                    agglo.FUN = mean)
+
+#Rotate the original hclust object directly (keeps $labels in original order)
+hc_col_rot <- dendextend::rotate(tmp_hm$tree_col, order = labels(dend_rot))
+
+#Plot using the untouched matrix and anno_data
+png(filename = "output/06_merged_output/merged_clustered_heatmap.png",
+    width = 10,
+    height = 6,
+    units = "in",
+    res = 600)
+
+mergedheatmap <- pheatmap(top_genes_heatmap,
+                          scale = "row",
+                          clustering_method = "ward.D2",
+                          cluster_cols = hc_col_rot,
+                          show_rownames = FALSE,
+                          annotation_col = anno_data,
+                          annotation_colors = anno_colors_full)
 
 dev.off()
 

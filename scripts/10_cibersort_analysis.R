@@ -56,12 +56,17 @@ clean_names <- c("acinar cell", "adult skeletal muscle myoblast", "B cell", "blo
 
 sample_order <- unique(as.character(clean_data_msg$Mixture))
 
+sorted_bar <- clean_data_msg %>% arrange(Condition, Mixture)
+
+sample_order <- unique(as.character(sorted_bar$Mixture))
+
 sorted_bar$Mixture <- factor(sorted_bar$Mixture, levels = sample_order)
+
+levels(sorted_bar$Cell_Type) <- clean_names 
 
 anno_data <- unique(sorted_bar[, c("Mixture", "Condition")])
 anno_data$Mixture <- factor(anno_data$Mixture, levels = sample_order)
 anno_data$y_pos <- -0.025
-
 stacked_bar <- ggplot(sorted_bar, aes(x = Mixture, y = Fraction, fill = Cell_Type)) +
   geom_col() +
   new_scale_fill() +
@@ -82,6 +87,44 @@ stacked_bar <- ggplot(sorted_bar, aes(x = Mixture, y = Fraction, fill = Cell_Typ
   )
 
 ggsave("output/10_cibersort_analysis_output/stacked_barplot_cibersort.png", plot = stacked_bar, dpi = 600, width = 10, height = 6)
+
+
+
+sample_order <- unique(as.character(clean_data_lm22$Mixture))
+
+sorted_bar <- clean_data_lm22 %>% arrange(Condition, Mixture)
+
+sample_order <- unique(as.character(sorted_bar$Mixture))
+
+sorted_bar$Mixture <- factor(sorted_bar$Mixture, levels = sample_order)
+
+anno_data <- unique(sorted_bar[, c("Mixture", "Condition")])
+anno_data$Mixture <- factor(anno_data$Mixture, levels = sample_order)
+anno_data$y_pos <- -0.025
+stacked_bar <- ggplot(sorted_bar, aes(x = Mixture, y = Fraction, fill = Cell_Type)) +
+  geom_col() +
+  new_scale_fill() +
+  geom_tile(
+    data = anno_data, 
+    aes(x = Mixture, y = y_pos, fill = Condition), 
+    height = 0.05, 
+    inherit.aes = FALSE
+  ) +
+  scale_fill_manual(values = anno_colors_full) +
+  scale_x_discrete(limits = sample_order) +
+  scale_y_continuous(expand = expansion(mult = c(0, 0.05))) +
+  labs(y = "Relative Fraction", x = "Sample") +
+  theme_minimal() +
+  theme(
+    axis.text.x = element_text(angle = 90, hjust = 1, vjust = 0.5),
+    panel.grid.minor.x = element_blank()
+  )
+
+ggsave("output/10_cibersort_analysis_output/stacked_barplot_cibersort_lm22.png", plot = stacked_bar, dpi = 600, width = 10, height = 6)
+
+
+
+
 #Make boxplots representing each dataset
 
 boxplot_lm22 <- ggboxplot(clean_data_lm22, x = "Cell_Type", y = "Fraction", color = "Condition", add = "jitter") + 

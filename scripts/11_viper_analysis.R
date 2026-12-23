@@ -9,6 +9,8 @@ condition <- readRDS("data_intermediate/06_condition_vector.rds")
 
 # script ------------------------------------------------------------------
 
+
+
 #Load in the CollecTRI regulons
 net <- readr::read_csv("https://zenodo.org/records/8192729/files/CollecTRI_regulons.csv") %>%
   dplyr::rename(mor = weight) %>%
@@ -38,10 +40,13 @@ activity_matrix <- viper_result %>%
   tibble::column_to_rownames("source") %>%
   as.matrix()
 
-#run limma to contrast groups, just like previous
-group <- factor(condition)
-design <- model.matrix(~0 + group)
-colnames(design) <- levels(group)
+
+pheno_data <- data.frame(group = factor(condition))
+
+design <- model.matrix(~ 0 + ., data = pheno_data)
+
+colnames(design) <- gsub("^group", "", colnames(design))
+
 fit <- lmFit(activity_matrix, design)
 contrasting <- makeContrasts(Lower_Severity_vs_Non_SjD = Lower_Severity - Non_SjD,  
                                  Higher_Severity_vs_Lower_Severity = Higher_Severity - Lower_Severity,       
@@ -55,9 +60,9 @@ tf_result_LowervsNon <- topTable(fit2, coef = "Lower_Severity_vs_Non_SjD", numbe
 tf_result_HighervsNon <- topTable(fit2, coef = "Higher_Severity_vs_Non_SjD", number = Inf, adjust.method = "BH")
 
 
-write.csv(tf_result_HighervsLower, "output/11_viper_output/viper_highervslower.csv", row.names = FALSE)
-write.csv(tf_result_LowervsNon, "output/11_viper_output/viper_lowervsnon.csv", row.names = FALSE)
-write.csv(tf_result_HighervsNon, "output/11_viper_output/viper_highervsnon.csv", row.names = FALSE)
+write.csv(tf_result_HighervsLower, "output/11_viper_output/viper_highervslower.csv", row.names = TRUE)
+write.csv(tf_result_LowervsNon, "output/11_viper_output/viper_lowervsnon.csv", row.names = TRUE)
+write.csv(tf_result_HighervsNon, "output/11_viper_output/viper_highervsnon.csv", row.names = TRUE)
 # LowervsNon results -----------------------------------------------------------
 
 #LowervsNon upregulated tfs
@@ -189,8 +194,8 @@ sig_tfs_HighervsLower_dn <- subset(sig_tfs_HighervsLower, logFC < 0)
 sig_tfs_HighervsNon_up <- subset(sig_tfs_HighervsNon, logFC > 0)
 sig_tfs_HighervsNon_dn <- subset(sig_tfs_HighervsNon, logFC < 0)
 
-compare_viper_up <- list("Lower Severity" = rownames(sig_tfs_LowervsNon_up), "Higher Severity" = rownames(sig_tfs_HighervsLower_up))
-compare_viper_dn <- list("Lower Severity" = rownames(sig_tfs_LowervsNon_dn), "Higher Severity" = rownames(sig_tfs_HighervsLower_dn))
+compare_viper_up <- list("Lower vs Non" = rownames(sig_tfs_LowervsNon_up), "Higher vs Lower" = rownames(sig_tfs_HighervsLower_up))
+compare_viper_dn <- list("Lower vs Non" = rownames(sig_tfs_LowervsNon_dn), "Higher vs Lower" = rownames(sig_tfs_HighervsLower_dn))
 compare_viper_LowerupHigherdn <- list("Lower Severity" = rownames(sig_tfs_LowervsNon_up), "Higher Severity" = rownames(sig_tfs_HighervsLower_dn))
 compare_viper_LowerdnHigherup <- list("Lower Severity" = rownames(sig_tfs_LowervsNon_dn), "Higher Severity" = rownames(sig_tfs_HighervsLower_up))
 
@@ -199,7 +204,7 @@ compare_viper_dn_all <- list("Lower vs Non" = rownames(sig_tfs_LowervsNon_dn), "
 
 ggVennDiagram(compare_viper_up, label_alpha = 0, set_color = "black") + 
   scale_fill_gradient(low = "#F4FAFE", high = "#FF8849") +
-  labs(title = "Overactive TFs in SjD Groups") +
+  labs(title = "Overactive TFs in SjD Groups, p.adj < 0.05") +
   scale_x_continuous(expand = expansion(mult = 0.3))+
   theme(plot.title = element_text(hjust = 0.5, face = "bold"))
 ggsave("output/11_viper_output/overactive_venn.png", dpi = 600, width = 8, height = 6)
@@ -611,7 +616,7 @@ volcano_tf_LowervsNon <- ggplot(data = tf_result_LowervsNon, aes(x = logFC, y = 
   geom_point(alpha = 0.7) + 
   geom_hline(yintercept = -log10(0.05), col = "gray", linetype = 'dashed') +
   scale_color_manual(values = c("Up" = "red", "Down" = "blue", "Not Significant" = "lightgrey")) +
-  theme_minimal() 
+  theme_minimal() + labs(title = "Lower-Severity vs Non SjD") + theme(plot.title = element_text(hjust = 0.5, size=18))
 ggsave("output/11_viper_output/volcano_LowervsNon.png", plot = volcano_tf_LowervsNon, dpi = 600, width = 8, height = 6)
 
 #Higher_Severity volcano plot
@@ -627,7 +632,7 @@ volcano_tf_HighervsLower <- ggplot(data = tf_result_HighervsLower, aes(x = logFC
   geom_point(alpha = 0.7) + 
   geom_hline(yintercept = -log10(0.05), col = "gray", linetype = 'dashed') +
   scale_color_manual(values = c("Up" = "red", "Down" = "blue", "Not Significant" = "lightgrey")) +
-  theme_minimal() 
+  theme_minimal() + labs(title = "Higher-Severity vs Lower-Severity") + theme(plot.title = element_text(hjust = 0.5, size=18))
 ggsave("output/11_viper_output/volcano_HighervsLower.png", plot = volcano_tf_HighervsLower, dpi = 600, width = 8, height = 6)
 
 

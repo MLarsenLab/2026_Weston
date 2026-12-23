@@ -151,7 +151,7 @@ saveRDS(results_LowervsNon, file = "data_intermediate/06_results_LowervsNon.rds"
 saveRDS(results_HighervsLower, file = "data_intermediate/06_results_HighervsLower.rds")
 saveRDS(results_HighervsNon, file = "data_intermediate/06_results_HighervsNon.rds")
 saveRDS(results_SjDvsNon, file = "data_intermediate/06_results_SjDvsNon.rds")
-# volcano plots -----------------------------------------------------------
+# volcano plots ----------------------------------------------- ------------
 
 #broader results
 results_SjDvsNon <- results_SjDvsNon %>% 
@@ -162,13 +162,13 @@ results_SjDvsNon <- results_SjDvsNon %>%
   ))
 results_SjDvsNon$Expression <- factor(results_SjDvsNon$Expression, 
                                    levels = c("Up", "Down", "Not Significant"))
-volcano_broad <- ggplot(data = results_SjDvsNon, aes(x = logFC, y = -log10(adj.P.Val), color = Expression)) +
+volcano_SjDvsNon <- ggplot(data = results_SjDvsNon, aes(x = logFC, y = -log10(adj.P.Val), color = Expression)) +
   geom_point(alpha = 0.7) + 
   geom_hline(yintercept = -log10(0.05), col = "gray", linetype = 'dashed') +
   scale_color_manual(values = c("Up" = "red", "Down" = "blue", "Not Significant" = "lightgrey")) +
-  theme_minimal() 
+  theme_minimal() + labs(title = "SjD vs Non SjD") + theme(plot.title = element_text(hjust = 0.5, size=18))
 
-ggsave("output/06_merged_output/volcano_broad.png", plot = volcano_broad, dpi = 600, width = 8, height = 6)
+ggsave("output/06_merged_output/volcano_SjDvsNon.png", plot = volcano_SjDvsNon, dpi = 600, width = 8, height = 6)
 
 sum(results_SjDvsNon$Expression == "Up", na.rm = TRUE)
 sum(results_SjDvsNon$Expression == "Down", na.rm = TRUE)
@@ -186,7 +186,7 @@ volcano_LowervsNon <- ggplot(data = results_LowervsNon, aes(x = logFC, y = -log1
   geom_point(alpha = 0.7) + 
   geom_hline(yintercept = -log10(0.05), col = "gray", linetype = 'dashed') +
   scale_color_manual(values = c("Up" = "red", "Down" = "blue", "Not Significant" = "lightgrey")) +
-  theme_minimal() 
+  theme_minimal() + labs(title = "Lower-Severity vs Non SjD") + theme(plot.title = element_text(hjust = 0.5, size=18))
 
 ggsave("output/06_merged_output/volcano_LowervsNon.png", plot = volcano_LowervsNon, dpi = 600, width = 8, height = 6)
 
@@ -206,7 +206,7 @@ volcano_HighervsLower <- ggplot(data = results_HighervsLower, aes(x = logFC, y =
   geom_point(alpha = 0.7) + 
   geom_hline(yintercept = -log10(0.05), col = "gray", linetype = 'dashed') +
   scale_color_manual(values = c("Up" = "red", "Down" = "blue", "Not Significant" = "lightgrey")) +
-  theme_minimal() 
+  theme_minimal() + labs(title = "Higher-Severity vs Lower-Severity") + theme(plot.title = element_text(hjust = 0.5, size=18))
 
 ggsave("output/06_merged_output/volcano_HighervsLower.png", plot = volcano_HighervsLower, dpi = 600, width = 8, height = 6)
 
@@ -226,7 +226,7 @@ volcano_HighervsNon <- ggplot(data = results_HighervsNon, aes(x = logFC, y = -lo
   geom_point(alpha = 0.7) + 
   geom_hline(yintercept = -log10(0.05), col = "gray", linetype = 'dashed') +
   scale_color_manual(values = c("Up" = "red", "Down" = "blue", "Not Significant" = "lightgrey")) +
-  theme_minimal() 
+  theme_minimal() + labs(title = "Higher-Severity vs Non SjD") + theme(plot.title = element_text(hjust = 0.5, size=18))
 
 ggsave("output/06_merged_output/volcano_HighervsNon.png", plot = volcano_HighervsNon, dpi = 600, width = 8, height = 6)
 
